@@ -192,13 +192,111 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated during roadmap creation) | | |
+| FOUN-01 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-02 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-03 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-04 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-05 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-06 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-07 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-08 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-09 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-10 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-11 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-12 | Phase 1: Foundation & Data Layer | Pending |
+| LAYO-01 | Phase 2: App Layout & Shell | Pending |
+| LAYO-02 | Phase 2: App Layout & Shell | Pending |
+| LAYO-03 | Phase 2: App Layout & Shell | Pending |
+| LAYO-04 | Phase 2: App Layout & Shell | Pending |
+| LAYO-05 | Phase 2: App Layout & Shell | Pending |
+| LAYO-06 | Phase 2: App Layout & Shell | Pending |
+| COMP-01 | Phase 3: Shared Components | Pending |
+| COMP-02 | Phase 3: Shared Components | Pending |
+| COMP-03 | Phase 3: Shared Components | Pending |
+| COMP-04 | Phase 3: Shared Components | Pending |
+| COMP-05 | Phase 3: Shared Components | Pending |
+| COMP-06 | Phase 3: Shared Components | Pending |
+| COMP-07 | Phase 3: Shared Components | Pending |
+| COMP-08 | Phase 3: Shared Components | Pending |
+| RQST-01 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-02 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-03 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-04 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-05 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-06 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-07 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-08 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-09 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-10 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-11 | Phase 4: CCTV Footage Requests | Pending |
+| VOVR-01 | Phase 5: Traffic Violations | Pending |
+| VOVR-02 | Phase 5: Traffic Violations | Pending |
+| VOVR-03 | Phase 5: Traffic Violations | Pending |
+| VOVR-04 | Phase 5: Traffic Violations | Pending |
+| VOVR-05 | Phase 5: Traffic Violations | Pending |
+| VOVR-06 | Phase 5: Traffic Violations | Pending |
+| VOVR-07 | Phase 5: Traffic Violations | Pending |
+| VNOV-01 | Phase 5: Traffic Violations | Pending |
+| VNOV-02 | Phase 5: Traffic Violations | Pending |
+| VNOV-03 | Phase 5: Traffic Violations | Pending |
+| VNOV-04 | Phase 5: Traffic Violations | Pending |
+| APPR-01 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-02 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-03 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-04 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-05 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-06 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-07 | Phase 6: Apprehensions & Accidents | Pending |
+| APPR-08 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-01 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-02 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-03 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-04 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-05 | Phase 6: Apprehensions & Accidents | Pending |
+| ACCD-06 | Phase 6: Apprehensions & Accidents | Pending |
+| WAST-01 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-02 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-03 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-04 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-05 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-06 | Phase 7: Waste & Electrical Incidents | Pending |
+| WAST-07 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-01 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-02 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-03 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-04 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-05 | Phase 7: Waste & Electrical Incidents | Pending |
+| ELEC-06 | Phase 7: Waste & Electrical Incidents | Pending |
+| DASH-01 | Phase 8: Analytics Dashboard | Pending |
+| DASH-02 | Phase 8: Analytics Dashboard | Pending |
+| DASH-03 | Phase 8: Analytics Dashboard | Pending |
+| DASH-04 | Phase 8: Analytics Dashboard | Pending |
+| DASH-05 | Phase 8: Analytics Dashboard | Pending |
+| DASH-06 | Phase 8: Analytics Dashboard | Pending |
+| DASH-07 | Phase 8: Analytics Dashboard | Pending |
+| DASH-08 | Phase 8: Analytics Dashboard | Pending |
+| DASH-09 | Phase 8: Analytics Dashboard | Pending |
+| REPT-01 | Phase 9: Reports & Exports | Pending |
+| REPT-02 | Phase 9: Reports & Exports | Pending |
+| REPT-03 | Phase 9: Reports & Exports | Pending |
+| REPT-04 | Phase 9: Reports & Exports | Pending |
+| REPT-05 | Phase 9: Reports & Exports | Pending |
+| REPT-06 | Phase 9: Reports & Exports | Pending |
+| REPT-07 | Phase 9: Reports & Exports | Pending |
+| REPT-08 | Phase 9: Reports & Exports | Pending |
+| ADMN-01 | Phase 10: Admin & Management | Pending |
+| ADMN-02 | Phase 10: Admin & Management | Pending |
+| ADMN-03 | Phase 10: Admin & Management | Pending |
+| ADMN-04 | Phase 10: Admin & Management | Pending |
+| ADMN-05 | Phase 10: Admin & Management | Pending |
+| ADMN-06 | Phase 10: Admin & Management | Pending |
+| ADMN-07 | Phase 10: Admin & Management | Pending |
 
 **Coverage:**
-- v1 requirements: 80 total
-- Mapped to phases: 0
-- Unmapped: 80
+- v1 requirements: 99 total
+- Mapped to phases: 99
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-07*
-*Last updated: 2026-03-07 after initial definition*
+*Last updated: 2026-03-07 after roadmap creation*

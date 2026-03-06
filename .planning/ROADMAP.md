@@ -1,0 +1,205 @@
+# Roadmap: CCTV-MES
+
+## Overview
+
+The CCTV Monitoring & Enforcement System replaces Navotas City's Excel-based CCTV tracking across 7 incident categories. The roadmap builds from foundation (auth, RBAC, data layer) through app shell and shared components, validates all patterns with the most complex module (CCTV Requests), then rolls out the remaining 6 modules in paired groups, and finishes with analytics, reporting, and admin tools. Each phase delivers a coherent, verifiable capability.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
+- [ ] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages
+- [ ] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges
+- [ ] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure
+- [ ] **Phase 5: Traffic Violations** - Both with-OVR and without-OVR modules
+- [ ] **Phase 6: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents modules
+- [ ] **Phase 7: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents modules
+- [ ] **Phase 8: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed
+- [ ] **Phase 9: Reports & Exports** - Excel and Word report generation across all modules
+- [ ] **Phase 10: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement
+
+## Phase Details
+
+### Phase 1: Foundation & Data Layer
+**Goal**: Operators and admins can authenticate with username/password, the system enforces role-based access, and all foundational data (barangays, operators, document numbering) is in place
+**Depends on**: Nothing (first phase)
+**Requirements**: FOUN-01, FOUN-02, FOUN-03, FOUN-04, FOUN-05, FOUN-06, FOUN-07, FOUN-08, FOUN-09, FOUN-10, FOUN-11, FOUN-12
+**Success Criteria** (what must be TRUE):
+  1. User can log in with username and password (not email) and session persists across browser refresh
+  2. Admin can assign roles (admin, operator, enforcer) to users and role-restricted routes reject unauthorized access
+  3. 18 Navotas barangays and operator records with team/badge/shift data exist as seeded reference data
+  4. Document number service generates unique MMDDYY-#### numbers with correct module suffixes under concurrent requests
+  5. All create/update/delete operations produce audit log entries with user, action, changed fields, IP, and timestamp
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: TBD
+- [ ] 01-02: TBD
+- [ ] 01-03: TBD
+
+### Phase 2: App Layout & Shell
+**Goal**: Users see a polished, prototype-matching application shell with navigation, responsive behavior, and feedback mechanisms
+**Depends on**: Phase 1
+**Requirements**: LAYO-01, LAYO-02, LAYO-03, LAYO-04, LAYO-05, LAYO-06
+**Success Criteria** (what must be TRUE):
+  1. App displays fixed dark navy sidebar (240px) with Outfit + IBM Plex Mono fonts matching the HTML prototype
+  2. Sidebar shows module navigation links with active state highlighting and collapses to hamburger menu on mobile
+  3. Top bar displays breadcrumb trail, current user name/role, and working logout button
+  4. Flash messages (success/error/warning) appear on actions and auto-dismiss after 5 seconds
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+
+### Phase 3: Shared Components
+**Goal**: Reusable UI components exist for data tables, photo uploads, filters, and form inputs so that all 7 modules can be built without duplication
+**Depends on**: Phase 2
+**Requirements**: COMP-01, COMP-02, COMP-03, COMP-04, COMP-05, COMP-06, COMP-07, COMP-08
+**Success Criteria** (what must be TRUE):
+  1. DataTable component renders with server-side sorting, filtering, and pagination (25/50/100 rows per page) using TanStack Table
+  2. Photo upload component shows immediate thumbnail preview, enforces max 10MB and JPG/PNG/WEBP, and photos become non-deletable after record submission
+  3. Filter bar with date range picker and dropdown filters (barangay, type, operator, status) syncs filter state to URL parameters
+  4. Form input components (text, select, date, time, textarea) show real-time validation feedback on invalid input
+  5. Modal and status badge components render correctly (confirmation dialogs work, status pills show correct colors)
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+- [ ] 03-03: TBD
+
+### Phase 4: CCTV Footage Requests
+**Goal**: Operators can create, track, and manage CCTV footage requests through the full approval workflow, validating all shared components end-to-end
+**Depends on**: Phase 3
+**Requirements**: RQST-01, RQST-02, RQST-03, RQST-04, RQST-05, RQST-06, RQST-07, RQST-08, RQST-09, RQST-10, RQST-11
+**Success Criteria** (what must be TRUE):
+  1. Operator can create a footage request that auto-generates a MMDDYY-#### document number and select from 18 case types or enter free text
+  2. Request follows approval workflow: open -> for_approval -> approved -> closed (NEGATIVE results skip directly to closed)
+  3. Admin can approve a request and issue a CSP number
+  4. User can filter requests by date range, result, case type, barangay, and operator, and sort by any column
+  5. User can export filtered request results to an Excel file
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+- [ ] 04-03: TBD
+
+### Phase 5: Traffic Violations
+**Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
+**Depends on**: Phase 4
+**Requirements**: VOVR-01, VOVR-02, VOVR-03, VOVR-04, VOVR-05, VOVR-06, VOVR-07, VNOV-01, VNOV-02, VNOV-03, VNOV-04
+**Success Criteria** (what must be TRUE):
+  1. Operator can log a traffic violation with type, vehicle info, plate number, location, barangay, and assigned enforcer/operator
+  2. For violations with OVR: operator can upload before/after photos and OVR photo, enter OVR/NV-series citation number, and doc number gets -A suffix
+  3. For violations without OVR: operator can record action taken as free text and set outcome (Resolved/Unresolved/Pending)
+  4. User can filter violations by type, date range, and barangay, and export filtered results to Excel
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: TBD
+- [ ] 05-02: TBD
+- [ ] 05-03: TBD
+
+### Phase 6: Apprehensions & Accidents
+**Goal**: Operators can log formal apprehensions with CTPMO integration and vehicular/emergency accidents with party type classification
+**Depends on**: Phase 4
+**Requirements**: APPR-01, APPR-02, APPR-03, APPR-04, APPR-05, APPR-06, APPR-07, APPR-08, ACCD-01, ACCD-02, ACCD-03, ACCD-04, ACCD-05, ACCD-06
+**Success Criteria** (what must be TRUE):
+  1. Operator can log apprehension with auto-generated -R suffix doc number, violation type dropdown, auto-formatted plate number, NV-series OVR number, and assigned CTPMO/operator
+  2. Operator can upload apprehension and OVR photos for each apprehension record
+  3. Operator can log accident with -MA suffix doc number, party type selection (Individual/Pedestrian/Passenger), vehicles involved, and photo/OVR photo uploads
+  4. User can filter and export both apprehensions (by date, violation type, barangay) and accidents (by date, barangay, party type) to Excel
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+- [ ] 06-03: TBD
+
+### Phase 7: Waste & Electrical Incidents
+**Goal**: Operators can log waste disposal incidents with before/after photo tracking and cleanup coordination, and log electrical incidents
+**Depends on**: Phase 4
+**Requirements**: WAST-01, WAST-02, WAST-03, WAST-04, WAST-05, WAST-06, WAST-07, ELEC-01, ELEC-02, ELEC-03, ELEC-04, ELEC-05, ELEC-06
+**Success Criteria** (what must be TRUE):
+  1. Operator can log waste disposal incident with ticket number, location/barangay, before/after photos, action taken, CENRO notes, and cleanup timestamp
+  2. Operator can log electrical incident with doc number, location/barangay, action taken, and photo upload
+  3. User can filter both modules by date range and barangay, and export filtered results to Excel
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: TBD
+- [ ] 07-02: TBD
+- [ ] 07-03: TBD
+
+### Phase 8: Analytics Dashboard
+**Goal**: Admin and operators can view aggregated analytics across all 7 modules with interactive charts, summary cards, and filterable tables
+**Depends on**: Phases 4, 5, 6, 7
+**Requirements**: DASH-01, DASH-02, DASH-03, DASH-04, DASH-05, DASH-06, DASH-07, DASH-08, DASH-09
+**Success Criteria** (what must be TRUE):
+  1. Dashboard displays summary cards showing total counts per module for current month and year
+  2. Charts render: monthly requests bar chart, POSITIVE/NEGATIVE doughnut chart, top 10 case types, violations by type
+  3. Sortable tables show incidents per barangay and requests handled per operator
+  4. Activity feed shows last 20 records across all modules
+  5. Dashboard filters by year, month, and barangay update all widgets
+**Plans**: TBD
+
+Plans:
+- [ ] 08-01: TBD
+- [ ] 08-02: TBD
+- [ ] 08-03: TBD
+
+### Phase 9: Reports & Exports
+**Goal**: Users can generate formatted Excel and Word reports for any module with date range and filter controls
+**Depends on**: Phases 4, 5, 6, 7
+**Requirements**: REPT-01, REPT-02, REPT-03, REPT-04, REPT-05, REPT-06, REPT-07, REPT-08
+**Success Criteria** (what must be TRUE):
+  1. User can generate CCTV Requests Summary (Excel/Word) and Violations, Apprehensions, and Waste Disposal reports (Excel) for a chosen date range
+  2. User can generate Monthly Accommodation Report as a formatted Word document with city logo
+  3. User can generate Annual Summary Report (Word) covering the full year
+  4. All exports respect the active filter set (date range, barangay, case type) and a reports page provides export controls
+**Plans**: TBD
+
+Plans:
+- [ ] 09-01: TBD
+- [ ] 09-02: TBD
+- [ ] 09-03: TBD
+
+### Phase 10: Admin & Management
+**Goal**: Admins can manage users, operators, and barangays, view audit logs, and the system enforces record ownership rules
+**Depends on**: Phase 1
+**Requirements**: ADMN-01, ADMN-02, ADMN-03, ADMN-04, ADMN-05, ADMN-06, ADMN-07
+**Success Criteria** (what must be TRUE):
+  1. Admin can create, edit, and deactivate user accounts and assign roles (admin, operator, enforcer)
+  2. Admin can create, edit, and deactivate operators with name, badge number, team, and shift
+  3. Admin can manage barangay records (name, captain, zone) and view a filterable audit log (by user, action, date)
+  4. Operator can edit only their own records while admin can edit any record; only admin can delete (with confirmation dialog)
+**Plans**: TBD
+
+Plans:
+- [ ] 10-01: TBD
+- [ ] 10-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) -> 8/9 (parallel-capable) -> 10
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation & Data Layer | 0/3 | Not started | - |
+| 2. App Layout & Shell | 0/2 | Not started | - |
+| 3. Shared Components | 0/3 | Not started | - |
+| 4. CCTV Footage Requests | 0/3 | Not started | - |
+| 5. Traffic Violations | 0/3 | Not started | - |
+| 6. Apprehensions & Accidents | 0/3 | Not started | - |
+| 7. Waste & Electrical Incidents | 0/3 | Not started | - |
+| 8. Analytics Dashboard | 0/3 | Not started | - |
+| 9. Reports & Exports | 0/3 | Not started | - |
+| 10. Admin & Management | 0/2 | Not started | - |
