@@ -35,12 +35,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. 18 Navotas barangays and operator records with team/badge/shift data exist as seeded reference data
   4. Document number service generates unique MMDDYY-#### numbers with correct module suffixes under concurrent requests
   5. All create/update/delete operations produce audit log entries with user, action, changed fields, IP, and timestamp
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md -- Install Spatie packages and create all database migrations
+- [ ] 01-02-PLAN.md -- Configure auth for username login, RBAC middleware, update Login.vue
+- [ ] 01-03-PLAN.md -- Create all Eloquent models, enums, factories, DocumentNumberService, and audit tests
+- [ ] 01-04-PLAN.md -- Create seeders (roles, barangays, operators, admin user) and integration tests
 
 ### Phase 2: App Layout & Shell
 **Goal**: Users see a polished, prototype-matching application shell with navigation, responsive behavior, and feedback mechanisms
@@ -193,7 +194,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Data Layer | 0/3 | Not started | - |
+| 1. Foundation & Data Layer | 0/4 | Planning | - |
 | 2. App Layout & Shell | 0/2 | Not started | - |
 | 3. Shared Components | 0/3 | Not started | - |
 | 4. CCTV Footage Requests | 0/3 | Not started | - |
