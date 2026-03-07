@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-07T07:31:21.434Z"
-last_activity: 2026-03-07 -- Completed Plan 01-04 (Database seeders and role assignment tests)
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-07T08:00:52.910Z"
+last_activity: 2026-03-07 -- Completed Plan 02-01 (Theme foundation and backend infrastructure)
 progress:
   total_phases: 10
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 6
+  completed_plans: 5
   percent: 100
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-07)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 1: Foundation & Data Layer
+**Current focus:** Phase 2: App Layout & Shell
 
 ## Current Position
 
-Phase: 1 of 10 (Foundation & Data Layer)
-Plan: 4 of 4 in current phase (PHASE COMPLETE)
+Phase: 2 of 10 (App Layout & Shell)
+Plan: 1 of 2 in current phase
 Status: Executing
-Last activity: 2026-03-07 -- Completed Plan 01-04 (Database seeders and role assignment tests)
+Last activity: 2026-03-07 -- Completed Plan 02-01 (Theme foundation and backend infrastructure)
 
 Progress: [██████████] 100%
 
@@ -51,6 +51,7 @@ Progress: [██████████] 100%
 
 *Updated after each plan completion*
 | Phase 01 P04 | 3min | 2 tasks | 8 files |
+| Phase 02 P01 | 6min | 2 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,9 @@ Recent decisions affecting current work:
 - [01-03]: Enums placed in app/Enums/ namespace (artisan make:enum defaults to app/, moved manually)
 - [Phase 01-04]: Used firstOrCreate pattern for all seeders to ensure idempotency
 - [Phase 01-04]: Used syncRoles instead of assignRole in AdminUserSeeder to handle re-runs cleanly
+- [Phase 02]: Used Outfit variable font (single woff2) instead of per-weight files for smaller payload
+- [Phase 02]: Kept .dark CSS block inert rather than deleting it to preserve future re-enablement option
+- [Phase 02]: Removed all dark mode infrastructure: HandleAppearance, useAppearance, AppearanceTabs, Appearance page
 
 ### Pending Todos
 
@@ -85,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T07:31:21.424Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-app-layout-shell/02-CONTEXT.md
+Last session: 2026-03-07T08:00:52.907Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
