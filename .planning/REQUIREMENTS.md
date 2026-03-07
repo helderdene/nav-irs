@@ -35,11 +35,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **COMP-01**: DataTable component with server-side sorting, filtering, and pagination (25/50/100 per page)
 - [ ] **COMP-02**: Filter bar component with date range picker, dropdown filters (barangay, type, operator, status)
-- [ ] **COMP-03**: Photo upload component with immediate thumbnail preview, max 10MB, JPG/PNG/WEBP
-- [ ] **COMP-04**: Photos are non-deletable after record submission (audit trail requirement)
-- [ ] **COMP-05**: Form inputs: text, select, date, time, textarea with real-time validation feedback
-- [ ] **COMP-06**: Modal component for confirmations and detail views
-- [ ] **COMP-07**: Status badge component with color-coded pills (POSITIVE/green, NEGATIVE/red, PENDING/orange)
+- [x] **COMP-03**: Photo upload component with immediate thumbnail preview, max 10MB, JPG/PNG/WEBP
+- [x] **COMP-04**: Photos are non-deletable after record submission (audit trail requirement)
+- [x] **COMP-05**: Form inputs: text, select, date, time, textarea with real-time validation feedback
+- [x] **COMP-06**: Modal component for confirmations and detail views
+- [x] **COMP-07**: Status badge component with color-coded pills (POSITIVE/green, NEGATIVE/red, PENDING/orange)
 - [ ] **COMP-08**: Pagination component with Inertia-aware navigation
 
 ### CCTV Footage Requests
@@ -212,11 +212,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LAYO-06 | Phase 2: App Layout & Shell | Complete |
 | COMP-01 | Phase 3: Shared Components | Pending |
 | COMP-02 | Phase 3: Shared Components | Pending |
-| COMP-03 | Phase 3: Shared Components | Pending |
-| COMP-04 | Phase 3: Shared Components | Pending |
-| COMP-05 | Phase 3: Shared Components | Pending |
-| COMP-06 | Phase 3: Shared Components | Pending |
-| COMP-07 | Phase 3: Shared Components | Pending |
+| COMP-03 | Phase 3: Shared Components | Complete |
+| COMP-04 | Phase 3: Shared Components | Complete |
+| COMP-05 | Phase 3: Shared Components | Complete |
+| COMP-06 | Phase 3: Shared Components | Complete |
+| COMP-07 | Phase 3: Shared Components | Complete |
 | COMP-08 | Phase 3: Shared Components | Pending |
 | RQST-01 | Phase 4: CCTV Footage Requests | Pending |
 | RQST-02 | Phase 4: CCTV Footage Requests | Pending |
