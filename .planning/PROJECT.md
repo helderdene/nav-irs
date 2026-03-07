@@ -40,6 +40,7 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - [ ] DataTable component with sorting, filtering, pagination (TanStack Table)
 - [ ] Photo upload with preview and evidence rules (non-deletable after submission)
 - [ ] Document number auto-generation service (MMDDYY-#### with module suffixes)
+- [ ] Unified Incident Entry Form (single 5-step form for all 7 types, role-filtered)
 - [ ] Mobile-responsive views for field enforcers
 
 ### Out of Scope
@@ -57,6 +58,7 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - **Existing codebase:** Fresh Laravel 12 project with Breeze/Fortify auth scaffolding, shadcn-vue components, Wayfinder route generation. No application-specific models, controllers, or migrations yet.
 - **Prototype:** Comprehensive HTML prototype (`docs/cctv_prototype_4.html`) defines the exact UI — dark navy sidebar, Outfit + IBM Plex Mono fonts, blue accent color system, data table patterns, form layouts, dashboard widgets. This is the design reference.
 - **Dev spec:** Full specification at `docs/CCTV_MES_Dev_Spec.md` covering database schema, API routes, business logic, security requirements, and deployment.
+- **Unified form spec:** Detailed implementation spec at `docs/unified_entry_form_spec.md` — single entry point for all 7 incident types with 5-step wizard, role-based filtering, and auto-routing to correct module table.
 - **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.3+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
 
 ## Constraints
@@ -78,6 +80,7 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 | Desktop + mobile responsive | Operators at control center (desktop), enforcers in field (mobile) | -- Pending |
 | Data migration deferred | Get app working first, migrate historical Excel data in a later phase | -- Pending |
 | All 7 modules in v1 | Full system needed for CCTV team to switch from Excel completely | -- Pending |
+| Unified Incident Entry Form | Single creation path reduces cognitive load vs navigating to each module page | -- Pending |
 
 ---
-*Last updated: 2026-03-07 after initialization*
+*Last updated: 2026-03-08 after adding Unified Incident Entry Form to roadmap*

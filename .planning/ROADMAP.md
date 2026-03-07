@@ -2,7 +2,7 @@
 
 ## Overview
 
-The CCTV Monitoring & Enforcement System replaces Navotas City's Excel-based CCTV tracking across 7 incident categories. The roadmap builds from foundation (auth, RBAC, data layer) through app shell and shared components, validates all patterns with the most complex module (CCTV Requests), then rolls out the remaining 6 modules in paired groups, and finishes with analytics, reporting, and admin tools. Each phase delivers a coherent, verifiable capability.
+The CCTV Monitoring & Enforcement System replaces Navotas City's Excel-based CCTV tracking across 7 incident categories. The roadmap builds from foundation (auth, RBAC, data layer) through app shell and shared components, validates all patterns with the most complex module (CCTV Requests), then introduces a unified incident entry form as the single creation path for all 7 types, followed by module-specific index pages, analytics, reporting, and admin tools. Each phase delivers a coherent, verifiable capability.
 
 ## Phases
 
@@ -16,12 +16,13 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
 - [x] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges (completed 2026-03-07)
 - [x] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure (completed 2026-03-07)
-- [ ] **Phase 5: Traffic Violations** - Both with-OVR and without-OVR modules
-- [ ] **Phase 6: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents modules
-- [ ] **Phase 7: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents modules
-- [ ] **Phase 8: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed
-- [ ] **Phase 9: Reports & Exports** - Excel and Word report generation across all modules
-- [ ] **Phase 10: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement
+- [ ] **Phase 5: Unified Incident Entry Form** - Single 5-step form for creating all 7 incident types with role-based filtering and auto-routing
+- [ ] **Phase 6: Traffic Violations** - Both with-OVR and without-OVR index pages, filtering, export
+- [ ] **Phase 7: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents index pages
+- [ ] **Phase 8: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents index pages
+- [ ] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed
+- [ ] **Phase 10: Reports & Exports** - Excel and Word report generation across all modules
+- [ ] **Phase 11: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement
 
 ## Phase Details
 
@@ -88,12 +89,30 @@ Plans:
 **Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 04-01-PLAN.md -- Backend: controller, form requests, policy, export class, routes, TypeScript types, and feature tests
-- [ ] 04-02-PLAN.md -- Frontend: Vue Index page with data table, filter bar, create/edit/view/approve modals, export button, and human verification
+- [x] 04-01-PLAN.md -- Backend: controller, form requests, policy, export class, routes, TypeScript types, and feature tests
+- [x] 04-02-PLAN.md -- Frontend: Vue Index page with data table, filter bar, create/edit/view/approve modals, export button, and human verification
 
-### Phase 5: Traffic Violations
-**Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
+### Phase 5: Unified Incident Entry Form
+**Goal**: Operators can log any of the 7 incident types from a single 5-step form accessible from any page, with role-based type filtering and automatic routing to the correct module table
 **Depends on**: Phase 4
+**Requirements**: UNIF-01, UNIF-02, UNIF-03, UNIF-04, UNIF-05, UNIF-06, UNIF-07, UNIF-08, UNIF-09, UNIF-10, UNIF-11, UNIF-12, UNIF-13
+**Spec Reference**: `docs/unified_entry_form_spec.md`
+**Success Criteria** (what must be TRUE):
+  1. User can open unified form via floating "+" button on any authenticated page or Ctrl/Cmd+N keyboard shortcut
+  2. Form presents 7 incident type cards filtered by user role (enforcer sees only violations + apprehensions)
+  3. 5-step wizard (Type -> Shared Info -> Type Details -> Photos -> Review) with back/next navigation preserving field state
+  4. Submitting the form saves to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents) with auto-generated doc number
+  5. After save, user is redirected to the module's index page with the new record highlighted via pulse animation
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: TBD -- Backend: IncidentController, IncidentService, IncidentFormRequest, IncidentPolicy, DocumentNumberService updates
+- [ ] 05-02: TBD -- Frontend: IncidentForm.vue, TypeSelector, SharedFields, 7 TypeFields components, PhotoUpload integration, FormStepper
+- [ ] 05-03: TBD -- Integration: FAB button in AppLayout, Ctrl+N shortcut, highlight-pulse on redirect, end-to-end tests
+
+### Phase 6: Traffic Violations
+**Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
+**Depends on**: Phase 5
 **Requirements**: VOVR-01, VOVR-02, VOVR-03, VOVR-04, VOVR-05, VOVR-06, VOVR-07, VNOV-01, VNOV-02, VNOV-03, VNOV-04
 **Success Criteria** (what must be TRUE):
   1. Operator can log a traffic violation with type, vehicle info, plate number, location, barangay, and assigned enforcer/operator
@@ -103,13 +122,13 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
-- [ ] 05-03: TBD
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+- [ ] 06-03: TBD
 
-### Phase 6: Apprehensions & Accidents
+### Phase 7: Apprehensions & Accidents
 **Goal**: Operators can log formal apprehensions with CTPMO integration and vehicular/emergency accidents with party type classification
-**Depends on**: Phase 4
+**Depends on**: Phase 5
 **Requirements**: APPR-01, APPR-02, APPR-03, APPR-04, APPR-05, APPR-06, APPR-07, APPR-08, ACCD-01, ACCD-02, ACCD-03, ACCD-04, ACCD-05, ACCD-06
 **Success Criteria** (what must be TRUE):
   1. Operator can log apprehension with auto-generated -R suffix doc number, violation type dropdown, auto-formatted plate number, NV-series OVR number, and assigned CTPMO/operator
@@ -119,13 +138,13 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
-- [ ] 06-03: TBD
+- [ ] 07-01: TBD
+- [ ] 07-02: TBD
+- [ ] 07-03: TBD
 
-### Phase 7: Waste & Electrical Incidents
+### Phase 8: Waste & Electrical Incidents
 **Goal**: Operators can log waste disposal incidents with before/after photo tracking and cleanup coordination, and log electrical incidents
-**Depends on**: Phase 4
+**Depends on**: Phase 5
 **Requirements**: WAST-01, WAST-02, WAST-03, WAST-04, WAST-05, WAST-06, WAST-07, ELEC-01, ELEC-02, ELEC-03, ELEC-04, ELEC-05, ELEC-06
 **Success Criteria** (what must be TRUE):
   1. Operator can log waste disposal incident with ticket number, location/barangay, before/after photos, action taken, CENRO notes, and cleanup timestamp
@@ -134,13 +153,13 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
-- [ ] 07-03: TBD
+- [ ] 08-01: TBD
+- [ ] 08-02: TBD
+- [ ] 08-03: TBD
 
-### Phase 8: Analytics Dashboard
+### Phase 9: Analytics Dashboard
 **Goal**: Admin and operators can view aggregated analytics across all 7 modules with interactive charts, summary cards, and filterable tables
-**Depends on**: Phases 4, 5, 6, 7
+**Depends on**: Phases 5, 6, 7, 8
 **Requirements**: DASH-01, DASH-02, DASH-03, DASH-04, DASH-05, DASH-06, DASH-07, DASH-08, DASH-09
 **Success Criteria** (what must be TRUE):
   1. Dashboard displays summary cards showing total counts per module for current month and year
@@ -151,13 +170,13 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
-- [ ] 08-03: TBD
+- [ ] 09-01: TBD
+- [ ] 09-02: TBD
+- [ ] 09-03: TBD
 
-### Phase 9: Reports & Exports
+### Phase 10: Reports & Exports
 **Goal**: Users can generate formatted Excel and Word reports for any module with date range and filter controls
-**Depends on**: Phases 4, 5, 6, 7
+**Depends on**: Phases 5, 6, 7, 8
 **Requirements**: REPT-01, REPT-02, REPT-03, REPT-04, REPT-05, REPT-06, REPT-07, REPT-08
 **Success Criteria** (what must be TRUE):
   1. User can generate CCTV Requests Summary (Excel/Word) and Violations, Apprehensions, and Waste Disposal reports (Excel) for a chosen date range
@@ -167,11 +186,11 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
-- [ ] 09-03: TBD
+- [ ] 10-01: TBD
+- [ ] 10-02: TBD
+- [ ] 10-03: TBD
 
-### Phase 10: Admin & Management
+### Phase 11: Admin & Management
 **Goal**: Admins can manage users, operators, and barangays, view audit logs, and the system enforces record ownership rules
 **Depends on**: Phase 1
 **Requirements**: ADMN-01, ADMN-02, ADMN-03, ADMN-04, ADMN-05, ADMN-06, ADMN-07
@@ -183,13 +202,13 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 10-01: TBD
-- [ ] 10-02: TBD
+- [ ] 11-01: TBD
+- [ ] 11-02: TBD
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) -> 8/9 (parallel-capable) -> 10
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capable) -> 9/10 (parallel-capable) -> 11
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -197,9 +216,10 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 | 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
-| 5. Traffic Violations | 0/3 | Not started | - |
-| 6. Apprehensions & Accidents | 0/3 | Not started | - |
-| 7. Waste & Electrical Incidents | 0/3 | Not started | - |
-| 8. Analytics Dashboard | 0/3 | Not started | - |
-| 9. Reports & Exports | 0/3 | Not started | - |
-| 10. Admin & Management | 0/2 | Not started | - |
+| 5. Unified Incident Entry Form | 0/3 | Not started | - |
+| 6. Traffic Violations | 0/3 | Not started | - |
+| 7. Apprehensions & Accidents | 0/3 | Not started | - |
+| 8. Waste & Electrical Incidents | 0/3 | Not started | - |
+| 9. Analytics Dashboard | 0/3 | Not started | - |
+| 10. Reports & Exports | 0/3 | Not started | - |
+| 11. Admin & Management | 0/2 | Not started | - |

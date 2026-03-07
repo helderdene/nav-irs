@@ -56,6 +56,22 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **RQST-10**: Paginated table displays 25 rows by default
 - [x] **RQST-11**: User can export filtered results to Excel
 
+### Unified Incident Entry Form
+
+- [ ] **UNIF-01**: User can open unified "Log Incident" form via floating action button on any authenticated page
+- [ ] **UNIF-02**: User can select from 7 incident type cards; type selector filtered by user role (enforcer sees only violations + apprehensions)
+- [ ] **UNIF-03**: Form progresses through 5 steps: Type Selection -> Shared Info -> Type Details -> Photos -> Review & Submit
+- [ ] **UNIF-04**: Shared fields (date, time, location, barangay, operator, notes) render once regardless of selected type
+- [ ] **UNIF-05**: Type-specific fields render dynamically per selected type (7 TypeFields sub-components)
+- [ ] **UNIF-06**: Photo upload slots adapt per type (1-3 slots with type-appropriate labels and required/optional rules)
+- [ ] **UNIF-07**: IncidentController and IncidentService route submission to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents)
+- [ ] **UNIF-08**: IncidentFormRequest validates shared rules plus type-specific rules in a single request
+- [ ] **UNIF-09**: Document number pre-generated server-side per type with correct suffix and displayed read-only
+- [ ] **UNIF-10**: After save, user redirected to module index page with new record highlighted via pulse animation
+- [ ] **UNIF-11**: Changing incident type preserves shared fields, clears type-specific fields, and regenerates doc number
+- [ ] **UNIF-12**: Keyboard shortcut Ctrl/Cmd+N opens form from any page
+- [ ] **UNIF-13**: Step-level and field-level inline validation with error summaries on step advancement
+
 ### Traffic Violations with OVR
 
 - [ ] **VOVR-01**: Operator can log violation with type, vehicle type, plate number, location, barangay
@@ -185,6 +201,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | Multi-language support | UI stays in English matching existing Excel terminology |
 | Custom report builder | Pre-built templates cover defined reports; Excel export for custom analysis |
 | Real-time WebSocket notifications | Polling sufficient for v1; operators communicate verbally |
+| Draft save/restore via localStorage | Nice-to-have UX; defer unless time allows |
 
 ## Traceability
 
@@ -229,74 +246,87 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RQST-09 | Phase 4: CCTV Footage Requests | Complete |
 | RQST-10 | Phase 4: CCTV Footage Requests | Complete |
 | RQST-11 | Phase 4: CCTV Footage Requests | Complete |
-| VOVR-01 | Phase 5: Traffic Violations | Pending |
-| VOVR-02 | Phase 5: Traffic Violations | Pending |
-| VOVR-03 | Phase 5: Traffic Violations | Pending |
-| VOVR-04 | Phase 5: Traffic Violations | Pending |
-| VOVR-05 | Phase 5: Traffic Violations | Pending |
-| VOVR-06 | Phase 5: Traffic Violations | Pending |
-| VOVR-07 | Phase 5: Traffic Violations | Pending |
-| VNOV-01 | Phase 5: Traffic Violations | Pending |
-| VNOV-02 | Phase 5: Traffic Violations | Pending |
-| VNOV-03 | Phase 5: Traffic Violations | Pending |
-| VNOV-04 | Phase 5: Traffic Violations | Pending |
-| APPR-01 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-02 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-03 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-04 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-05 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-06 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-07 | Phase 6: Apprehensions & Accidents | Pending |
-| APPR-08 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-01 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-02 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-03 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-04 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-05 | Phase 6: Apprehensions & Accidents | Pending |
-| ACCD-06 | Phase 6: Apprehensions & Accidents | Pending |
-| WAST-01 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-02 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-03 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-04 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-05 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-06 | Phase 7: Waste & Electrical Incidents | Pending |
-| WAST-07 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-01 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-02 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-03 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-04 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-05 | Phase 7: Waste & Electrical Incidents | Pending |
-| ELEC-06 | Phase 7: Waste & Electrical Incidents | Pending |
-| DASH-01 | Phase 8: Analytics Dashboard | Pending |
-| DASH-02 | Phase 8: Analytics Dashboard | Pending |
-| DASH-03 | Phase 8: Analytics Dashboard | Pending |
-| DASH-04 | Phase 8: Analytics Dashboard | Pending |
-| DASH-05 | Phase 8: Analytics Dashboard | Pending |
-| DASH-06 | Phase 8: Analytics Dashboard | Pending |
-| DASH-07 | Phase 8: Analytics Dashboard | Pending |
-| DASH-08 | Phase 8: Analytics Dashboard | Pending |
-| DASH-09 | Phase 8: Analytics Dashboard | Pending |
-| REPT-01 | Phase 9: Reports & Exports | Pending |
-| REPT-02 | Phase 9: Reports & Exports | Pending |
-| REPT-03 | Phase 9: Reports & Exports | Pending |
-| REPT-04 | Phase 9: Reports & Exports | Pending |
-| REPT-05 | Phase 9: Reports & Exports | Pending |
-| REPT-06 | Phase 9: Reports & Exports | Pending |
-| REPT-07 | Phase 9: Reports & Exports | Pending |
-| REPT-08 | Phase 9: Reports & Exports | Pending |
-| ADMN-01 | Phase 10: Admin & Management | Pending |
-| ADMN-02 | Phase 10: Admin & Management | Pending |
-| ADMN-03 | Phase 10: Admin & Management | Pending |
-| ADMN-04 | Phase 10: Admin & Management | Pending |
-| ADMN-05 | Phase 10: Admin & Management | Pending |
-| ADMN-06 | Phase 10: Admin & Management | Pending |
-| ADMN-07 | Phase 10: Admin & Management | Pending |
+| UNIF-01 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-02 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-03 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-04 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-05 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-06 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-07 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-08 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-09 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-10 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-11 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-12 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-13 | Phase 5: Unified Incident Entry Form | Pending |
+| VOVR-01 | Phase 6: Traffic Violations | Pending |
+| VOVR-02 | Phase 6: Traffic Violations | Pending |
+| VOVR-03 | Phase 6: Traffic Violations | Pending |
+| VOVR-04 | Phase 6: Traffic Violations | Pending |
+| VOVR-05 | Phase 6: Traffic Violations | Pending |
+| VOVR-06 | Phase 6: Traffic Violations | Pending |
+| VOVR-07 | Phase 6: Traffic Violations | Pending |
+| VNOV-01 | Phase 6: Traffic Violations | Pending |
+| VNOV-02 | Phase 6: Traffic Violations | Pending |
+| VNOV-03 | Phase 6: Traffic Violations | Pending |
+| VNOV-04 | Phase 6: Traffic Violations | Pending |
+| APPR-01 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-02 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-03 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-04 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-05 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-06 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-07 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-08 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-01 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-02 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-03 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-04 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-05 | Phase 7: Apprehensions & Accidents | Pending |
+| ACCD-06 | Phase 7: Apprehensions & Accidents | Pending |
+| WAST-01 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-02 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-03 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-04 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-05 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-06 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-07 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-01 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-02 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-03 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-04 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-05 | Phase 8: Waste & Electrical Incidents | Pending |
+| ELEC-06 | Phase 8: Waste & Electrical Incidents | Pending |
+| DASH-01 | Phase 9: Analytics Dashboard | Pending |
+| DASH-02 | Phase 9: Analytics Dashboard | Pending |
+| DASH-03 | Phase 9: Analytics Dashboard | Pending |
+| DASH-04 | Phase 9: Analytics Dashboard | Pending |
+| DASH-05 | Phase 9: Analytics Dashboard | Pending |
+| DASH-06 | Phase 9: Analytics Dashboard | Pending |
+| DASH-07 | Phase 9: Analytics Dashboard | Pending |
+| DASH-08 | Phase 9: Analytics Dashboard | Pending |
+| DASH-09 | Phase 9: Analytics Dashboard | Pending |
+| REPT-01 | Phase 10: Reports & Exports | Pending |
+| REPT-02 | Phase 10: Reports & Exports | Pending |
+| REPT-03 | Phase 10: Reports & Exports | Pending |
+| REPT-04 | Phase 10: Reports & Exports | Pending |
+| REPT-05 | Phase 10: Reports & Exports | Pending |
+| REPT-06 | Phase 10: Reports & Exports | Pending |
+| REPT-07 | Phase 10: Reports & Exports | Pending |
+| REPT-08 | Phase 10: Reports & Exports | Pending |
+| ADMN-01 | Phase 11: Admin & Management | Pending |
+| ADMN-02 | Phase 11: Admin & Management | Pending |
+| ADMN-03 | Phase 11: Admin & Management | Pending |
+| ADMN-04 | Phase 11: Admin & Management | Pending |
+| ADMN-05 | Phase 11: Admin & Management | Pending |
+| ADMN-06 | Phase 11: Admin & Management | Pending |
+| ADMN-07 | Phase 11: Admin & Management | Pending |
 
 **Coverage:**
-- v1 requirements: 99 total
-- Mapped to phases: 99
+- v1 requirements: 112 total
+- Mapped to phases: 112
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-07*
-*Last updated: 2026-03-07 after roadmap creation*
+*Last updated: 2026-03-08 after adding Unified Incident Entry Form (Phase 5)*
