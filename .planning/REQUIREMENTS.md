@@ -18,8 +18,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **FOUN-07**: All routes enforce server-side role/permission checks via middleware and policies
 - [ ] **FOUN-08**: 18 Navotas barangays seeded as reference data
 - [ ] **FOUN-09**: Operator records seeded with team, badge number, shift schedule
-- [ ] **FOUN-10**: Document number service generates MMDDYY-#### format with module-specific suffixes using DB-level locking
-- [ ] **FOUN-11**: All create/update/delete operations logged via spatie/laravel-activitylog with user, action, changed fields, IP, timestamp
+- [x] **FOUN-10**: Document number service generates MMDDYY-#### format with module-specific suffixes using DB-level locking
+- [x] **FOUN-11**: All create/update/delete operations logged via spatie/laravel-activitylog with user, action, changed fields, IP, timestamp
 - [x] **FOUN-12**: Database migrations for all tables (barangays, operators, users, cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents)
 
 ### Layout & UI
@@ -201,8 +201,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUN-07 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-08 | Phase 1: Foundation & Data Layer | Pending |
 | FOUN-09 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-10 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-11 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-10 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-11 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-12 | Phase 1: Foundation & Data Layer | Complete |
 | LAYO-01 | Phase 2: App Layout & Shell | Pending |
 | LAYO-02 | Phase 2: App Layout & Shell | Pending |
