@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md -- Install Spatie packages and create all database migrations
+- [x] 01-01-PLAN.md -- Install Spatie packages and create all database migrations
 - [ ] 01-02-PLAN.md -- Configure auth for username login, RBAC middleware, update Login.vue
 - [ ] 01-03-PLAN.md -- Create all Eloquent models, enums, factories, DocumentNumberService, and audit tests
 - [ ] 01-04-PLAN.md -- Create seeders (roles, barangays, operators, admin user) and integration tests
@@ -194,7 +194,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Data Layer | 0/4 | Planning | - |
+| 1. Foundation & Data Layer | 1/4 | In Progress | - |
 | 2. App Layout & Shell | 0/2 | Not started | - |
 | 3. Shared Components | 0/3 | Not started | - |
 | 4. CCTV Footage Requests | 0/3 | Not started | - |
