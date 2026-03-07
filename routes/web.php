@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TestPhotoUploadController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -25,5 +26,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::inertia('admin/audit-log', 'modules/ComingSoon', ['moduleName' => 'Audit Log'])->name('admin.audit-log.index');
     });
 });
+
+if (app()->environment('testing')) {
+    Route::post('/test/photo-upload', [TestPhotoUploadController::class, 'store'])->name('test.photo-upload');
+}
 
 require __DIR__.'/settings.php';
