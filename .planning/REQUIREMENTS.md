@@ -91,23 +91,23 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Vehicular / Emergency Accidents
 
-- [ ] **ACCD-01**: Operator can log accident with doc number format MMDDYY-####-MA
-- [ ] **ACCD-02**: Operator can select party type: Individual / Pedestrian / Passenger
-- [ ] **ACCD-03**: Operator can record vehicles involved (free text)
-- [ ] **ACCD-04**: Operator can upload photo and OVR photo
-- [ ] **ACCD-05**: User can filter by date range, barangay, party type
-- [ ] **ACCD-06**: User can export filtered results to Excel
+- [x] **ACCD-01**: Operator can log accident with doc number format MMDDYY-####-MA
+- [x] **ACCD-02**: Operator can select party type: Individual / Pedestrian / Passenger
+- [x] **ACCD-03**: Operator can record vehicles involved (free text)
+- [x] **ACCD-04**: Operator can upload photo and OVR photo
+- [x] **ACCD-05**: User can filter by date range, barangay, party type
+- [x] **ACCD-06**: User can export filtered results to Excel
 
 ### Formal Apprehensions
 
-- [ ] **APPR-01**: Operator can log apprehension with doc number format MMDDYY-####-R
-- [ ] **APPR-02**: Operator can select violation type from dropdown
-- [ ] **APPR-03**: Operator can enter plate number with auto-format
-- [ ] **APPR-04**: Operator can enter NV-series OVR number (NV-XXXXXXX)
-- [ ] **APPR-05**: Operator can assign CTPMO name and CCTV operator
-- [ ] **APPR-06**: Operator can upload apprehension photo and OVR photo
-- [ ] **APPR-07**: User can filter by date range, violation type, barangay
-- [ ] **APPR-08**: User can export filtered results to Excel
+- [x] **APPR-01**: Operator can log apprehension with doc number format MMDDYY-####-R
+- [x] **APPR-02**: Operator can select violation type from dropdown
+- [x] **APPR-03**: Operator can enter plate number with auto-format
+- [x] **APPR-04**: Operator can enter NV-series OVR number (NV-XXXXXXX)
+- [x] **APPR-05**: Operator can assign CTPMO name and CCTV operator
+- [x] **APPR-06**: Operator can upload apprehension photo and OVR photo
+- [x] **APPR-07**: User can filter by date range, violation type, barangay
+- [x] **APPR-08**: User can export filtered results to Excel
 
 ### Waste Disposal
 
@@ -270,20 +270,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VNOV-02 | Phase 6: Traffic Violations | Complete |
 | VNOV-03 | Phase 6: Traffic Violations | Complete |
 | VNOV-04 | Phase 6: Traffic Violations | Complete |
-| APPR-01 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-02 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-03 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-04 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-05 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-06 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-07 | Phase 7: Apprehensions & Accidents | Pending |
-| APPR-08 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-01 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-02 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-03 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-04 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-05 | Phase 7: Apprehensions & Accidents | Pending |
-| ACCD-06 | Phase 7: Apprehensions & Accidents | Pending |
+| APPR-01 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-02 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-03 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-04 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-05 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-06 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-07 | Phase 7: Apprehensions & Accidents | Complete |
+| APPR-08 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-01 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-02 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-03 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-04 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-05 | Phase 7: Apprehensions & Accidents | Complete |
+| ACCD-06 | Phase 7: Apprehensions & Accidents | Complete |
 | WAST-01 | Phase 8: Waste & Electrical Incidents | Pending |
 | WAST-02 | Phase 8: Waste & Electrical Incidents | Pending |
 | WAST-03 | Phase 8: Waste & Electrical Incidents | Pending |

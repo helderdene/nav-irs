@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-07T22:20:16.904Z"
-last_activity: 2026-03-08 -- Completed Plan 06-02 (Violations Frontend - tabbed index, modals, sidebar sub-items)
+status: in-progress
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-03-07T22:51:52Z"
+last_activity: 2026-03-08 -- Completed Plan 07-01 (Apprehensions & Accidents Backend)
 progress:
   total_phases: 11
   completed_phases: 6
-  total_plans: 16
-  completed_plans: 16
-  percent: 100
+  total_plans: 18
+  completed_plans: 17
+  percent: 94
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 6 complete -- ready for Phase 7 (Apprehensions & Accidents) or Phase 8 (Waste & Electrical)
+**Current focus:** Phase 7 in progress -- Apprehensions & Accidents backend complete, frontend next
 
 ## Current Position
 
-Phase: 6 of 11 (Traffic Violations) -- COMPLETE
-Plan: 2 of 2 in current phase
-Status: Phase 6 complete, ready for Phase 7 or 8
-Last activity: 2026-03-08 -- Completed Plan 06-02 (Violations Frontend - tabbed index, modals, sidebar sub-items)
+Phase: 7 of 11 (Apprehensions & Accidents)
+Plan: 1 of 2 in current phase
+Status: Plan 07-01 complete, ready for Plan 07-02 (frontend)
+Last activity: 2026-03-08 -- Completed Plan 07-01 (Apprehensions & Accidents Backend)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 16
+- Total plans completed: 17
 - Average duration: 6min
-- Total execution time: 1.7 hours
+- Total execution time: 1.8 hours
 
 **By Phase:**
 
@@ -49,6 +49,7 @@ Progress: [██████████] 100%
 | 4. CCTV Footage Requests | 2/2 | 22min | 11min |
 | 5. Unified Incident Entry Form | 3/3 | 20min | 7min |
 | 6. Traffic Violations | 2/2 | 17min | 9min |
+| 7. Apprehensions & Accidents | 1/2 | 7min | 7min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -68,6 +69,7 @@ Progress: [██████████] 100%
 | Phase 05 P03 | 5min | 2 tasks | 8 files |
 | Phase 06 P01 | 5min | 1 tasks | 14 files |
 | Phase 06 P02 | 12min | 3 tasks | 10 files |
+| Phase 07 P01 | 7min | 2 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -129,6 +131,9 @@ Recent decisions affecting current work:
 - [06-02]: Tab state persisted in URL via ?tab= query param, included in all filter/sort/pagination requests
 - [06-02]: NavItem type extended with optional children field; NavMain uses Collapsible for items with children
 - [06-02]: Badge counts mapped to sub-items (With OVR / Without OVR) instead of parent Traffic Violations item
+- [07-01]: Reused Violation::VIOLATION_TYPES and Violation::VEHICLE_TYPES for apprehension dropdown options (shared taxonomy)
+- [07-01]: AccidentExport maps party_type->value for enum string output in Excel
+- [07-01]: Updated PlaceholderPageTest to use waste-disposals route after replacing accidents/apprehensions with controllers
 
 ### Pending Todos
 
@@ -141,6 +146,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T22:20:16.895Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-apprehensions-accidents/07-CONTEXT.md
+Last session: 2026-03-07T22:51:52Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: .planning/phases/07-apprehensions-accidents/07-02-PLAN.md
