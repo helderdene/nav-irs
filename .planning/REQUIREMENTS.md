@@ -25,9 +25,9 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Layout & UI
 
 - [x] **LAYO-01**: App layout with fixed dark sidebar (240px) matching prototype (navy background, Outfit + IBM Plex Mono fonts)
-- [ ] **LAYO-02**: Sidebar navigation with module links, badge counts, and active state highlighting
-- [ ] **LAYO-03**: Top bar with breadcrumb, current user display, and logout
-- [ ] **LAYO-04**: Sidebar collapses to hamburger menu on mobile
+- [x] **LAYO-02**: Sidebar navigation with module links, badge counts, and active state highlighting
+- [x] **LAYO-03**: Top bar with breadcrumb, current user display, and logout
+- [x] **LAYO-04**: Sidebar collapses to hamburger menu on mobile
 - [x] **LAYO-05**: Flash messages (success/error/warning) auto-dismiss after 5 seconds
 - [x] **LAYO-06**: Color palette matches prototype: navy primary, blue accent, green/red/orange status colors
 
@@ -205,9 +205,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUN-11 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-12 | Phase 1: Foundation & Data Layer | Complete |
 | LAYO-01 | Phase 2: App Layout & Shell | Complete |
-| LAYO-02 | Phase 2: App Layout & Shell | Pending |
-| LAYO-03 | Phase 2: App Layout & Shell | Pending |
-| LAYO-04 | Phase 2: App Layout & Shell | Pending |
+| LAYO-02 | Phase 2: App Layout & Shell | Complete |
+| LAYO-03 | Phase 2: App Layout & Shell | Complete |
+| LAYO-04 | Phase 2: App Layout & Shell | Complete |
 | LAYO-05 | Phase 2: App Layout & Shell | Complete |
 | LAYO-06 | Phase 2: App Layout & Shell | Complete |
 | COMP-01 | Phase 3: Shared Components | Pending |
