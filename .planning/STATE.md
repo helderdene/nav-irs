@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-07T13:31:35.718Z"
-last_activity: 2026-03-07 -- Completed Phase 3 Plan 03 (PhotoUpload component)
+status: in-progress
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-03-07T14:07:23Z"
+last_activity: 2026-03-07 -- Completed Phase 4 Plan 01 (CCTV Requests Backend)
 progress:
   total_phases: 10
   completed_phases: 3
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
+  total_plans: 11
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-07)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 3 Shared Components in progress
+**Current focus:** Phase 4 CCTV Footage Requests in progress
 
 ## Current Position
 
-Phase: 3 of 10 (Shared Components)
-Plan: 3 of 3 in current phase (all complete)
-Status: Phase 3 complete
-Last activity: 2026-03-07 -- Completed Phase 3 Plan 03 (PhotoUpload component)
+Phase: 4 of 10 (CCTV Footage Requests)
+Plan: 1 of 2 in current phase
+Status: Phase 4 in progress
+Last activity: 2026-03-07 -- Completed Phase 4 Plan 01 (CCTV Requests Backend)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 91%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 5min
-- Total execution time: 0.7 hours
+- Total execution time: 0.8 hours
 
 **By Phase:**
 
@@ -46,9 +46,10 @@ Progress: [██████████] 100%
 | 1. Foundation & Data Layer | 3/4 | 13min | 4min |
 | 2. App Layout & Shell | 2/2 | 11min | 6min |
 | 3. Shared Components | 3/3 | -- | -- |
+| 4. CCTV Footage Requests | 1/2 | 7min | 7min |
 
 **Recent Trend:**
-- Last 5 plans: 4min
+- Last 5 plans: 5min
 - Trend: --
 
 *Updated after each plan completion*
@@ -58,6 +59,7 @@ Progress: [██████████] 100%
 | Phase 03 P01 | 5min | 2 tasks | 32 files |
 | Phase 03 P03 | 3min | 2 tasks | 4 files |
 | Phase 03 P02 | 3min | 2 tasks | 7 files |
+| Phase 04 P01 | 7min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -96,6 +98,9 @@ Recent decisions affecting current work:
 - [Phase 03-02]: Used inheritAttrs: false + v-bind $attrs for v-model passthrough on form wrappers
 - [Phase 03-02]: StatusBadge uses CVA with 10 explicit status variants and falls back to closed/grey for unknown statuses
 - [Phase 03-02]: ConfirmDialog keeps dialog open on confirm (parent controls closing after async ops)
+- [04-01]: Used Gate::authorize() instead of $this->authorize() since Laravel 12 base Controller lacks AuthorizesRequests trait
+- [04-01]: Created placeholder Index.vue for Inertia page component validation in tests (full implementation in Plan 04-02)
+- [04-01]: Added search and status to scopeFiltered beyond plan spec for completeness
 
 ### Pending Todos
 
@@ -108,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T13:31:35.706Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-cctv-footage-requests/04-CONTEXT.md
+Last session: 2026-03-07T14:07:23Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-cctv-footage-requests/04-01-SUMMARY.md

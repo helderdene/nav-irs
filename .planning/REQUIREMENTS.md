@@ -44,17 +44,17 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### CCTV Footage Requests
 
-- [ ] **RQST-01**: Operator can create new footage request with auto-generated doc_number (MMDDYY-####)
-- [ ] **RQST-02**: Operator can select case type from predefined dropdown (18 types) with free-text fallback
-- [ ] **RQST-03**: Operator can assign an active operator to the request
-- [ ] **RQST-04**: Operator can set result: POSITIVE / NEGATIVE / PENDING with remarks
-- [ ] **RQST-05**: Request follows approval workflow: open -> for_approval -> approved -> closed
-- [ ] **RQST-06**: NEGATIVE results go directly from open to closed
-- [ ] **RQST-07**: Admin can approve request and issue CSP number
-- [ ] **RQST-08**: User can filter requests by date range, result, case type, barangay, operator
-- [ ] **RQST-09**: User can sort requests by any column
-- [ ] **RQST-10**: Paginated table displays 25 rows by default
-- [ ] **RQST-11**: User can export filtered results to Excel
+- [x] **RQST-01**: Operator can create new footage request with auto-generated doc_number (MMDDYY-####)
+- [x] **RQST-02**: Operator can select case type from predefined dropdown (18 types) with free-text fallback
+- [x] **RQST-03**: Operator can assign an active operator to the request
+- [x] **RQST-04**: Operator can set result: POSITIVE / NEGATIVE / PENDING with remarks
+- [x] **RQST-05**: Request follows approval workflow: open -> for_approval -> approved -> closed
+- [x] **RQST-06**: NEGATIVE results go directly from open to closed
+- [x] **RQST-07**: Admin can approve request and issue CSP number
+- [x] **RQST-08**: User can filter requests by date range, result, case type, barangay, operator
+- [x] **RQST-09**: User can sort requests by any column
+- [x] **RQST-10**: Paginated table displays 25 rows by default
+- [x] **RQST-11**: User can export filtered results to Excel
 
 ### Traffic Violations with OVR
 
@@ -218,17 +218,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMP-06 | Phase 3: Shared Components | Complete |
 | COMP-07 | Phase 3: Shared Components | Complete |
 | COMP-08 | Phase 3: Shared Components | Complete |
-| RQST-01 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-02 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-03 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-04 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-05 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-06 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-07 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-08 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-09 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-10 | Phase 4: CCTV Footage Requests | Pending |
-| RQST-11 | Phase 4: CCTV Footage Requests | Pending |
+| RQST-01 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-02 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-03 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-04 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-05 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-06 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-07 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-08 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-09 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-10 | Phase 4: CCTV Footage Requests | Complete |
+| RQST-11 | Phase 4: CCTV Footage Requests | Complete |
 | VOVR-01 | Phase 5: Traffic Violations | Pending |
 | VOVR-02 | Phase 5: Traffic Violations | Pending |
 | VOVR-03 | Phase 5: Traffic Violations | Pending |
