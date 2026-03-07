@@ -36,17 +36,6 @@ const handleLogout = () => {
         </div>
         <div class="ml-auto flex items-center gap-3">
             <slot name="actions" />
-            <span v-if="user" class="hidden text-sm font-medium sm:inline">{{
-                user.name
-            }}</span>
-            <button
-                type="button"
-                class="inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                title="Log out"
-                @click="handleLogout"
-            >
-                <LogOut class="size-4" />
-            </button>
         </div>
     </header>
 </template>

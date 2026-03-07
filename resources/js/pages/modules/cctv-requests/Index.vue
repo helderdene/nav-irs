@@ -137,7 +137,7 @@ function handleSortingChange(newSorting: SortingState): void {
 }
 
 function formatDate(dateString: string): string {
-    const date = new Date(dateString + 'T00:00:00');
+    const date = new Date(dateString);
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const year = date.getFullYear();
@@ -301,12 +301,12 @@ const columns: ColumnDef<CctvRequestData, unknown>[] = [
 ];
 
 const pagination = computed<PaginationData>(() => ({
-    current_page: props.requests.meta.current_page,
-    last_page: props.requests.meta.last_page,
-    per_page: props.requests.meta.per_page,
-    total: props.requests.meta.total,
-    from: props.requests.meta.from ?? 0,
-    to: props.requests.meta.to ?? 0,
+    current_page: props.requests.current_page,
+    last_page: props.requests.last_page,
+    per_page: props.requests.per_page,
+    total: props.requests.total,
+    from: props.requests.from ?? 0,
+    to: props.requests.to ?? 0,
 }));
 
 const exportUrl = computed(() => {

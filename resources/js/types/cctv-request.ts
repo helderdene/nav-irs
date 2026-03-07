@@ -24,15 +24,12 @@ export interface CctvRequestData {
 export interface CctvRequestPageProps {
     requests: {
         data: CctvRequestData[];
-        links: Record<string, string | null>;
-        meta: {
-            current_page: number;
-            last_page: number;
-            per_page: number;
-            total: number;
-            from: number | null;
-            to: number | null;
-        };
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+        from: number | null;
+        to: number | null;
     };
     filters: Record<string, string | null>;
     barangays: { id: number; name: string }[];
