@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-07T20:24:04Z"
-last_activity: 2026-03-08 -- Completed Plan 05-01 (Unified Incident Backend)
+status: completed
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-07T20:39:38.650Z"
+last_activity: 2026-03-08 -- Completed Plan 05-02 (Unified Incident Frontend Wizard)
 progress:
   total_phases: 11
   completed_phases: 4
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 13
   percent: 39
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 ## Current Position
 
 Phase: 5 of 11 (Unified Incident Entry Form)
-Plan: 1 of 3 in current phase
-Status: Plan 05-01 complete, ready for Plan 05-02
-Last activity: 2026-03-08 -- Completed Plan 05-01 (Unified Incident Backend)
+Plan: 2 of 3 in current phase
+Status: Plan 05-02 complete, ready for Plan 05-03
+Last activity: 2026-03-08 -- Completed Plan 05-02 (Unified Incident Frontend Wizard)
 
 Progress: [████░░░░░░] 39%
 
@@ -62,6 +62,7 @@ Progress: [████░░░░░░] 39%
 | Phase 04 P01 | 7min | 3 tasks | 15 files |
 | Phase 04 P02 | 15min | 2 tasks | 3 files |
 | Phase 05 P01 | 6min | 1 tasks | 14 files |
+| Phase 05 P02 | 9min | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -111,6 +112,8 @@ Recent decisions affecting current work:
 - [05-01]: Used Gate::define in AppServiceProvider for create-incident (string type param, not model-bound)
 - [05-01]: Mapped form notes to CctvRequest remarks column; added notes column to 5 other tables
 - [05-01]: Kept photo validation nullable in FormRequest; waste type photo requirements deferred to frontend wizard
+- [Phase 05]: Created shared IncidentFormData TypeScript type in types.ts for type-safe InertiaForm prop passing across wizard components
+- [Phase 05]: Used flat photo keys on useForm (photo_scene, photo_before, photo_after, photo_ovr) instead of nested object for reliable Inertia FormData detection
 
 ### Pending Todos
 
@@ -123,6 +126,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T20:24:04Z
-Stopped at: Completed 05-01-PLAN.md
-Resume file: .planning/phases/05-unified-incident-entry-form/05-01-SUMMARY.md
+Last session: 2026-03-07T20:39:38.647Z
+Stopped at: Completed 05-02-PLAN.md
+Resume file: None
