@@ -1,16 +1,20 @@
-<script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
-</script>
+<script setup lang="ts"></script>
 
 <template>
-    <div
-        class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
-    >
-        <AppLogoIcon class="size-5 fill-current text-white dark:text-black" />
-    </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
-        <span class="mb-0.5 truncate leading-tight font-semibold"
-            >Laravel Starter Kit</span
-        >
+    <div class="flex items-center gap-2">
+        <img
+            src="/images/navotas-seal.png"
+            class="size-8 rounded"
+            alt="Navotas City Seal"
+        />
+        <div class="grid flex-1 text-left text-sm">
+            <span class="truncate leading-tight font-bold text-white"
+                >CCTV-MES</span
+            >
+            <span
+                class="truncate font-mono text-[0.65rem] leading-tight text-white/60"
+                >Navotas City</span
+            >
+        </div>
     </div>
 </template>

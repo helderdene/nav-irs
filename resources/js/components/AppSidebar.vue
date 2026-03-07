@@ -1,8 +1,21 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-vue-next';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    AlertCircle,
+    AlertTriangle,
+    FileText,
+    LayoutGrid,
+    MapPin,
+    ScrollText,
+    Shield,
+    Trash2,
+    UserCog,
+    Users,
+    Video,
+    Zap,
+} from 'lucide-vue-next';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -15,32 +28,137 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavSection } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const page = usePage();
+
+const userRoles = computed(() => page.props.auth?.roles ?? []);
+const moduleCounts = computed(() => page.props.moduleCounts);
+
+const allSections: NavSection[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        label: 'Overview',
+        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: 'Monitoring',
+        items: [
+            {
+                title: 'CCTV Requests',
+                href: '/cctv-requests',
+                icon: Video,
+                permissions: ['admin', 'operator'],
+            },
+            {
+                title: 'Traffic Violations',
+                href: '/violations',
+                icon: AlertCircle,
+                permissions: ['admin', 'operator', 'enforcer'],
+            },
+            {
+                title: 'Accidents',
+                href: '/accidents',
+                icon: AlertTriangle,
+                permissions: ['admin', 'operator'],
+            },
+            {
+                title: 'Apprehensions',
+                href: '/apprehensions',
+                icon: Shield,
+                permissions: ['admin', 'operator', 'enforcer'],
+            },
+            {
+                title: 'Waste Disposal',
+                href: '/waste-disposals',
+                icon: Trash2,
+                permissions: ['admin', 'operator'],
+            },
+            {
+                title: 'Electrical',
+                href: '/electrical-incidents',
+                icon: Zap,
+                permissions: ['admin', 'operator'],
+            },
+        ],
+    },
+    {
+        label: 'Management',
+        items: [
+            {
+                title: 'Reports & Export',
+                href: '/reports',
+                icon: FileText,
+                permissions: ['admin', 'operator'],
+            },
+        ],
+    },
+    {
+        label: 'Admin',
+        items: [
+            {
+                title: 'Users',
+                href: '/admin/users',
+                icon: UserCog,
+                permissions: ['admin'],
+            },
+            {
+                title: 'Operators',
+                href: '/admin/operators',
+                icon: Users,
+                permissions: ['admin'],
+            },
+            {
+                title: 'Barangays',
+                href: '/admin/barangays',
+                icon: MapPin,
+                permissions: ['admin'],
+            },
+            {
+                title: 'Audit Log',
+                href: '/admin/audit-log',
+                icon: ScrollText,
+                permissions: ['admin'],
+            },
+        ],
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+const filteredSections = computed(() => {
+    const roles = userRoles.value;
+    const counts = moduleCounts.value;
+
+    const badgeMap: Record<string, number | undefined> = {
+        'CCTV Requests': counts?.cctvRequests,
+        'Traffic Violations': counts?.violations,
+        Accidents: counts?.accidents,
+        Apprehensions: counts?.apprehensions,
+        'Waste Disposal': counts?.wasteDisposals,
+        Electrical: counts?.electricalIncidents,
+    };
+
+    return allSections
+        .map((section) => ({
+            ...section,
+            items: section.items
+                .filter((item) => {
+                    if (!item.permissions || item.permissions.length === 0) {
+                        return true;
+                    }
+                    return item.permissions.some((perm) =>
+                        roles.includes(perm),
+                    );
+                })
+                .map((item) => ({
+                    ...item,
+                    badge: badgeMap[item.title] ?? item.badge,
+                })),
+        }))
+        .filter((section) => section.items.length > 0);
+});
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon" variant="sidebar">
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
@@ -54,11 +172,10 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :sections="filteredSections" />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>

@@ -13,12 +13,27 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import UserInfo from '@/components/UserInfo.vue';
 import UserMenuContent from '@/components/UserMenuContent.vue';
+import { useInitials } from '@/composables/useInitials';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const roles = computed(() => page.props.auth.roles ?? []);
 const { isMobile, state } = useSidebar();
+const { getInitials } = useInitials();
+
+const displayRole = computed(() => {
+    if (roles.value.includes('admin')) {
+        return 'Admin';
+    }
+    if (roles.value.includes('operator')) {
+        return 'Operator';
+    }
+    if (roles.value.includes('enforcer')) {
+        return 'Enforcer';
+    }
+    return 'User';
+});
 </script>
 
 <template>
@@ -31,7 +46,22 @@ const { isMobile, state } = useSidebar();
                         class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                         data-test="sidebar-menu-button"
                     >
-                        <UserInfo :user="user" />
+                        <div
+                            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#2563eb] text-sm font-bold text-white"
+                        >
+                            {{ getInitials(user?.name) }}
+                        </div>
+                        <div
+                            class="grid flex-1 text-left text-sm leading-tight"
+                        >
+                            <span class="truncate font-bold">{{
+                                user?.name
+                            }}</span>
+                            <span
+                                class="truncate font-mono text-xs text-sidebar-foreground/60"
+                                >{{ displayRole }}</span
+                            >
+                        </div>
                         <ChevronsUpDown class="ml-auto size-4" />
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
