@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
 - [x] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges (completed 2026-03-07)
 - [x] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure (completed 2026-03-07)
-- [ ] **Phase 5: Unified Incident Entry Form** - Single 5-step form for creating all 7 incident types with role-based filtering and auto-routing
+- [x] **Phase 5: Unified Incident Entry Form** - Single 5-step form for creating all 7 incident types with role-based filtering and auto-routing (completed 2026-03-08)
 - [ ] **Phase 6: Traffic Violations** - Both with-OVR and without-OVR index pages, filtering, export
 - [ ] **Phase 7: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents index pages
 - [ ] **Phase 8: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents index pages
@@ -103,12 +103,12 @@ Plans:
   3. 5-step wizard (Type -> Shared Info -> Type Details -> Photos -> Review) with back/next navigation preserving field state
   4. Submitting the form saves to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents) with auto-generated doc number
   5. After save, user is redirected to the module's index page with the new record highlighted via pulse animation
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 05-01-PLAN.md -- Backend: migration, model updates, IncidentController, IncidentService, StoreIncidentRequest, Gate authorization, routes, feature tests
-- [ ] 05-02-PLAN.md -- Frontend: Create.vue page, IncidentForm wizard, FormStepper, TypeSelector, SharedFields, 7 TypeFields components, PhotoStep, FormReview
-- [ ] 05-03-PLAN.md -- Integration: FAB button, Ctrl+N shortcut, sidebar nav item, highlight-pulse animation, human verification
+- [x] 05-02-PLAN.md -- Frontend: Create.vue page, IncidentForm wizard, FormStepper, TypeSelector, SharedFields, 7 TypeFields components, PhotoStep, FormReview
+- [x] 05-03-PLAN.md -- Integration: FAB button, Ctrl+N shortcut, sidebar nav item, highlight-pulse animation, human verification
 
 ### Phase 6: Traffic Violations
 **Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
@@ -216,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
-| 5. Unified Incident Entry Form | 1/3 | In progress | - |
+| 5. Unified Incident Entry Form | 3/3 | Complete   | 2026-03-08 |
 | 6. Traffic Violations | 0/3 | Not started | - |
 | 7. Apprehensions & Accidents | 0/3 | Not started | - |
 | 8. Waste & Electrical Incidents | 0/3 | Not started | - |

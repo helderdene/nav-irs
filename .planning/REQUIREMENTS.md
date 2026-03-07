@@ -58,7 +58,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Unified Incident Entry Form
 
-- [ ] **UNIF-01**: User can open unified "Log Incident" form via floating action button on any authenticated page
+- [x] **UNIF-01**: User can open unified "Log Incident" form via floating action button on any authenticated page
 - [x] **UNIF-02**: User can select from 7 incident type cards; type selector filtered by user role (enforcer sees only violations + apprehensions)
 - [x] **UNIF-03**: Form progresses through 5 steps: Type Selection -> Shared Info -> Type Details -> Photos -> Review & Submit
 - [x] **UNIF-04**: Shared fields (date, time, location, barangay, operator, notes) render once regardless of selected type
@@ -69,7 +69,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **UNIF-09**: Document number pre-generated server-side per type with correct suffix and displayed read-only
 - [x] **UNIF-10**: After save, user redirected to module index page with new record highlighted via pulse animation
 - [x] **UNIF-11**: Changing incident type preserves shared fields, clears type-specific fields, and regenerates doc number
-- [ ] **UNIF-12**: Keyboard shortcut Ctrl/Cmd+N opens form from any page
+- [x] **UNIF-12**: Keyboard shortcut Ctrl/Cmd+N opens form from any page
 - [x] **UNIF-13**: Step-level and field-level inline validation with error summaries on step advancement
 
 ### Traffic Violations with OVR
@@ -246,7 +246,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RQST-09 | Phase 4: CCTV Footage Requests | Complete |
 | RQST-10 | Phase 4: CCTV Footage Requests | Complete |
 | RQST-11 | Phase 4: CCTV Footage Requests | Complete |
-| UNIF-01 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-01 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-02 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-03 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-04 | Phase 5: Unified Incident Entry Form | Complete |
@@ -257,7 +257,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UNIF-09 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-10 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-11 | Phase 5: Unified Incident Entry Form | Complete |
-| UNIF-12 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-12 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-13 | Phase 5: Unified Incident Entry Form | Complete |
 | VOVR-01 | Phase 6: Traffic Violations | Pending |
 | VOVR-02 | Phase 6: Traffic Violations | Pending |

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-07T20:39:38.650Z"
-last_activity: 2026-03-08 -- Completed Plan 05-02 (Unified Incident Frontend Wizard)
+stopped_at: Completed 05-03-PLAN.md (Phase 5 complete)
+last_updated: "2026-03-07T20:58:33.539Z"
+last_activity: 2026-03-08 -- Completed Plan 05-03 (Layout Integration - FAB, shortcut, sidebar, highlight-pulse)
 progress:
   total_phases: 11
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 14
-  completed_plans: 13
-  percent: 39
+  completed_plans: 14
+  percent: 45
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 5 in progress -- Plan 01 complete (backend), Plans 02-03 remaining (frontend wizard, layout integration)
+**Current focus:** Phase 5 complete -- All 3 plans done. Ready for Phase 6 (Traffic Violations)
 
 ## Current Position
 
-Phase: 5 of 11 (Unified Incident Entry Form)
-Plan: 2 of 3 in current phase
-Status: Plan 05-02 complete, ready for Plan 05-03
-Last activity: 2026-03-08 -- Completed Plan 05-02 (Unified Incident Frontend Wizard)
+Phase: 5 of 11 (Unified Incident Entry Form) -- COMPLETE
+Plan: 3 of 3 in current phase (all done)
+Status: Phase 5 complete, ready for Phase 6
+Last activity: 2026-03-08 -- Completed Plan 05-03 (Layout Integration - FAB, shortcut, sidebar, highlight-pulse)
 
-Progress: [████░░░░░░] 39%
+Progress: [████░░░░░░] 45%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
+- Total plans completed: 14
 - Average duration: 6min
-- Total execution time: 1.2 hours
+- Total execution time: 1.4 hours
 
 **By Phase:**
 
@@ -47,6 +47,7 @@ Progress: [████░░░░░░] 39%
 | 2. App Layout & Shell | 2/2 | 11min | 6min |
 | 3. Shared Components | 3/3 | -- | -- |
 | 4. CCTV Footage Requests | 2/2 | 22min | 11min |
+| 5. Unified Incident Entry Form | 3/3 | 20min | 7min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -63,6 +64,7 @@ Progress: [████░░░░░░] 39%
 | Phase 04 P02 | 15min | 2 tasks | 3 files |
 | Phase 05 P01 | 6min | 1 tasks | 14 files |
 | Phase 05 P02 | 9min | 2 tasks | 15 files |
+| Phase 05 P03 | 5min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -114,6 +116,9 @@ Recent decisions affecting current work:
 - [05-01]: Kept photo validation nullable in FormRequest; waste type photo requirements deferred to frontend wizard
 - [Phase 05]: Created shared IncidentFormData TypeScript type in types.ts for type-safe InertiaForm prop passing across wizard components
 - [Phase 05]: Used flat photo keys on useForm (photo_scene, photo_before, photo_after, photo_ovr) instead of nested object for reliable Inertia FormData detection
+- [05-03]: FAB hides itself on /incidents/create to avoid redundant navigation
+- [05-03]: DataTable assigns generic row IDs (row-{id}) so highlight-pulse is reusable across all module index pages
+- [05-03]: Keyboard shortcut uses both metaKey and ctrlKey for cross-platform Cmd+N / Ctrl+N support
 
 ### Pending Todos
 
@@ -126,6 +131,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T20:39:38.647Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-03-07T20:58:32.045Z
+Stopped at: Completed 05-03-PLAN.md (Phase 5 complete)
 Resume file: None
