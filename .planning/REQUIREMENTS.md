@@ -14,10 +14,10 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **FOUN-03**: User can enable/disable two-factor authentication
 - [x] **FOUN-04**: Failed login throttled after 5 attempts (1-minute lockout)
 - [x] **FOUN-05**: System enforces 3 roles: admin, operator, enforcer via spatie/laravel-permission
-- [ ] **FOUN-06**: Admin can assign roles to users
+- [x] **FOUN-06**: Admin can assign roles to users
 - [x] **FOUN-07**: All routes enforce server-side role/permission checks via middleware and policies
-- [ ] **FOUN-08**: 18 Navotas barangays seeded as reference data
-- [ ] **FOUN-09**: Operator records seeded with team, badge number, shift schedule
+- [x] **FOUN-08**: 18 Navotas barangays seeded as reference data
+- [x] **FOUN-09**: Operator records seeded with team, badge number, shift schedule
 - [x] **FOUN-10**: Document number service generates MMDDYY-#### format with module-specific suffixes using DB-level locking
 - [x] **FOUN-11**: All create/update/delete operations logged via spatie/laravel-activitylog with user, action, changed fields, IP, timestamp
 - [x] **FOUN-12**: Database migrations for all tables (barangays, operators, users, cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents)
@@ -197,10 +197,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUN-03 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-04 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-05 | Phase 1: Foundation & Data Layer | Complete |
-| FOUN-06 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-06 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-07 | Phase 1: Foundation & Data Layer | Complete |
-| FOUN-08 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-09 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-08 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-09 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-10 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-11 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-12 | Phase 1: Foundation & Data Layer | Complete |
