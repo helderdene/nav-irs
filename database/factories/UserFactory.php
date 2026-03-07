@@ -33,6 +33,9 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'operator_id' => null,
+            'is_active' => true,
+            'last_login_at' => null,
         ];
     }
 

@@ -1,19 +1,13 @@
 <?php
 
-test('registration screen can be rendered', function () {
-    $response = $this->get(route('register'));
+use Laravel\Fortify\Features;
 
-    $response->assertOk();
+test('registration is disabled', function () {
+    expect(Features::enabled(Features::registration()))->toBeFalse();
 });
 
-test('new users can register', function () {
-    $response = $this->post(route('register.store'), [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
+test('registration route returns 404', function () {
+    $response = $this->get('/register');
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertNotFound();
 });
