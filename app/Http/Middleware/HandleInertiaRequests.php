@@ -57,7 +57,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'moduleCounts' => fn () => $request->user() ? [
                 'cctvRequests' => CctvRequest::count(),
-                'violations' => Violation::count(),
+                'violationsWithOvr' => Violation::where('has_ovr', true)->count(),
+                'violationsWithoutOvr' => Violation::where('has_ovr', false)->count(),
                 'accidents' => Accident::count(),
                 'apprehensions' => Apprehension::count(),
                 'wasteDisposals' => WasteDisposal::count(),

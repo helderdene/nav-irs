@@ -3,6 +3,7 @@
 use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\TestPhotoUploadController;
+use App\Http\Controllers\ViolationController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -23,7 +24,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('cctv-requests/{cctvRequest}/submit', [CctvRequestController::class, 'submitForApproval'])->name('cctv-requests.submit');
     Route::patch('cctv-requests/{cctvRequest}/close', [CctvRequestController::class, 'close'])->name('cctv-requests.close');
 
-    Route::inertia('violations', 'modules/ComingSoon', ['moduleName' => 'Traffic Violations'])->name('violations.index');
+    Route::get('violations', [ViolationController::class, 'index'])->name('violations.index');
+    Route::get('violations/export/with-ovr', [ViolationController::class, 'exportWithOvr'])->name('violations.export.with-ovr');
+    Route::get('violations/export/no-ovr', [ViolationController::class, 'exportNoOvr'])->name('violations.export.no-ovr');
+    Route::put('violations/{violation}', [ViolationController::class, 'update'])->name('violations.update');
     Route::inertia('accidents', 'modules/ComingSoon', ['moduleName' => 'Vehicular / Emergency Accidents'])->name('accidents.index');
     Route::inertia('apprehensions', 'modules/ComingSoon', ['moduleName' => 'Formal Apprehensions'])->name('apprehensions.index');
     Route::inertia('waste-disposals', 'modules/ComingSoon', ['moduleName' => 'Waste Disposal'])->name('waste-disposals.index');

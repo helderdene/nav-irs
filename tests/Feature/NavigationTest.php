@@ -14,7 +14,8 @@ test('shares module counts for authenticated users', function () {
     $response->assertInertia(fn ($page) => $page
         ->has('moduleCounts')
         ->has('moduleCounts.cctvRequests')
-        ->has('moduleCounts.violations')
+        ->has('moduleCounts.violationsWithOvr')
+        ->has('moduleCounts.violationsWithoutOvr')
         ->has('moduleCounts.accidents')
         ->has('moduleCounts.apprehensions')
         ->has('moduleCounts.wasteDisposals')

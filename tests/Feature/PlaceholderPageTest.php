@@ -10,7 +10,6 @@ test('authenticated user can access all monitoring module placeholder pages', fu
     $user->assignRole('operator');
 
     $routes = [
-        '/violations',
         '/accidents',
         '/apprehensions',
         '/waste-disposals',
@@ -29,11 +28,11 @@ test('placeholder pages render ComingSoon component with module name', function 
     $user = User::factory()->create();
     $user->assignRole('operator');
 
-    $response = $this->actingAs($user)->get('/violations');
+    $response = $this->actingAs($user)->get('/accidents');
 
     $response->assertInertia(fn ($page) => $page
         ->component('modules/ComingSoon')
-        ->where('moduleName', 'Traffic Violations')
+        ->where('moduleName', 'Vehicular / Emergency Accidents')
     );
 });
 
