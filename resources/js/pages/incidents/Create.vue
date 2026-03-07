@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import IncidentForm from '@/components/IncidentForm/IncidentForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/vue3';
 
-defineProps<{
+const props = defineProps<{
     operators: { id: number; name: string; team: string }[];
     barangays: { id: number; name: string }[];
     docNumbers: Record<string, string>;
@@ -18,7 +19,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Log Incident', href: '/incident
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Log Incident" />
         <div class="mx-auto max-w-4xl p-4">
-            <p>Incident form placeholder (Plan 05-02 will implement the full wizard).</p>
+            <IncidentForm v-bind="props" />
         </div>
     </AppLayout>
 </template>
