@@ -12,7 +12,7 @@ The CCTV Monitoring & Enforcement System replaces Navotas City's Excel-based CCT
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
+- [x] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
 - [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
 - [ ] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges
 - [ ] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure
@@ -55,8 +55,8 @@ Plans:
 **Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 02-01-PLAN.md -- Theme foundation: fonts, CSS variables, sidebar width, HandleInertiaRequests flash/counts, placeholder routes, remove dark mode
-- [ ] 02-02-PLAN.md -- Navigation restructure: sectioned sidebar, role-based visibility, badge counts, top bar action slot, flash toasts, tests
+- [x] 02-01-PLAN.md -- Theme foundation: fonts, CSS variables, sidebar width, HandleInertiaRequests flash/counts, placeholder routes, remove dark mode
+- [x] 02-02-PLAN.md -- Navigation restructure: sectioned sidebar, role-based visibility, badge counts, top bar action slot, flash toasts, tests
 
 ### Phase 3: Shared Components
 **Goal**: Reusable UI components exist for data tables, photo uploads, filters, and form inputs so that all 7 modules can be built without duplication
@@ -68,12 +68,12 @@ Plans:
   3. Filter bar with date range picker and dropdown filters (barangay, type, operator, status) syncs filter state to URL parameters
   4. Form input components (text, select, date, time, textarea) show real-time validation feedback on invalid input
   5. Modal and status badge components render correctly (confirmation dialogs work, status pills show correct colors)
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md -- Install TanStack Table, build DataTable, FilterBar, Pagination, and useTableFilters composable
+- [ ] 03-02-PLAN.md -- Create form input wrappers (FormField, FormSelect, FormDateInput, FormTimeInput, FormTextarea), StatusBadge, and ConfirmDialog
+- [ ] 03-03-PLAN.md -- Build PhotoUpload component with drag-and-drop, validation, thumbnail previews, and backend upload tests
 
 ### Phase 4: CCTV Footage Requests
 **Goal**: Operators can create, track, and manage CCTV footage requests through the full approval workflow, validating all shared components end-to-end
