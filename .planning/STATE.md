@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in-progress
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-07T14:07:23Z"
-last_activity: 2026-03-07 -- Completed Phase 4 Plan 01 (CCTV Requests Backend)
+status: completed
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-03-07T14:31:35.626Z"
+last_activity: 2026-03-07 -- Completed Phase 4 Plan 02 (CCTV Requests Frontend)
 progress:
   total_phases: 10
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 11
-  completed_plans: 10
-  percent: 91
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-07)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 4 CCTV Footage Requests in progress
+**Current focus:** Phase 4 CCTV Footage Requests complete, ready for Phase 5+
 
 ## Current Position
 
 Phase: 4 of 10 (CCTV Footage Requests)
-Plan: 1 of 2 in current phase
-Status: Phase 4 in progress
-Last activity: 2026-03-07 -- Completed Phase 4 Plan 01 (CCTV Requests Backend)
+Plan: 2 of 2 in current phase (COMPLETE)
+Status: Phase 4 complete
+Last activity: 2026-03-07 -- Completed Phase 4 Plan 02 (CCTV Requests Frontend)
 
-Progress: [█████████░] 91%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 5min
-- Total execution time: 0.8 hours
+- Total plans completed: 11
+- Average duration: 6min
+- Total execution time: 1.1 hours
 
 **By Phase:**
 
@@ -46,7 +46,7 @@ Progress: [█████████░] 91%
 | 1. Foundation & Data Layer | 3/4 | 13min | 4min |
 | 2. App Layout & Shell | 2/2 | 11min | 6min |
 | 3. Shared Components | 3/3 | -- | -- |
-| 4. CCTV Footage Requests | 1/2 | 7min | 7min |
+| 4. CCTV Footage Requests | 2/2 | 22min | 11min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -60,6 +60,7 @@ Progress: [█████████░] 91%
 | Phase 03 P03 | 3min | 2 tasks | 4 files |
 | Phase 03 P02 | 3min | 2 tasks | 7 files |
 | Phase 04 P01 | 7min | 3 tasks | 15 files |
+| Phase 04 P02 | 15min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,9 @@ Recent decisions affecting current work:
 - [04-01]: Used Gate::authorize() instead of $this->authorize() since Laravel 12 base Controller lacks AuthorizesRequests trait
 - [04-01]: Created placeholder Index.vue for Inertia page component validation in tests (full implementation in Plan 04-02)
 - [04-01]: Added search and status to scopeFiltered beyond plan spec for completeness
+- [04-02]: Fixed pagination to use flat paginator structure (Laravel paginator via Inertia does not use .meta wrapper)
+- [04-02]: Fixed date formatting by removing redundant T00:00:00 append (Carbon serializes with time already)
+- [04-02]: Removed user name + logout button from AppSidebarHeader (sidebar footer NavUser handles logout)
 
 ### Pending Todos
 
@@ -113,6 +117,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T14:07:23Z
-Stopped at: Completed 04-01-PLAN.md
-Resume file: .planning/phases/04-cctv-footage-requests/04-01-SUMMARY.md
+Last session: 2026-03-07T14:31:35.621Z
+Stopped at: Completed 04-02-PLAN.md
+Resume file: None

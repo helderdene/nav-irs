@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
 - [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
 - [x] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges (completed 2026-03-07)
-- [ ] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure
+- [x] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure (completed 2026-03-07)
 - [ ] **Phase 5: Traffic Violations** - Both with-OVR and without-OVR modules
 - [ ] **Phase 6: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents modules
 - [ ] **Phase 7: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents modules
@@ -85,7 +85,7 @@ Plans:
   3. Admin can approve a request and issue a CSP number
   4. User can filter requests by date range, result, case type, barangay, and operator, and sort by any column
   5. User can export filtered request results to an Excel file
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 04-01-PLAN.md -- Backend: controller, form requests, policy, export class, routes, TypeScript types, and feature tests
@@ -196,7 +196,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 | 1. Foundation & Data Layer | 4/4 | Complete | 2026-03-07 |
 | 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
-| 4. CCTV Footage Requests | 0/2 | Not started | - |
+| 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
 | 5. Traffic Violations | 0/3 | Not started | - |
 | 6. Apprehensions & Accidents | 0/3 | Not started | - |
 | 7. Waste & Electrical Incidents | 0/3 | Not started | - |
