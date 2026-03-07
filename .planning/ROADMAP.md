@@ -52,11 +52,11 @@ Plans:
   2. Sidebar shows module navigation links with active state highlighting and collapses to hamburger menu on mobile
   3. Top bar displays breadcrumb trail, current user name/role, and working logout button
   4. Flash messages (success/error/warning) appear on actions and auto-dismiss after 5 seconds
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- Theme foundation: fonts, CSS variables, sidebar width, HandleInertiaRequests flash/counts, placeholder routes, remove dark mode
+- [ ] 02-02-PLAN.md -- Navigation restructure: sectioned sidebar, role-based visibility, badge counts, top bar action slot, flash toasts, tests
 
 ### Phase 3: Shared Components
 **Goal**: Reusable UI components exist for data tables, photo uploads, filters, and form inputs so that all 7 modules can be built without duplication
@@ -194,8 +194,8 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Data Layer | 1/4 | In Progress | - |
-| 2. App Layout & Shell | 0/2 | Not started | - |
+| 1. Foundation & Data Layer | 4/4 | Complete | 2026-03-07 |
+| 2. App Layout & Shell | 0/2 | Planned | - |
 | 3. Shared Components | 0/3 | Not started | - |
 | 4. CCTV Footage Requests | 0/3 | Not started | - |
 | 5. Traffic Violations | 0/3 | Not started | - |
