@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 6 context gathered
-last_updated: "2026-03-07T21:18:35.688Z"
-last_activity: 2026-03-08 -- Completed Plan 05-03 (Layout Integration - FAB, shortcut, sidebar, highlight-pulse)
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-07T21:49:13.209Z"
+last_activity: 2026-03-08 -- Completed Plan 06-01 (Violations Backend - controller, exports, policy, tests)
 progress:
   total_phases: 11
   completed_phases: 5
-  total_plans: 14
-  completed_plans: 14
-  percent: 45
+  total_plans: 16
+  completed_plans: 15
+  percent: 50
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 5 complete -- All 3 plans done. Ready for Phase 6 (Traffic Violations)
+**Current focus:** Phase 6 in progress -- Plan 1 (backend) complete, Plan 2 (frontend) remaining
 
 ## Current Position
 
-Phase: 5 of 11 (Unified Incident Entry Form) -- COMPLETE
-Plan: 3 of 3 in current phase (all done)
-Status: Phase 5 complete, ready for Phase 6
-Last activity: 2026-03-08 -- Completed Plan 05-03 (Layout Integration - FAB, shortcut, sidebar, highlight-pulse)
+Phase: 6 of 11 (Traffic Violations)
+Plan: 1 of 2 in current phase
+Status: Plan 06-01 complete, ready for Plan 06-02
+Last activity: 2026-03-08 -- Completed Plan 06-01 (Violations Backend - controller, exports, policy, tests)
 
-Progress: [████░░░░░░] 45%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 14
+- Total plans completed: 15
 - Average duration: 6min
-- Total execution time: 1.4 hours
+- Total execution time: 1.5 hours
 
 **By Phase:**
 
@@ -48,6 +48,7 @@ Progress: [████░░░░░░] 45%
 | 3. Shared Components | 3/3 | -- | -- |
 | 4. CCTV Footage Requests | 2/2 | 22min | 11min |
 | 5. Unified Incident Entry Form | 3/3 | 20min | 7min |
+| 6. Traffic Violations | 1/2 | 5min | 5min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -65,6 +66,7 @@ Progress: [████░░░░░░] 45%
 | Phase 05 P01 | 6min | 1 tasks | 14 files |
 | Phase 05 P02 | 9min | 2 tasks | 15 files |
 | Phase 05 P03 | 5min | 2 tasks | 8 files |
+| Phase 06 P01 | 5min | 1 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -119,6 +121,9 @@ Recent decisions affecting current work:
 - [05-03]: FAB hides itself on /incidents/create to avoid redundant navigation
 - [05-03]: DataTable assigns generic row IDs (row-{id}) so highlight-pulse is reusable across all module index pages
 - [05-03]: Keyboard shortcut uses both metaKey and ctrlKey for cross-platform Cmd+N / Ctrl+N support
+- [06-01]: Operator update authorization always-true for now; ownership enforcement deferred to Phase 11 (ADMN-06)
+- [06-01]: Split moduleCounts.violations into violationsWithOvr and violationsWithoutOvr for per-tab sidebar badges
+- [06-01]: doc_number and has_ovr excluded from UpdateViolationRequest (read-only after creation)
 
 ### Pending Todos
 
@@ -131,6 +136,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T21:18:35.675Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-traffic-violations/06-CONTEXT.md
+Last session: 2026-03-07T21:49:13.206Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None

@@ -74,20 +74,20 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Traffic Violations with OVR
 
-- [ ] **VOVR-01**: Operator can log violation with type, vehicle type, plate number, location, barangay
-- [ ] **VOVR-02**: Operator can assign CTPMO enforcer name and CCTV operator
-- [ ] **VOVR-03**: Operator can upload before/after photos and OVR photo
-- [ ] **VOVR-04**: Doc number auto-generated with -A suffix (MMDDYY-####-A)
-- [ ] **VOVR-05**: Operator can enter OVR/NV-series citation number
-- [ ] **VOVR-06**: User can filter by violation type, date range, barangay
-- [ ] **VOVR-07**: User can export filtered results to Excel
+- [x] **VOVR-01**: Operator can log violation with type, vehicle type, plate number, location, barangay
+- [x] **VOVR-02**: Operator can assign CTPMO enforcer name and CCTV operator
+- [x] **VOVR-03**: Operator can upload before/after photos and OVR photo
+- [x] **VOVR-04**: Doc number auto-generated with -A suffix (MMDDYY-####-A)
+- [x] **VOVR-05**: Operator can enter OVR/NV-series citation number
+- [x] **VOVR-06**: User can filter by violation type, date range, barangay
+- [x] **VOVR-07**: User can export filtered results to Excel
 
 ### Traffic Violations without OVR
 
-- [ ] **VNOV-01**: Operator can log violation with same fields as with-OVR (minus OVR number)
-- [ ] **VNOV-02**: Operator can record action_taken as free text
-- [ ] **VNOV-03**: Operator can set outcome: Resolved (Napaalis) / Unresolved / Pending
-- [ ] **VNOV-04**: User can filter and export same as with-OVR module
+- [x] **VNOV-01**: Operator can log violation with same fields as with-OVR (minus OVR number)
+- [x] **VNOV-02**: Operator can record action_taken as free text
+- [x] **VNOV-03**: Operator can set outcome: Resolved (Napaalis) / Unresolved / Pending
+- [x] **VNOV-04**: User can filter and export same as with-OVR module
 
 ### Vehicular / Emergency Accidents
 
@@ -259,17 +259,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UNIF-11 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-12 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-13 | Phase 5: Unified Incident Entry Form | Complete |
-| VOVR-01 | Phase 6: Traffic Violations | Pending |
-| VOVR-02 | Phase 6: Traffic Violations | Pending |
-| VOVR-03 | Phase 6: Traffic Violations | Pending |
-| VOVR-04 | Phase 6: Traffic Violations | Pending |
-| VOVR-05 | Phase 6: Traffic Violations | Pending |
-| VOVR-06 | Phase 6: Traffic Violations | Pending |
-| VOVR-07 | Phase 6: Traffic Violations | Pending |
-| VNOV-01 | Phase 6: Traffic Violations | Pending |
-| VNOV-02 | Phase 6: Traffic Violations | Pending |
-| VNOV-03 | Phase 6: Traffic Violations | Pending |
-| VNOV-04 | Phase 6: Traffic Violations | Pending |
+| VOVR-01 | Phase 6: Traffic Violations | Complete |
+| VOVR-02 | Phase 6: Traffic Violations | Complete |
+| VOVR-03 | Phase 6: Traffic Violations | Complete |
+| VOVR-04 | Phase 6: Traffic Violations | Complete |
+| VOVR-05 | Phase 6: Traffic Violations | Complete |
+| VOVR-06 | Phase 6: Traffic Violations | Complete |
+| VOVR-07 | Phase 6: Traffic Violations | Complete |
+| VNOV-01 | Phase 6: Traffic Violations | Complete |
+| VNOV-02 | Phase 6: Traffic Violations | Complete |
+| VNOV-03 | Phase 6: Traffic Violations | Complete |
+| VNOV-04 | Phase 6: Traffic Violations | Complete |
 | APPR-01 | Phase 7: Apprehensions & Accidents | Pending |
 | APPR-02 | Phase 7: Apprehensions & Accidents | Pending |
 | APPR-03 | Phase 7: Apprehensions & Accidents | Pending |
