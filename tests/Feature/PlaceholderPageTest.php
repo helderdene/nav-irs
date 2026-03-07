@@ -28,11 +28,11 @@ test('placeholder pages render ComingSoon component with module name', function 
     $user = User::factory()->create();
     $user->assignRole('operator');
 
-    $response = $this->actingAs($user)->get('/accidents');
+    $response = $this->actingAs($user)->get('/waste-disposals');
 
     $response->assertInertia(fn ($page) => $page
         ->component('modules/ComingSoon')
-        ->where('moduleName', 'Vehicular / Emergency Accidents')
+        ->where('moduleName', 'Waste Disposal')
     );
 });
 

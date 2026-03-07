@@ -25,6 +25,9 @@ const statusBadgeVariants = cva(
                 ovr: 'bg-orange-100 text-orange-700',
                 resolved: 'bg-green-100 text-green-700',
                 unresolved: 'bg-red-100 text-red-700',
+                individual: 'bg-blue-100 text-blue-700',
+                pedestrian: 'bg-orange-100 text-orange-700',
+                passenger: 'bg-purple-100 text-purple-700',
             },
         },
     },
@@ -41,6 +44,9 @@ const dotColors: Record<string, string> = {
     ovr: 'bg-orange-600',
     resolved: 'bg-green-600',
     unresolved: 'bg-red-600',
+    individual: 'bg-blue-600',
+    pedestrian: 'bg-orange-600',
+    passenger: 'bg-purple-600',
 };
 
 const validStatuses = new Set(Object.keys(dotColors));

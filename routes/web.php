@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\ApprehensionController;
 use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\IncidentController;
@@ -29,7 +30,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('violations/export/with-ovr', [ViolationController::class, 'exportWithOvr'])->name('violations.export.with-ovr');
     Route::get('violations/export/no-ovr', [ViolationController::class, 'exportNoOvr'])->name('violations.export.no-ovr');
     Route::put('violations/{violation}', [ViolationController::class, 'update'])->name('violations.update');
-    Route::inertia('accidents', 'modules/ComingSoon', ['moduleName' => 'Vehicular / Emergency Accidents'])->name('accidents.index');
+    Route::get('accidents', [AccidentController::class, 'index'])->name('accidents.index');
+    Route::get('accidents/export', [AccidentController::class, 'export'])->name('accidents.export');
+    Route::put('accidents/{accident}', [AccidentController::class, 'update'])->name('accidents.update');
     Route::get('apprehensions', [ApprehensionController::class, 'index'])->name('apprehensions.index');
     Route::get('apprehensions/export', [ApprehensionController::class, 'export'])->name('apprehensions.export');
     Route::put('apprehensions/{apprehension}', [ApprehensionController::class, 'update'])->name('apprehensions.update');

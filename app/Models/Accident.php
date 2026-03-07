@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccidentPartyType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +68,20 @@ class Accident extends Model implements HasMedia
     {
         $this->addMediaCollection('photo')->singleFile();
         $this->addMediaCollection('ovr_photo')->singleFile();
+    }
+
+    /**
+     * Apply filters for index and export queries.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function scopeFiltered(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['date_from'] ?? null, fn (Builder $q, string $date) => $q->where('accident_date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn (Builder $q, string $date) => $q->where('accident_date', '<=', $date))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['party_type'] ?? null, fn (Builder $q, string $type) => $q->where('party_type', $type));
     }
 
     public function barangay(): BelongsTo
