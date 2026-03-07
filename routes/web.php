@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\TestPhotoUploadController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -11,7 +12,13 @@ Route::inertia('/', 'Welcome', [
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
-    Route::inertia('cctv-requests', 'modules/ComingSoon', ['moduleName' => 'CCTV Footage Requests'])->name('cctv-requests.index');
+    Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
+    Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');
+    Route::post('cctv-requests', [CctvRequestController::class, 'store'])->name('cctv-requests.store');
+    Route::put('cctv-requests/{cctvRequest}', [CctvRequestController::class, 'update'])->name('cctv-requests.update');
+    Route::patch('cctv-requests/{cctvRequest}/submit', [CctvRequestController::class, 'submitForApproval'])->name('cctv-requests.submit');
+    Route::patch('cctv-requests/{cctvRequest}/close', [CctvRequestController::class, 'close'])->name('cctv-requests.close');
+
     Route::inertia('violations', 'modules/ComingSoon', ['moduleName' => 'Traffic Violations'])->name('violations.index');
     Route::inertia('accidents', 'modules/ComingSoon', ['moduleName' => 'Vehicular / Emergency Accidents'])->name('accidents.index');
     Route::inertia('apprehensions', 'modules/ComingSoon', ['moduleName' => 'Formal Apprehensions'])->name('apprehensions.index');
@@ -20,6 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('reports', 'modules/ComingSoon', ['moduleName' => 'Reports & Export'])->name('reports.index');
 
     Route::middleware(['role:admin'])->group(function () {
+        Route::patch('cctv-requests/{cctvRequest}/approve', [CctvRequestController::class, 'approve'])->name('cctv-requests.approve');
+
         Route::inertia('admin/users', 'modules/ComingSoon', ['moduleName' => 'User Management'])->name('admin.users.index');
         Route::inertia('admin/operators', 'modules/ComingSoon', ['moduleName' => 'Operator Management'])->name('admin.operators.index');
         Route::inertia('admin/barangays', 'modules/ComingSoon', ['moduleName' => 'Barangay Management'])->name('admin.barangays.index');
