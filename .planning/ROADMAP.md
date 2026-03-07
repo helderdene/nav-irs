@@ -134,12 +134,11 @@ Plans:
   2. Operator can upload apprehension and OVR photos for each apprehension record
   3. Operator can log accident with -MA suffix doc number, party type selection (Individual/Pedestrian/Passenger), vehicles involved, and photo/OVR photo uploads
   4. User can filter and export both apprehensions (by date, violation type, barangay) and accidents (by date, barangay, party type) to Excel
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
-- [ ] 07-03: TBD
+- [ ] 07-01-PLAN.md -- Backend: ApprehensionController, AccidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge party type variants, feature tests
+- [ ] 07-02-PLAN.md -- Frontend: apprehensions/Index.vue and accidents/Index.vue with DataTable, FilterBar, view/edit modals, photo lightbox, export, human verification
 
 ### Phase 8: Waste & Electrical Incidents
 **Goal**: Operators can log waste disposal incidents with before/after photo tracking and cleanup coordination, and log electrical incidents
@@ -217,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
 | 5. Unified Incident Entry Form | 3/3 | Complete   | 2026-03-08 |
 | 6. Traffic Violations | 2/2 | Complete   | 2026-03-07 |
-| 7. Apprehensions & Accidents | 0/3 | Not started | - |
+| 7. Apprehensions & Accidents | 0/2 | Not started | - |
 | 8. Waste & Electrical Incidents | 0/3 | Not started | - |
 | 9. Analytics Dashboard | 0/3 | Not started | - |
 | 10. Reports & Exports | 0/3 | Not started | - |
