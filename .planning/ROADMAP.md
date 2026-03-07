@@ -137,8 +137,8 @@ Plans:
 **Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 07-01-PLAN.md -- Backend: ApprehensionController, AccidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge party type variants, feature tests
-- [ ] 07-02-PLAN.md -- Frontend: apprehensions/Index.vue and accidents/Index.vue with DataTable, FilterBar, view/edit modals, photo lightbox, export, human verification
+- [x] 07-01-PLAN.md -- Backend: ApprehensionController, AccidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge party type variants, feature tests
+- [x] 07-02-PLAN.md -- Frontend: apprehensions/Index.vue and accidents/Index.vue with DataTable, FilterBar, view/edit modals, photo lightbox, export, human verification
 
 ### Phase 8: Waste & Electrical Incidents
 **Goal**: Operators can log waste disposal incidents with before/after photo tracking and cleanup coordination, and log electrical incidents
@@ -148,12 +148,11 @@ Plans:
   1. Operator can log waste disposal incident with ticket number, location/barangay, before/after photos, action taken, CENRO notes, and cleanup timestamp
   2. Operator can log electrical incident with doc number, location/barangay, action taken, and photo upload
   3. User can filter both modules by date range and barangay, and export filtered results to Excel
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
-- [ ] 08-03: TBD
+- [ ] 08-01-PLAN.md -- Backend: WasteDisposalController, ElectricalIncidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge cleanup variant, feature tests
+- [ ] 08-02-PLAN.md -- Frontend: waste-disposals/Index.vue and electrical-incidents/Index.vue with DataTable, FilterBar, view/edit modals, side-by-side photo comparison (waste), photo lightbox, export, human verification
 
 ### Phase 9: Analytics Dashboard
 **Goal**: Admin and operators can view aggregated analytics across all 7 modules with interactive charts, summary cards, and filterable tables
@@ -217,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 5. Unified Incident Entry Form | 3/3 | Complete   | 2026-03-08 |
 | 6. Traffic Violations | 2/2 | Complete   | 2026-03-07 |
 | 7. Apprehensions & Accidents | 2/2 | Complete   | 2026-03-07 |
-| 8. Waste & Electrical Incidents | 0/3 | Not started | - |
+| 8. Waste & Electrical Incidents | 0/2 | Not started | - |
 | 9. Analytics Dashboard | 0/3 | Not started | - |
 | 10. Reports & Exports | 0/3 | Not started | - |
 | 11. Admin & Management | 0/2 | Not started | - |
