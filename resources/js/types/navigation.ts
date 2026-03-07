@@ -11,4 +11,11 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    badge?: number;
+    permissions?: string[];
+};
+
+export type NavSection = {
+    label: string;
+    items: NavItem[];
 };

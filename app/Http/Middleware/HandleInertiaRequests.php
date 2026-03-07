@@ -2,6 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Accident;
+use App\Models\Apprehension;
+use App\Models\CctvRequest;
+use App\Models\ElectricalIncident;
+use App\Models\Violation;
+use App\Models\WasteDisposal;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +49,19 @@ class HandleInertiaRequests extends Middleware
                 'roles' => $request->user()?->getRoleNames() ?? [],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'warning' => fn () => $request->session()->get('warning'),
+            ],
+            'moduleCounts' => fn () => $request->user() ? [
+                'cctvRequests' => CctvRequest::count(),
+                'violations' => Violation::count(),
+                'accidents' => Accident::count(),
+                'apprehensions' => Apprehension::count(),
+                'wasteDisposals' => WasteDisposal::count(),
+                'electricalIncidents' => ElectricalIncident::count(),
+            ] : null,
         ];
     }
 }
