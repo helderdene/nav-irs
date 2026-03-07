@@ -1,14 +1,14 @@
 <?php
 
+use App\Models\Accident;
+use App\Models\Apprehension;
 use App\Models\Barangay;
 use App\Models\CctvRequest;
+use App\Models\ElectricalIncident;
 use App\Models\Operator;
 use App\Models\User;
 use App\Models\Violation;
-use App\Models\Accident;
-use App\Models\Apprehension;
 use App\Models\WasteDisposal;
-use App\Models\ElectricalIncident;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -274,6 +274,7 @@ test('enforcer user POSTing type vio-ovr succeeds', function () {
     $data = validIncidentData([
         'incident_type' => 'vio-ovr',
         'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
         'violation_type' => 'No Helmet',
         'ovr_number' => 'NV-0001234',
     ]);
@@ -343,6 +344,7 @@ test('after save redirects to correct module route with highlight flash', functi
     $data = validIncidentData([
         'incident_type' => 'request',
         'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
         'case_type' => 'Theft',
     ]);
 

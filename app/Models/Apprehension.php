@@ -24,13 +24,16 @@ class Apprehension extends Model implements HasMedia
     protected $fillable = [
         'doc_number',
         'apprehension_date',
+        'time',
         'violation_type',
+        'vehicle_type',
         'plate_number',
         'ovr_number',
         'location',
         'barangay_id',
         'operator_id',
         'ctpmo_name',
+        'notes',
         'created_by',
     ];
 

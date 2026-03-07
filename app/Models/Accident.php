@@ -25,12 +25,14 @@ class Accident extends Model implements HasMedia
     protected $fillable = [
         'doc_number',
         'accident_date',
+        'time',
         'party_type',
         'vehicles_involved',
         'location',
         'barangay_id',
         'operator_id',
         'ovr_number',
+        'notes',
         'created_by',
     ];
 

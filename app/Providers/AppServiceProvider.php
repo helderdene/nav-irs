@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerGates();
+    }
+
+    /**
+     * Register authorization gates.
+     */
+    protected function registerGates(): void
+    {
+        Gate::define('create-incident', function (User $user, string $type) {
+            $enforcerTypes = ['vio-ovr', 'vio-no-ovr', 'apprehension'];
+
+            if ($user->hasRole('enforcer')) {
+                return in_array($type, $enforcerTypes);
+            }
+
+            return $user->hasRole('admin') || $user->hasRole('operator');
+        });
     }
 
     /**

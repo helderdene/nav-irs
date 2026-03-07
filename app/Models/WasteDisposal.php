@@ -24,11 +24,13 @@ class WasteDisposal extends Model implements HasMedia
     protected $fillable = [
         'doc_number',
         'incident_date',
+        'time',
         'location',
         'barangay_id',
         'operator_id',
         'action_taken',
         'cenro_notes',
+        'notes',
         'cleanup_at',
         'created_by',
     ];

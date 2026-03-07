@@ -25,6 +25,7 @@ class Violation extends Model implements HasMedia
     protected $fillable = [
         'doc_number',
         'violation_date',
+        'time',
         'violation_type',
         'vehicle_type',
         'plate_number',
@@ -36,6 +37,7 @@ class Violation extends Model implements HasMedia
         'ovr_number',
         'action_taken',
         'outcome',
+        'notes',
         'created_by',
     ];
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CctvRequestController;
+use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\TestPhotoUploadController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -11,6 +12,9 @@ Route::inertia('/', 'Welcome', [
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+
+    Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
+    Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
 
     Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
     Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');

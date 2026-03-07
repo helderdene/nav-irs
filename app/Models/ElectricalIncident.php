@@ -24,10 +24,12 @@ class ElectricalIncident extends Model implements HasMedia
     protected $fillable = [
         'doc_number',
         'incident_date',
+        'time',
         'location',
         'barangay_id',
         'operator_id',
         'action_taken',
+        'notes',
         'created_by',
     ];
 

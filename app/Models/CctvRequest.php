@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class CctvRequest extends Model
+class CctvRequest extends Model implements HasMedia
 {
     /** @use HasFactory<\Database\Factories\CctvRequestFactory> */
-    use HasFactory, LogsActivity;
+    use HasFactory, InteractsWithMedia, LogsActivity;
 
     /**
      * Predefined case types for CCTV footage requests.
@@ -52,6 +54,7 @@ class CctvRequest extends Model
     protected $fillable = [
         'doc_number',
         'request_date',
+        'time',
         'case_type',
         'case_type_other',
         'requesting_party',
@@ -94,6 +97,11 @@ class CctvRequest extends Model
     public function tapActivity(Activity $activity, string $eventName): void
     {
         $activity->properties = $activity->properties->put('ip', request()?->ip());
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('scene_photo')->singleFile();
     }
 
     /**
