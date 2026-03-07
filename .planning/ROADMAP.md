@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
 - [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
-- [ ] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges
+- [x] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges (completed 2026-03-07)
 - [ ] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure
 - [ ] **Phase 5: Traffic Violations** - Both with-OVR and without-OVR modules
 - [ ] **Phase 6: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents modules
@@ -68,12 +68,12 @@ Plans:
   3. Filter bar with date range picker and dropdown filters (barangay, type, operator, status) syncs filter state to URL parameters
   4. Form input components (text, select, date, time, textarea) show real-time validation feedback on invalid input
   5. Modal and status badge components render correctly (confirmation dialogs work, status pills show correct colors)
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 03-01-PLAN.md -- Install TanStack Table, build DataTable, FilterBar, Pagination, and useTableFilters composable
-- [ ] 03-02-PLAN.md -- Create form input wrappers (FormField, FormSelect, FormDateInput, FormTimeInput, FormTextarea), StatusBadge, and ConfirmDialog
-- [ ] 03-03-PLAN.md -- Build PhotoUpload component with drag-and-drop, validation, thumbnail previews, and backend upload tests
+- [x] 03-01-PLAN.md -- Install TanStack Table, build DataTable, FilterBar, Pagination, and useTableFilters composable
+- [x] 03-02-PLAN.md -- Create form input wrappers (FormField, FormSelect, FormDateInput, FormTimeInput, FormTextarea), StatusBadge, and ConfirmDialog
+- [x] 03-03-PLAN.md -- Build PhotoUpload component with drag-and-drop, validation, thumbnail previews, and backend upload tests
 
 ### Phase 4: CCTV Footage Requests
 **Goal**: Operators can create, track, and manage CCTV footage requests through the full approval workflow, validating all shared components end-to-end
@@ -85,12 +85,11 @@ Plans:
   3. Admin can approve a request and issue a CSP number
   4. User can filter requests by date range, result, case type, barangay, and operator, and sort by any column
   5. User can export filtered request results to an Excel file
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
-- [ ] 04-03: TBD
+- [ ] 04-01-PLAN.md -- Backend: controller, form requests, policy, export class, routes, TypeScript types, and feature tests
+- [ ] 04-02-PLAN.md -- Frontend: Vue Index page with data table, filter bar, create/edit/view/approve modals, export button, and human verification
 
 ### Phase 5: Traffic Violations
 **Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
@@ -196,8 +195,8 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 |-------|----------------|--------|-----------|
 | 1. Foundation & Data Layer | 4/4 | Complete | 2026-03-07 |
 | 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
-| 3. Shared Components | 0/3 | Not started | - |
-| 4. CCTV Footage Requests | 0/3 | Not started | - |
+| 3. Shared Components | 3/3 | Complete | 2026-03-07 |
+| 4. CCTV Footage Requests | 0/2 | Not started | - |
 | 5. Traffic Violations | 0/3 | Not started | - |
 | 6. Apprehensions & Accidents | 0/3 | Not started | - |
 | 7. Waste & Electrical Incidents | 0/3 | Not started | - |
