@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logout } from '@/routes';
-import { send } from '@/routes/verification';
+// Email verification is disabled — route removed
+const send = { form: () => ({}) };
 
 defineProps<{
     status?: string;
