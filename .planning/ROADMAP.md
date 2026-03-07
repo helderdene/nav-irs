@@ -13,7 +13,7 @@ The CCTV Monitoring & Enforcement System replaces Navotas City's Excel-based CCT
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Foundation & Data Layer** - Auth, RBAC, migrations, reference data, document numbering, audit trail
-- [ ] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages
+- [x] **Phase 2: App Layout & Shell** - Dark sidebar, navigation, topbar, responsive shell, flash messages (completed 2026-03-07)
 - [ ] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges
 - [ ] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure
 - [ ] **Phase 5: Traffic Violations** - Both with-OVR and without-OVR modules
@@ -52,7 +52,7 @@ Plans:
   2. Sidebar shows module navigation links with active state highlighting and collapses to hamburger menu on mobile
   3. Top bar displays breadcrumb trail, current user name/role, and working logout button
   4. Flash messages (success/error/warning) appear on actions and auto-dismiss after 5 seconds
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 02-01-PLAN.md -- Theme foundation: fonts, CSS variables, sidebar width, HandleInertiaRequests flash/counts, placeholder routes, remove dark mode
@@ -195,7 +195,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5/6/7 (parallel-capable) ->
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Data Layer | 4/4 | Complete | 2026-03-07 |
-| 2. App Layout & Shell | 0/2 | Planned | - |
+| 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
 | 3. Shared Components | 0/3 | Not started | - |
 | 4. CCTV Footage Requests | 0/3 | Not started | - |
 | 5. Traffic Violations | 0/3 | Not started | - |
