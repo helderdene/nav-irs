@@ -119,12 +119,11 @@ Plans:
   2. For violations with OVR: operator can upload before/after photos and OVR photo, enter OVR/NV-series citation number, and doc number gets -A suffix
   3. For violations without OVR: operator can record action taken as free text and set outcome (Resolved/Unresolved/Pending)
   4. User can filter violations by type, date range, and barangay, and export filtered results to Excel
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
-- [ ] 06-03: TBD
+- [ ] 06-01-PLAN.md -- Backend: ViolationController, UpdateViolationRequest, ViolationPolicy, export classes, model enhancements (scopeFiltered, type constants), routes, badge count split, TypeScript types, feature tests
+- [ ] 06-02-PLAN.md -- Frontend: Install shadcn Tabs, violations Index.vue with tabbed DataTable (With OVR / Without OVR), view/edit modals with photo lightbox, filter bar, per-tab export, sidebar sub-items with badge counts, human verification
 
 ### Phase 7: Apprehensions & Accidents
 **Goal**: Operators can log formal apprehensions with CTPMO integration and vehicular/emergency accidents with party type classification
@@ -217,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
 | 5. Unified Incident Entry Form | 3/3 | Complete   | 2026-03-08 |
-| 6. Traffic Violations | 0/3 | Not started | - |
+| 6. Traffic Violations | 0/2 | Not started | - |
 | 7. Apprehensions & Accidents | 0/3 | Not started | - |
 | 8. Waste & Electrical Incidents | 0/3 | Not started | - |
 | 9. Analytics Dashboard | 0/3 | Not started | - |
