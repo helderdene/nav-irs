@@ -13,6 +13,7 @@ export type NavItem = {
     isActive?: boolean;
     badge?: number;
     permissions?: string[];
+    children?: NavItem[];
 };
 
 export type NavSection = {

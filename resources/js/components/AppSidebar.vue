@@ -57,6 +57,13 @@ const allSections: NavSection[] = [
                 href: '/violations',
                 icon: AlertCircle,
                 permissions: ['admin', 'operator', 'enforcer'],
+                children: [
+                    { title: 'With OVR', href: '/violations?tab=with-ovr' },
+                    {
+                        title: 'Without OVR',
+                        href: '/violations?tab=without-ovr',
+                    },
+                ],
             },
             {
                 title: 'Accidents',
@@ -132,7 +139,8 @@ const filteredSections = computed(() => {
 
     const badgeMap: Record<string, number | undefined> = {
         'CCTV Requests': counts?.cctvRequests,
-        'Traffic Violations': counts?.violations,
+        'With OVR': counts?.violationsWithOvr,
+        'Without OVR': counts?.violationsWithoutOvr,
         Accidents: counts?.accidents,
         Apprehensions: counts?.apprehensions,
         'Waste Disposal': counts?.wasteDisposals,
@@ -154,6 +162,10 @@ const filteredSections = computed(() => {
                 .map((item) => ({
                     ...item,
                     badge: badgeMap[item.title] ?? item.badge,
+                    children: item.children?.map((child) => ({
+                        ...child,
+                        badge: badgeMap[child.title] ?? child.badge,
+                    })),
                 })),
         }))
         .filter((section) => section.items.length > 0);

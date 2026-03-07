@@ -27,7 +27,8 @@ declare module '@inertiajs/core' {
             };
             moduleCounts: {
                 cctvRequests: number;
-                violations: number;
+                violationsWithOvr: number;
+                violationsWithoutOvr: number;
                 accidents: number;
                 apprehensions: number;
                 wasteDisposals: number;
