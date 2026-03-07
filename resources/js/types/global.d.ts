@@ -23,6 +23,7 @@ declare module '@inertiajs/core' {
                 success: string | null;
                 error: string | null;
                 warning: string | null;
+                highlight: number | null;
             };
             moduleCounts: {
                 cctvRequests: number;

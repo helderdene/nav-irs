@@ -193,6 +193,15 @@
     --chart-5: hsl(340 75% 55%);
 }
 
+@keyframes highlightPulse {
+    0% { background-color: #dbeafe; }
+    100% { background-color: transparent; }
+}
+
+.highlight-pulse {
+    animation: highlightPulse 3s ease-out forwards;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

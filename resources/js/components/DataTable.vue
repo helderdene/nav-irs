@@ -150,6 +150,7 @@ const SKELETON_ROWS = 5;
                 <template v-else>
                     <TableRow
                         v-for="row in table.getRowModel().rows"
+                        :id="(row.original as Record<string, unknown>)?.id ? `row-${(row.original as Record<string, unknown>).id}` : undefined"
                         :key="row.id"
                         class="transition-colors hover:bg-muted/50"
                     >

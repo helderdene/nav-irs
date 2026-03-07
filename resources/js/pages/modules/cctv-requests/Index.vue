@@ -10,7 +10,7 @@ import {
     Plus,
     XCircle,
 } from 'lucide-vue-next';
-import { computed, h, ref } from 'vue';
+import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
     index as cctvRequestsIndex,
@@ -53,6 +53,22 @@ const page = usePage();
 const isAdmin = computed(() =>
     (page.props.auth as { roles: string[] }).roles.includes('admin'),
 );
+
+onMounted(() => {
+    const highlightId = page.props.flash?.highlight;
+    if (highlightId) {
+        nextTick(() => {
+            const row = document.getElementById(`row-${highlightId}`);
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.classList.add('highlight-pulse');
+                setTimeout(() => {
+                    row.classList.remove('highlight-pulse');
+                }, 3000);
+            }
+        });
+    }
+});
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'CCTV Footage Requests', href: cctvRequestsIndex().url },

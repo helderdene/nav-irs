@@ -6,6 +6,7 @@ import {
     FileText,
     LayoutGrid,
     MapPin,
+    Plus,
     ScrollText,
     Shield,
     Trash2,
@@ -27,10 +28,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { dashboard } from '@/routes';
 import type { NavSection } from '@/types';
 
 const page = usePage();
+const { isCurrentUrl } = useCurrentUrl();
 
 const userRoles = computed(() => page.props.auth?.roles ?? []);
 const moduleCounts = computed(() => page.props.moduleCounts);
@@ -172,6 +175,23 @@ const filteredSections = computed(() => {
         </SidebarHeader>
 
         <SidebarContent>
+            <SidebarGroup class="px-2 py-0">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl('/incidents/create')"
+                            :tooltip="'Log Incident'"
+                            class="bg-blue-600/10 text-blue-400 hover:bg-blue-600/20 hover:text-blue-300 data-[active=true]:bg-[#2563eb] data-[active=true]:text-white"
+                        >
+                            <Link href="/incidents/create">
+                                <Plus />
+                                <span>Log Incident</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarGroup>
             <NavMain :sections="filteredSections" />
         </SidebarContent>
 
