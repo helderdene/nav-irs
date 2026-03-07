@@ -55,6 +55,7 @@ Progress: [██████████] 100%
 | Phase 01 P04 | 3min | 2 tasks | 8 files |
 | Phase 02 P01 | 6min | 2 tasks | 21 files |
 | Phase 02 P02 | 5min | 3 tasks | 14 files |
+| Phase 03 P01 | 5min | 2 tasks | 32 files |
 | Phase 03 P03 | 3min | 2 tasks | 4 files |
 | Phase 03 P02 | 3min | 2 tasks | 7 files |
 
@@ -85,6 +86,10 @@ Recent decisions affecting current work:
 - [Phase 02-02]: Deleted NavFooter.vue (external GitHub/docs links not part of CCTV-MES app)
 - [Phase 02-02]: Used computed filteredSections with badgeMap for badge count injection
 - [Phase 02-02]: Added logout button to top bar header in addition to sidebar footer dropdown
+- [03-01]: Used native select elements in FilterBar instead of shadcn Select for simplicity in filter context
+- [03-01]: Debounced search (300ms) + immediate select/date triggers via nextTick in useTableFilters
+- [03-01]: Added CCTV color aliases to @theme inline block for Tailwind utility class usage
+- [03-01]: Used getter functions in useVueTable options for TanStack reactivity correctness
 - [03-03]: Used blue-500 Tailwind utility instead of custom cctv-blue2 CSS variable (not registered as theme token)
 - [03-03]: Defined PhotoSlot interface locally in PhotoUpload.vue (types/components.ts not yet created)
 - [03-03]: TestPhotoUploadController route registered conditionally via app()->environment('testing')
@@ -103,6 +108,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T13:05:03.593Z
-Stopped at: Completed 03-03-PLAN.md
-Resume file: .planning/phases/03-shared-components/03-03-SUMMARY.md
+Last session: 2026-03-07T13:05:00Z
+Stopped at: Completed 03-01-PLAN.md (all Phase 3 plans now complete)
+Resume file: .planning/phases/03-shared-components/03-01-SUMMARY.md
