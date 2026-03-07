@@ -106,7 +106,7 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md -- Backend: migration, model updates, IncidentController, IncidentService, StoreIncidentRequest, Gate authorization, routes, feature tests
+- [x] 05-01-PLAN.md -- Backend: migration, model updates, IncidentController, IncidentService, StoreIncidentRequest, Gate authorization, routes, feature tests
 - [ ] 05-02-PLAN.md -- Frontend: Create.vue page, IncidentForm wizard, FormStepper, TypeSelector, SharedFields, 7 TypeFields components, PhotoStep, FormReview
 - [ ] 05-03-PLAN.md -- Integration: FAB button, Ctrl+N shortcut, sidebar nav item, highlight-pulse animation, human verification
 
@@ -216,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 2. App Layout & Shell | 2/2 | Complete   | 2026-03-07 |
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
-| 5. Unified Incident Entry Form | 0/3 | Not started | - |
+| 5. Unified Incident Entry Form | 1/3 | In progress | - |
 | 6. Traffic Violations | 0/3 | Not started | - |
 | 7. Apprehensions & Accidents | 0/3 | Not started | - |
 | 8. Waste & Electrical Incidents | 0/3 | Not started | - |

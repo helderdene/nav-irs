@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 5 context gathered
-last_updated: "2026-03-07T16:53:23.256Z"
-last_activity: 2026-03-08 -- Restructured roadmap to insert Phase 5 (Unified Incident Entry Form)
+status: executing
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-07T20:24:04Z"
+last_activity: 2026-03-08 -- Completed Plan 05-01 (Unified Incident Backend)
 progress:
   total_phases: 11
   completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 36
+  total_plans: 14
+  completed_plans: 12
+  percent: 39
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 4 complete, ready for Phase 5 (Unified Incident Entry Form)
+**Current focus:** Phase 5 in progress -- Plan 01 complete (backend), Plans 02-03 remaining (frontend wizard, layout integration)
 
 ## Current Position
 
 Phase: 5 of 11 (Unified Incident Entry Form)
-Plan: 0 of 3 in current phase (NOT STARTED)
-Status: Ready to plan Phase 5
-Last activity: 2026-03-08 -- Restructured roadmap to insert Phase 5 (Unified Incident Entry Form)
+Plan: 1 of 3 in current phase
+Status: Plan 05-01 complete, ready for Plan 05-02
+Last activity: 2026-03-08 -- Completed Plan 05-01 (Unified Incident Backend)
 
-Progress: [████░░░░░░] 36%
+Progress: [████░░░░░░] 39%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 6min
-- Total execution time: 1.1 hours
+- Total execution time: 1.2 hours
 
 **By Phase:**
 
@@ -61,6 +61,7 @@ Progress: [████░░░░░░] 36%
 | Phase 03 P02 | 3min | 2 tasks | 7 files |
 | Phase 04 P01 | 7min | 3 tasks | 15 files |
 | Phase 04 P02 | 15min | 2 tasks | 3 files |
+| Phase 05 P01 | 6min | 1 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,10 @@ Recent decisions affecting current work:
 - [04-02]: Fixed pagination to use flat paginator structure (Laravel paginator via Inertia does not use .meta wrapper)
 - [04-02]: Fixed date formatting by removing redundant T00:00:00 append (Carbon serializes with time already)
 - [04-02]: Removed user name + logout button from AppSidebarHeader (sidebar footer NavUser handles logout)
+- [05-01]: Defaulted requesting_party to empty string for CCTV type (DB NOT NULL, form optional)
+- [05-01]: Used Gate::define in AppServiceProvider for create-incident (string type param, not model-bound)
+- [05-01]: Mapped form notes to CctvRequest remarks column; added notes column to 5 other tables
+- [05-01]: Kept photo validation nullable in FormRequest; waste type photo requirements deferred to frontend wizard
 
 ### Pending Todos
 
@@ -118,6 +123,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T16:53:23.244Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-unified-incident-entry-form/05-CONTEXT.md
+Last session: 2026-03-07T20:24:04Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: .planning/phases/05-unified-incident-entry-form/05-01-SUMMARY.md

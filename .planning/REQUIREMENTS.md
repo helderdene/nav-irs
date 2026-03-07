@@ -59,15 +59,15 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Unified Incident Entry Form
 
 - [ ] **UNIF-01**: User can open unified "Log Incident" form via floating action button on any authenticated page
-- [ ] **UNIF-02**: User can select from 7 incident type cards; type selector filtered by user role (enforcer sees only violations + apprehensions)
+- [x] **UNIF-02**: User can select from 7 incident type cards; type selector filtered by user role (enforcer sees only violations + apprehensions)
 - [ ] **UNIF-03**: Form progresses through 5 steps: Type Selection -> Shared Info -> Type Details -> Photos -> Review & Submit
-- [ ] **UNIF-04**: Shared fields (date, time, location, barangay, operator, notes) render once regardless of selected type
-- [ ] **UNIF-05**: Type-specific fields render dynamically per selected type (7 TypeFields sub-components)
+- [x] **UNIF-04**: Shared fields (date, time, location, barangay, operator, notes) render once regardless of selected type
+- [x] **UNIF-05**: Type-specific fields render dynamically per selected type (7 TypeFields sub-components)
 - [ ] **UNIF-06**: Photo upload slots adapt per type (1-3 slots with type-appropriate labels and required/optional rules)
-- [ ] **UNIF-07**: IncidentController and IncidentService route submission to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents)
-- [ ] **UNIF-08**: IncidentFormRequest validates shared rules plus type-specific rules in a single request
-- [ ] **UNIF-09**: Document number pre-generated server-side per type with correct suffix and displayed read-only
-- [ ] **UNIF-10**: After save, user redirected to module index page with new record highlighted via pulse animation
+- [x] **UNIF-07**: IncidentController and IncidentService route submission to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents)
+- [x] **UNIF-08**: IncidentFormRequest validates shared rules plus type-specific rules in a single request
+- [x] **UNIF-09**: Document number pre-generated server-side per type with correct suffix and displayed read-only
+- [x] **UNIF-10**: After save, user redirected to module index page with new record highlighted via pulse animation
 - [ ] **UNIF-11**: Changing incident type preserves shared fields, clears type-specific fields, and regenerates doc number
 - [ ] **UNIF-12**: Keyboard shortcut Ctrl/Cmd+N opens form from any page
 - [ ] **UNIF-13**: Step-level and field-level inline validation with error summaries on step advancement
@@ -247,15 +247,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RQST-10 | Phase 4: CCTV Footage Requests | Complete |
 | RQST-11 | Phase 4: CCTV Footage Requests | Complete |
 | UNIF-01 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-02 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-02 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-03 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-04 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-05 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-04 | Phase 5: Unified Incident Entry Form | Complete |
+| UNIF-05 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-06 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-07 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-08 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-09 | Phase 5: Unified Incident Entry Form | Pending |
-| UNIF-10 | Phase 5: Unified Incident Entry Form | Pending |
+| UNIF-07 | Phase 5: Unified Incident Entry Form | Complete |
+| UNIF-08 | Phase 5: Unified Incident Entry Form | Complete |
+| UNIF-09 | Phase 5: Unified Incident Entry Form | Complete |
+| UNIF-10 | Phase 5: Unified Incident Entry Form | Complete |
 | UNIF-11 | Phase 5: Unified Incident Entry Form | Pending |
 | UNIF-12 | Phase 5: Unified Incident Entry Form | Pending |
 | UNIF-13 | Phase 5: Unified Incident Entry Form | Pending |
