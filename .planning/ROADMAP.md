@@ -103,12 +103,12 @@ Plans:
   3. 5-step wizard (Type -> Shared Info -> Type Details -> Photos -> Review) with back/next navigation preserving field state
   4. Submitting the form saves to the correct module table (cctv_requests, violations, accidents, apprehensions, waste_disposals, electrical_incidents) with auto-generated doc number
   5. After save, user is redirected to the module's index page with the new record highlighted via pulse animation
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 05-01: TBD -- Backend: IncidentController, IncidentService, IncidentFormRequest, IncidentPolicy, DocumentNumberService updates
-- [ ] 05-02: TBD -- Frontend: IncidentForm.vue, TypeSelector, SharedFields, 7 TypeFields components, PhotoUpload integration, FormStepper
-- [ ] 05-03: TBD -- Integration: FAB button in AppLayout, Ctrl+N shortcut, highlight-pulse on redirect, end-to-end tests
+- [ ] 05-01-PLAN.md -- Backend: migration, model updates, IncidentController, IncidentService, StoreIncidentRequest, Gate authorization, routes, feature tests
+- [ ] 05-02-PLAN.md -- Frontend: Create.vue page, IncidentForm wizard, FormStepper, TypeSelector, SharedFields, 7 TypeFields components, PhotoStep, FormReview
+- [ ] 05-03-PLAN.md -- Integration: FAB button, Ctrl+N shortcut, sidebar nav item, highlight-pulse animation, human verification
 
 ### Phase 6: Traffic Violations
 **Goal**: Operators can log and track traffic violations both with and without OVR citation numbers, including photo evidence and enforcer assignments
