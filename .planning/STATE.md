@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-03-07T21:49:13.209Z"
-last_activity: 2026-03-08 -- Completed Plan 06-01 (Violations Backend - controller, exports, policy, tests)
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-03-07T22:03:16.175Z"
+last_activity: 2026-03-08 -- Completed Plan 06-02 (Violations Frontend - tabbed index, modals, sidebar sub-items)
 progress:
   total_phases: 11
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 16
-  completed_plans: 15
-  percent: 50
+  completed_plans: 16
+  percent: 100
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 6 in progress -- Plan 1 (backend) complete, Plan 2 (frontend) remaining
+**Current focus:** Phase 6 complete -- ready for Phase 7 (Apprehensions & Accidents) or Phase 8 (Waste & Electrical)
 
 ## Current Position
 
-Phase: 6 of 11 (Traffic Violations)
-Plan: 1 of 2 in current phase
-Status: Plan 06-01 complete, ready for Plan 06-02
-Last activity: 2026-03-08 -- Completed Plan 06-01 (Violations Backend - controller, exports, policy, tests)
+Phase: 6 of 11 (Traffic Violations) -- COMPLETE
+Plan: 2 of 2 in current phase
+Status: Phase 6 complete, ready for Phase 7 or 8
+Last activity: 2026-03-08 -- Completed Plan 06-02 (Violations Frontend - tabbed index, modals, sidebar sub-items)
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
+- Total plans completed: 16
 - Average duration: 6min
-- Total execution time: 1.5 hours
+- Total execution time: 1.7 hours
 
 **By Phase:**
 
@@ -48,7 +48,7 @@ Progress: [█████░░░░░] 50%
 | 3. Shared Components | 3/3 | -- | -- |
 | 4. CCTV Footage Requests | 2/2 | 22min | 11min |
 | 5. Unified Incident Entry Form | 3/3 | 20min | 7min |
-| 6. Traffic Violations | 1/2 | 5min | 5min |
+| 6. Traffic Violations | 2/2 | 17min | 9min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -67,6 +67,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P02 | 9min | 2 tasks | 15 files |
 | Phase 05 P03 | 5min | 2 tasks | 8 files |
 | Phase 06 P01 | 5min | 1 tasks | 14 files |
+| Phase 06 P02 | 12min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,10 @@ Recent decisions affecting current work:
 - [06-01]: Operator update authorization always-true for now; ownership enforcement deferred to Phase 11 (ADMN-06)
 - [06-01]: Split moduleCounts.violations into violationsWithOvr and violationsWithoutOvr for per-tab sidebar badges
 - [06-01]: doc_number and has_ovr excluded from UpdateViolationRequest (read-only after creation)
+- [06-02]: Used shadcn-vue Tabs with Inertia router.get for server-side data refresh on tab switch
+- [06-02]: Tab state persisted in URL via ?tab= query param, included in all filter/sort/pagination requests
+- [06-02]: NavItem type extended with optional children field; NavMain uses Collapsible for items with children
+- [06-02]: Badge counts mapped to sub-items (With OVR / Without OVR) instead of parent Traffic Violations item
 
 ### Pending Todos
 
@@ -136,6 +141,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T21:49:13.206Z
-Stopped at: Completed 06-01-PLAN.md
+Last session: 2026-03-07T22:02:07Z
+Stopped at: Completed 06-02-PLAN.md
 Resume file: None

@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Shared Components** - DataTable, photo upload, filter bar, form inputs, modals, status badges (completed 2026-03-07)
 - [x] **Phase 4: CCTV Footage Requests** - First module with approval workflow, validating all shared infrastructure (completed 2026-03-07)
 - [x] **Phase 5: Unified Incident Entry Form** - Single 5-step form for creating all 7 incident types with role-based filtering and auto-routing (completed 2026-03-08)
-- [ ] **Phase 6: Traffic Violations** - Both with-OVR and without-OVR index pages, filtering, export
+- [x] **Phase 6: Traffic Violations** - Both with-OVR and without-OVR index pages, filtering, export (completed 2026-03-07)
 - [ ] **Phase 7: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents index pages
 - [ ] **Phase 8: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents index pages
 - [ ] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed
@@ -119,11 +119,11 @@ Plans:
   2. For violations with OVR: operator can upload before/after photos and OVR photo, enter OVR/NV-series citation number, and doc number gets -A suffix
   3. For violations without OVR: operator can record action taken as free text and set outcome (Resolved/Unresolved/Pending)
   4. User can filter violations by type, date range, and barangay, and export filtered results to Excel
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 06-01-PLAN.md -- Backend: ViolationController, UpdateViolationRequest, ViolationPolicy, export classes, model enhancements (scopeFiltered, type constants), routes, badge count split, TypeScript types, feature tests
-- [ ] 06-02-PLAN.md -- Frontend: Install shadcn Tabs, violations Index.vue with tabbed DataTable (With OVR / Without OVR), view/edit modals with photo lightbox, filter bar, per-tab export, sidebar sub-items with badge counts, human verification
+- [x] 06-01-PLAN.md -- Backend: ViolationController, UpdateViolationRequest, ViolationPolicy, export classes, model enhancements (scopeFiltered, type constants), routes, badge count split, TypeScript types, feature tests
+- [x] 06-02-PLAN.md -- Frontend: Install shadcn Tabs, violations Index.vue with tabbed DataTable (With OVR / Without OVR), view/edit modals with photo lightbox, filter bar, per-tab export, sidebar sub-items with badge counts, human verification
 
 ### Phase 7: Apprehensions & Accidents
 **Goal**: Operators can log formal apprehensions with CTPMO integration and vehicular/emergency accidents with party type classification
@@ -216,7 +216,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 3. Shared Components | 3/3 | Complete | 2026-03-07 |
 | 4. CCTV Footage Requests | 2/2 | Complete   | 2026-03-07 |
 | 5. Unified Incident Entry Form | 3/3 | Complete   | 2026-03-08 |
-| 6. Traffic Violations | 0/2 | Not started | - |
+| 6. Traffic Violations | 2/2 | Complete   | 2026-03-07 |
 | 7. Apprehensions & Accidents | 0/3 | Not started | - |
 | 8. Waste & Electrical Incidents | 0/3 | Not started | - |
 | 9. Analytics Dashboard | 0/3 | Not started | - |
