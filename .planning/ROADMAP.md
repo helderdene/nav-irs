@@ -39,9 +39,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md -- Install Spatie packages and create all database migrations
-- [ ] 01-02-PLAN.md -- Configure auth for username login, RBAC middleware, update Login.vue
-- [ ] 01-03-PLAN.md -- Create all Eloquent models, enums, factories, DocumentNumberService, and audit tests
-- [ ] 01-04-PLAN.md -- Create seeders (roles, barangays, operators, admin user) and integration tests
+- [x] 01-02-PLAN.md -- Configure auth for username login, RBAC middleware, update Login.vue
+- [x] 01-03-PLAN.md -- Create all Eloquent models, enums, factories, DocumentNumberService, and audit tests
+- [x] 01-04-PLAN.md -- Create seeders (roles, barangays, operators, admin user) and integration tests
 
 ### Phase 2: App Layout & Shell
 **Goal**: Users see a polished, prototype-matching application shell with navigation, responsive behavior, and feedback mechanisms
