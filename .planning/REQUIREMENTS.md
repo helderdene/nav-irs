@@ -9,13 +9,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FOUN-01**: User can log in with username and password (not email)
-- [ ] **FOUN-02**: User session persists across browser refresh (8-hour timeout)
-- [ ] **FOUN-03**: User can enable/disable two-factor authentication
-- [ ] **FOUN-04**: Failed login throttled after 5 attempts (1-minute lockout)
-- [ ] **FOUN-05**: System enforces 3 roles: admin, operator, enforcer via spatie/laravel-permission
+- [x] **FOUN-01**: User can log in with username and password (not email)
+- [x] **FOUN-02**: User session persists across browser refresh (8-hour timeout)
+- [x] **FOUN-03**: User can enable/disable two-factor authentication
+- [x] **FOUN-04**: Failed login throttled after 5 attempts (1-minute lockout)
+- [x] **FOUN-05**: System enforces 3 roles: admin, operator, enforcer via spatie/laravel-permission
 - [ ] **FOUN-06**: Admin can assign roles to users
-- [ ] **FOUN-07**: All routes enforce server-side role/permission checks via middleware and policies
+- [x] **FOUN-07**: All routes enforce server-side role/permission checks via middleware and policies
 - [ ] **FOUN-08**: 18 Navotas barangays seeded as reference data
 - [ ] **FOUN-09**: Operator records seeded with team, badge number, shift schedule
 - [ ] **FOUN-10**: Document number service generates MMDDYY-#### format with module-specific suffixes using DB-level locking
@@ -192,13 +192,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-02 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-03 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-04 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-05 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-01 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-02 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-03 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-04 | Phase 1: Foundation & Data Layer | Complete |
+| FOUN-05 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-06 | Phase 1: Foundation & Data Layer | Pending |
-| FOUN-07 | Phase 1: Foundation & Data Layer | Pending |
+| FOUN-07 | Phase 1: Foundation & Data Layer | Complete |
 | FOUN-08 | Phase 1: Foundation & Data Layer | Pending |
 | FOUN-09 | Phase 1: Foundation & Data Layer | Pending |
 | FOUN-10 | Phase 1: Foundation & Data Layer | Pending |
