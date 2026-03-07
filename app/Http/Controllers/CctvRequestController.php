@@ -14,6 +14,7 @@ use App\Services\DocumentNumberService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -94,7 +95,7 @@ class CctvRequestController extends Controller
 
     public function update(UpdateCctvRequestRequest $request, CctvRequest $cctvRequest): RedirectResponse
     {
-        $this->authorize('update', $cctvRequest);
+        Gate::authorize('update', $cctvRequest);
 
         $validated = $request->validated();
 
@@ -109,7 +110,7 @@ class CctvRequestController extends Controller
 
     public function submitForApproval(CctvRequest $cctvRequest): RedirectResponse
     {
-        $this->authorize('update', $cctvRequest);
+        Gate::authorize('update', $cctvRequest);
 
         abort_unless($cctvRequest->status === CctvRequestStatus::Open, 422);
 
@@ -120,7 +121,7 @@ class CctvRequestController extends Controller
 
     public function approve(Request $request, CctvRequest $cctvRequest): RedirectResponse
     {
-        $this->authorize('approve', $cctvRequest);
+        Gate::authorize('approve', $cctvRequest);
 
         abort_unless($cctvRequest->status === CctvRequestStatus::ForApproval, 422);
 
@@ -140,7 +141,7 @@ class CctvRequestController extends Controller
 
     public function close(CctvRequest $cctvRequest): RedirectResponse
     {
-        $this->authorize('close', $cctvRequest);
+        Gate::authorize('close', $cctvRequest);
 
         abort_unless(in_array($cctvRequest->status, [CctvRequestStatus::Open, CctvRequestStatus::ForApproval]), 422);
 
