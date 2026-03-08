@@ -23,6 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed (completed 2026-03-08)
 - [x] **Phase 10: Reports & Exports** - Styled Excel and PDF report generation across all modules (completed 2026-03-08)
 - [x] **Phase 11: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement (completed 2026-03-08)
+- [ ] **Phase 12: Login Page Redesign & Welcome Redirect** - Branded dark login page matching prototype, welcome page conditional redirect
 
 ## Phase Details
 
@@ -200,12 +201,26 @@ Plans:
 
 Plans:
 - [x] 11-01-PLAN.md -- Backend: EnsureUserIsActive middleware, soft delete migration, SoftDeletes on all models, ownership enforcement in 6 policies, admin CRUD controllers, form requests, routes, TypeScript types, tests
-- [ ] 11-02-PLAN.md -- Frontend: Users/Operators/Barangays admin pages with modal CRUD forms, audit log page with expandable rows, ownership-based edit/delete visibility on all module pages, human verification
+- [x] 11-02-PLAN.md -- Frontend: Users/Operators/Barangays admin pages with modal CRUD forms, audit log page with expandable rows, ownership-based edit/delete visibility on all module pages, human verification
+
+### Phase 12: Login Page Redesign & Welcome Redirect
+**Goal**: Login page matches the HTML prototype's branded dark navy design with CCTV-MES branding, and the welcome page redirects to login (guest) or dashboard (authenticated)
+**Depends on**: Phase 11
+**Requirements**: LOGN-01, LOGN-02, LOGN-03, LOGN-04
+**Success Criteria** (what must be TRUE):
+  1. Guest visiting / is redirected to /login
+  2. Authenticated user visiting / is redirected to /dashboard
+  3. Login page displays dark navy background (#0a1628) with city seal, CCTV-MES title, frosted glass card, dark inputs with leading icons, gradient blue button, and footer
+  4. Login form submission still authenticates correctly (existing auth tests pass)
+**Plans:** 1 plan
+
+Plans:
+- [ ] 12-01-PLAN.md -- Welcome redirect route with tests, Login.vue rewrite as standalone dark branded page
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capable) -> 9/10 (parallel-capable) -> 11
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capable) -> 9/10 (parallel-capable) -> 11 -> 12
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -220,3 +235,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 9. Analytics Dashboard | 3/3 | Complete   | 2026-03-08 |
 | 10. Reports & Exports | 3/3 | Complete    | 2026-03-08 |
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
+| 12. Login Page Redesign & Welcome Redirect | 0/1 | Planning   | -- |
