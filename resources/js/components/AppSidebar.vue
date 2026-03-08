@@ -36,6 +36,7 @@ const page = usePage();
 const { isCurrentUrl } = useCurrentUrl();
 
 const userRoles = computed(() => page.props.auth?.roles ?? []);
+const isViewer = computed(() => userRoles.value.includes('viewer'));
 const moduleCounts = computed(() => page.props.moduleCounts);
 
 const allSections: NavSection[] = [
@@ -50,13 +51,13 @@ const allSections: NavSection[] = [
                 title: 'CCTV Requests',
                 href: '/cctv-requests',
                 icon: Video,
-                permissions: ['admin', 'operator'],
+                permissions: ['admin', 'operator', 'viewer'],
             },
             {
                 title: 'Traffic Violations',
                 href: '/violations',
                 icon: AlertCircle,
-                permissions: ['admin', 'operator', 'enforcer'],
+                permissions: ['admin', 'operator', 'enforcer', 'viewer'],
                 children: [
                     { title: 'With OVR', href: '/violations?tab=with-ovr' },
                     {
@@ -69,25 +70,25 @@ const allSections: NavSection[] = [
                 title: 'Accidents',
                 href: '/accidents',
                 icon: AlertTriangle,
-                permissions: ['admin', 'operator'],
+                permissions: ['admin', 'operator', 'viewer'],
             },
             {
                 title: 'Apprehensions',
                 href: '/apprehensions',
                 icon: Shield,
-                permissions: ['admin', 'operator', 'enforcer'],
+                permissions: ['admin', 'operator', 'enforcer', 'viewer'],
             },
             {
                 title: 'Waste Disposal',
                 href: '/waste-disposals',
                 icon: Trash2,
-                permissions: ['admin', 'operator'],
+                permissions: ['admin', 'operator', 'viewer'],
             },
             {
                 title: 'Electrical',
                 href: '/electrical-incidents',
                 icon: Zap,
-                permissions: ['admin', 'operator'],
+                permissions: ['admin', 'operator', 'viewer'],
             },
         ],
     },
@@ -98,7 +99,7 @@ const allSections: NavSection[] = [
                 title: 'Reports & Export',
                 href: '/reports',
                 icon: FileText,
-                permissions: ['admin', 'operator'],
+                permissions: ['admin', 'operator', 'viewer'],
             },
         ],
     },
@@ -187,7 +188,7 @@ const filteredSections = computed(() => {
         </SidebarHeader>
 
         <SidebarContent>
-            <SidebarGroup class="px-2 py-0">
+            <SidebarGroup v-if="!isViewer" class="px-2 py-0">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton

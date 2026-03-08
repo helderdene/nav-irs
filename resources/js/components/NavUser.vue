@@ -32,6 +32,9 @@ const displayRole = computed(() => {
     if (roles.value.includes('enforcer')) {
         return 'Enforcer';
     }
+    if (roles.value.includes('viewer')) {
+        return 'LGU Viewer';
+    }
     return 'User';
 });
 </script>

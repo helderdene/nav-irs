@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { Toaster } from 'vue-sonner';
 import 'vue-sonner/style.css';
 import AppContent from '@/components/AppContent.vue';
@@ -22,10 +22,15 @@ withDefaults(defineProps<Props>(), {
 useFlashMessages();
 
 const page = usePage();
+const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
+const isViewer = computed(() => authRoles.value.includes('viewer'));
 
 function handleKeydown(e: KeyboardEvent): void {
     if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
         if (page.url.startsWith('/incidents/create')) {
+            return;
+        }
+        if (isViewer.value) {
             return;
         }
         e.preventDefault();
