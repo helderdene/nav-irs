@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 7: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents index pages (completed 2026-03-07)
 - [x] **Phase 8: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents index pages (completed 2026-03-08)
 - [x] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed (completed 2026-03-08)
-- [ ] **Phase 10: Reports & Exports** - Styled Excel and PDF report generation across all modules
+- [x] **Phase 10: Reports & Exports** - Styled Excel and PDF report generation across all modules (completed 2026-03-08)
 - [ ] **Phase 11: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement
 
 ## Phase Details
@@ -180,12 +180,12 @@ Plans:
   2. User can generate Monthly Accommodation Report as a formatted PDF with city logo and cross-module summary
   3. User can generate Annual Summary Report (PDF/Excel) covering the full year across all modules
   4. All exports respect the active filter set (date range, barangay, case type) and a reports page provides export controls
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 10-01-PLAN.md -- Backend infrastructure: install DomPDF, HasReportStyling trait, ReportController, routes, CCTV Requests + Violations styled exports and PDF templates, tests
-- [ ] 10-02-PLAN.md -- Remaining reports: Apprehensions, Waste Disposal, Electrical exports + ReportService + Monthly Accommodation + Annual Summary (cross-module), tests
-- [ ] 10-03-PLAN.md -- Frontend: Reports/Index.vue page with 7 report cards in responsive grid, ReportCard component with filters and generate dropdown, human verification
+- [x] 10-01-PLAN.md -- Backend infrastructure: install DomPDF, HasReportStyling trait, ReportController, routes, CCTV Requests + Violations styled exports and PDF templates, tests
+- [x] 10-02-PLAN.md -- Remaining reports: Apprehensions, Waste Disposal, Electrical exports + ReportService + Monthly Accommodation + Annual Summary (cross-module), tests
+- [x] 10-03-PLAN.md -- Frontend: Reports/Index.vue page with 7 report cards in responsive grid, ReportCard component with filters and generate dropdown, human verification
 
 ### Phase 11: Admin & Management
 **Goal**: Admins can manage users, operators, and barangays, view audit logs, and the system enforces record ownership rules
@@ -218,5 +218,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 7. Apprehensions & Accidents | 2/2 | Complete   | 2026-03-07 |
 | 8. Waste & Electrical Incidents | 2/2 | Complete   | 2026-03-08 |
 | 9. Analytics Dashboard | 3/3 | Complete   | 2026-03-08 |
-| 10. Reports & Exports | 2/3 | In Progress|  |
+| 10. Reports & Exports | 3/3 | Complete   | 2026-03-08 |
 | 11. Admin & Management | 0/2 | Not started | - |
