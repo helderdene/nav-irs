@@ -196,11 +196,11 @@ Plans:
   2. Admin can create, edit, and deactivate operators with name, badge number, team, and shift
   3. Admin can manage barangay records (name, captain, zone) and view a filterable audit log (by user, action, date)
   4. Operator can edit only their own records while admin can edit any record; only admin can delete (with confirmation dialog)
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 11-01: TBD
-- [ ] 11-02: TBD
+- [ ] 11-01-PLAN.md -- Backend: EnsureUserIsActive middleware, soft delete migration, SoftDeletes on all models, ownership enforcement in 6 policies, admin CRUD controllers, form requests, routes, TypeScript types, tests
+- [ ] 11-02-PLAN.md -- Frontend: Users/Operators/Barangays admin pages with modal CRUD forms, audit log page with expandable rows, ownership-based edit/delete visibility on all module pages, human verification
 
 ## Progress
 
