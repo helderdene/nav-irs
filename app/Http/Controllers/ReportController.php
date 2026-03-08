@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\Reports\ApprehensionsReportExport;
 use App\Exports\Reports\CctvRequestsReportExport;
+use App\Exports\Reports\ElectricalIncidentsReportExport;
 use App\Exports\Reports\ViolationsReportExport;
+use App\Exports\Reports\WasteDisposalReportExport;
+use App\Models\Apprehension;
 use App\Models\Barangay;
 use App\Models\CctvRequest;
+use App\Models\ElectricalIncident;
 use App\Models\Violation;
+use App\Models\WasteDisposal;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -80,19 +86,79 @@ class ReportController extends Controller
         );
     }
 
-    public function apprehensions(): void
+    public function apprehensions(Request $request): BinaryFileResponse|HttpResponse
     {
-        abort(501, 'Apprehensions report not yet implemented.');
+        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'violation_type']);
+        $format = $request->input('format', 'excel');
+
+        $this->logReportGeneration('Apprehensions Report', $format, $filters, $request);
+
+        $filename = 'Apprehensions_Report_'.now()->format('Y-m-d');
+
+        if ($format === 'pdf') {
+            return $this->generatePdf(
+                'reports.apprehensions',
+                $filters,
+                Apprehension::class,
+                'apprehension_date',
+                "{$filename}.pdf",
+            );
+        }
+
+        return Excel::download(
+            new ApprehensionsReportExport($filters),
+            "{$filename}.xlsx",
+        );
     }
 
-    public function wasteDisposal(): void
+    public function wasteDisposal(Request $request): BinaryFileResponse|HttpResponse
     {
-        abort(501, 'Waste disposal report not yet implemented.');
+        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'cleanup_status']);
+        $format = $request->input('format', 'excel');
+
+        $this->logReportGeneration('Waste Disposal Log', $format, $filters, $request);
+
+        $filename = 'Waste_Disposal_Report_'.now()->format('Y-m-d');
+
+        if ($format === 'pdf') {
+            return $this->generatePdf(
+                'reports.waste-disposal',
+                $filters,
+                WasteDisposal::class,
+                'incident_date',
+                "{$filename}.pdf",
+            );
+        }
+
+        return Excel::download(
+            new WasteDisposalReportExport($filters),
+            "{$filename}.xlsx",
+        );
     }
 
-    public function electricalIncidents(): void
+    public function electricalIncidents(Request $request): BinaryFileResponse|HttpResponse
     {
-        abort(501, 'Electrical incidents report not yet implemented.');
+        $filters = $request->only(['date_from', 'date_to', 'barangay_id']);
+        $format = $request->input('format', 'excel');
+
+        $this->logReportGeneration('Electrical Incidents Report', $format, $filters, $request);
+
+        $filename = 'Electrical_Incidents_Report_'.now()->format('Y-m-d');
+
+        if ($format === 'pdf') {
+            return $this->generatePdfPortrait(
+                'reports.electrical-incidents',
+                $filters,
+                ElectricalIncident::class,
+                'incident_date',
+                "{$filename}.pdf",
+            );
+        }
+
+        return Excel::download(
+            new ElectricalIncidentsReportExport($filters),
+            "{$filename}.xlsx",
+        );
     }
 
     public function monthlyAccommodation(): void
@@ -129,7 +195,7 @@ class ReportController extends Controller
      * @param  array<string, mixed>  $filters
      * @param  class-string<\Illuminate\Database\Eloquent\Model>  $modelClass
      */
-    private function generatePdf(string $view, array $filters, string $modelClass, string $dateColumn, string $filename): HttpResponse
+    private function generatePdf(string $view, array $filters, string $modelClass, string $dateColumn, string $filename, string $orientation = 'landscape'): HttpResponse
     {
         $records = $modelClass::query()
             ->filtered($filters)
@@ -154,6 +220,17 @@ class ReportController extends Controller
             'subtitle' => $subtitle,
             'generatedBy' => auth()->user()->name,
             'generatedAt' => now()->format('F d, Y h:i A'),
-        ])->setPaper('a4', 'landscape')->download($filename);
+        ])->setPaper('a4', $orientation)->download($filename);
+    }
+
+    /**
+     * Generate a portrait-orientation PDF report from a Blade view.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $modelClass
+     */
+    private function generatePdfPortrait(string $view, array $filters, string $modelClass, string $dateColumn, string $filename): HttpResponse
+    {
+        return $this->generatePdf($view, $filters, $modelClass, $dateColumn, $filename, 'portrait');
     }
 }
