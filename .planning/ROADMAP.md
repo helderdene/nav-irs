@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 7: Apprehensions & Accidents** - Formal apprehensions and vehicular/emergency accidents index pages (completed 2026-03-07)
 - [x] **Phase 8: Waste & Electrical Incidents** - Illegal waste disposal and electrical incidents index pages (completed 2026-03-08)
 - [x] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed (completed 2026-03-08)
-- [ ] **Phase 10: Reports & Exports** - Excel and Word report generation across all modules
+- [ ] **Phase 10: Reports & Exports** - Styled Excel and PDF report generation across all modules
 - [ ] **Phase 11: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement
 
 ## Phase Details
@@ -167,25 +167,25 @@ Plans:
 **Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 09-01-PLAN.md -- Backend: DashboardService, DashboardController, TypeScript types, route update, feature tests
-- [ ] 09-02-PLAN.md -- Frontend: Install chart.js + vue-chartjs, Dashboard.vue with header, filters, summary cards, 4 chart components
-- [ ] 09-03-PLAN.md -- Frontend: BarangayTable, OperatorTable, ActivityFeed components, wire into Dashboard, human verification
+- [x] 09-01-PLAN.md -- Backend: DashboardService, DashboardController, TypeScript types, route update, feature tests
+- [x] 09-02-PLAN.md -- Frontend: Install chart.js + vue-chartjs, Dashboard.vue with header, filters, summary cards, 4 chart components
+- [x] 09-03-PLAN.md -- Frontend: BarangayTable, OperatorTable, ActivityFeed components, wire into Dashboard, human verification
 
 ### Phase 10: Reports & Exports
-**Goal**: Users can generate formatted Excel and Word reports for any module with date range and filter controls
+**Goal**: Users can generate styled Excel and PDF reports for all 7 modules from a dedicated Reports page with per-report filter controls
 **Depends on**: Phases 5, 6, 7, 8
 **Requirements**: REPT-01, REPT-02, REPT-03, REPT-04, REPT-05, REPT-06, REPT-07, REPT-08
 **Success Criteria** (what must be TRUE):
-  1. User can generate CCTV Requests Summary (Excel/Word) and Violations, Apprehensions, and Waste Disposal reports (Excel) for a chosen date range
-  2. User can generate Monthly Accommodation Report as a formatted Word document with city logo
-  3. User can generate Annual Summary Report (Word) covering the full year
+  1. User can generate CCTV Requests Summary, Violations, Apprehensions, Waste Disposal, and Electrical Incidents reports (Excel/PDF) for a chosen date range
+  2. User can generate Monthly Accommodation Report as a formatted PDF with city logo and cross-module summary
+  3. User can generate Annual Summary Report (PDF/Excel) covering the full year across all modules
   4. All exports respect the active filter set (date range, barangay, case type) and a reports page provides export controls
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 10-01: TBD
-- [ ] 10-02: TBD
-- [ ] 10-03: TBD
+- [ ] 10-01-PLAN.md -- Backend infrastructure: install DomPDF, HasReportStyling trait, ReportController, routes, CCTV Requests + Violations styled exports and PDF templates, tests
+- [ ] 10-02-PLAN.md -- Remaining reports: Apprehensions, Waste Disposal, Electrical exports + ReportService + Monthly Accommodation + Annual Summary (cross-module), tests
+- [ ] 10-03-PLAN.md -- Frontend: Reports/Index.vue page with 7 report cards in responsive grid, ReportCard component with filters and generate dropdown, human verification
 
 ### Phase 11: Admin & Management
 **Goal**: Admins can manage users, operators, and barangays, view audit logs, and the system enforces record ownership rules
