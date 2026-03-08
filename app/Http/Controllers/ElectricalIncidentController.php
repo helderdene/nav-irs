@@ -82,6 +82,15 @@ class ElectricalIncidentController extends Controller
         return back()->with('success', 'Electrical incident updated successfully.');
     }
 
+    public function destroy(ElectricalIncident $electricalIncident): RedirectResponse
+    {
+        Gate::authorize('delete', $electricalIncident);
+
+        $electricalIncident->delete();
+
+        return back()->with('success', 'Electrical incident deleted.');
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'barangay_id']);

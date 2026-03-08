@@ -84,6 +84,15 @@ class WasteDisposalController extends Controller
         return back()->with('success', 'Waste disposal updated successfully.');
     }
 
+    public function destroy(WasteDisposal $wasteDisposal): RedirectResponse
+    {
+        Gate::authorize('delete', $wasteDisposal);
+
+        $wasteDisposal->delete();
+
+        return back()->with('success', 'Waste disposal deleted.');
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'cleanup_status']);

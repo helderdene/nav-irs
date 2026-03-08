@@ -97,6 +97,15 @@ class ViolationController extends Controller
         return back()->with('success', 'Violation updated successfully.');
     }
 
+    public function destroy(Violation $violation): RedirectResponse
+    {
+        Gate::authorize('delete', $violation);
+
+        $violation->delete();
+
+        return back()->with('success', 'Violation deleted.');
+    }
+
     public function exportWithOvr(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'violation_type', 'barangay_id']);

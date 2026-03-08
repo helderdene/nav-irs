@@ -19,7 +19,7 @@ test('authenticated user can access all monitoring module placeholder pages', fu
     }
 });
 
-test('admin placeholder pages render ComingSoon component', function () {
+test('admin pages render correct Inertia components', function () {
     Role::findOrCreate('admin', 'web');
 
     $user = User::factory()->create();
@@ -28,8 +28,7 @@ test('admin placeholder pages render ComingSoon component', function () {
     $response = $this->actingAs($user)->get('/admin/users');
 
     $response->assertInertia(fn ($page) => $page
-        ->component('modules/ComingSoon')
-        ->where('moduleName', 'User Management')
+        ->component('admin/users/Index')
     );
 });
 

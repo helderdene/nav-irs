@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccidentController;
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\ApprehensionController;
 use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\DashboardController;
@@ -60,10 +61,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:admin'])->group(function () {
         Route::patch('cctv-requests/{cctvRequest}/approve', [CctvRequestController::class, 'approve'])->name('cctv-requests.approve');
 
-        Route::inertia('admin/users', 'modules/ComingSoon', ['moduleName' => 'User Management'])->name('admin.users.index');
-        Route::inertia('admin/operators', 'modules/ComingSoon', ['moduleName' => 'Operator Management'])->name('admin.operators.index');
-        Route::inertia('admin/barangays', 'modules/ComingSoon', ['moduleName' => 'Barangay Management'])->name('admin.barangays.index');
-        Route::inertia('admin/audit-log', 'modules/ComingSoon', ['moduleName' => 'Audit Log'])->name('admin.audit-log.index');
+        Route::delete('cctv-requests/{cctvRequest}', [CctvRequestController::class, 'destroy'])->name('cctv-requests.destroy');
+        Route::delete('violations/{violation}', [ViolationController::class, 'destroy'])->name('violations.destroy');
+        Route::delete('accidents/{accident}', [AccidentController::class, 'destroy'])->name('accidents.destroy');
+        Route::delete('apprehensions/{apprehension}', [ApprehensionController::class, 'destroy'])->name('apprehensions.destroy');
+        Route::delete('waste-disposals/{wasteDisposal}', [WasteDisposalController::class, 'destroy'])->name('waste-disposals.destroy');
+        Route::delete('electrical-incidents/{electricalIncident}', [ElectricalIncidentController::class, 'destroy'])->name('electrical-incidents.destroy');
+
+        Route::get('admin/users', [Admin\UserController::class, 'index'])->name('admin.users.index');
+        Route::post('admin/users', [Admin\UserController::class, 'store'])->name('admin.users.store');
+        Route::put('admin/users/{user}', [Admin\UserController::class, 'update'])->name('admin.users.update');
+        Route::delete('admin/users/{user}', [Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
+
+        Route::get('admin/operators', [Admin\OperatorController::class, 'index'])->name('admin.operators.index');
+        Route::post('admin/operators', [Admin\OperatorController::class, 'store'])->name('admin.operators.store');
+        Route::put('admin/operators/{operator}', [Admin\OperatorController::class, 'update'])->name('admin.operators.update');
+        Route::delete('admin/operators/{operator}', [Admin\OperatorController::class, 'destroy'])->name('admin.operators.destroy');
+
+        Route::get('admin/barangays', [Admin\BarangayController::class, 'index'])->name('admin.barangays.index');
+        Route::post('admin/barangays', [Admin\BarangayController::class, 'store'])->name('admin.barangays.store');
+        Route::put('admin/barangays/{barangay}', [Admin\BarangayController::class, 'update'])->name('admin.barangays.update');
+        Route::delete('admin/barangays/{barangay}', [Admin\BarangayController::class, 'destroy'])->name('admin.barangays.destroy');
+
+        Route::get('admin/audit-log', [Admin\AuditLogController::class, 'index'])->name('admin.audit-log.index');
     });
 });
 

@@ -85,6 +85,15 @@ class AccidentController extends Controller
         return back()->with('success', 'Accident updated successfully.');
     }
 
+    public function destroy(Accident $accident): RedirectResponse
+    {
+        Gate::authorize('delete', $accident);
+
+        $accident->delete();
+
+        return back()->with('success', 'Accident deleted.');
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'party_type']);

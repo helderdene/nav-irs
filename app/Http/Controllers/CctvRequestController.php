@@ -150,6 +150,15 @@ class CctvRequestController extends Controller
         return back()->with('success', 'Request closed.');
     }
 
+    public function destroy(CctvRequest $cctvRequest): RedirectResponse
+    {
+        Gate::authorize('delete', $cctvRequest);
+
+        $cctvRequest->delete();
+
+        return back()->with('success', 'CCTV request deleted.');
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only([

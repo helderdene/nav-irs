@@ -89,6 +89,15 @@ class ApprehensionController extends Controller
         return back()->with('success', 'Apprehension updated successfully.');
     }
 
+    public function destroy(Apprehension $apprehension): RedirectResponse
+    {
+        Gate::authorize('delete', $apprehension);
+
+        $apprehension->delete();
+
+        return back()->with('success', 'Apprehension deleted.');
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'violation_type', 'barangay_id']);
