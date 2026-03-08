@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\ApprehensionController;
 use App\Http\Controllers\CctvRequestController;
+use App\Http\Controllers\ElectricalIncidentController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\TestPhotoUploadController;
 use App\Http\Controllers\ViolationController;
@@ -40,7 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('waste-disposals', [WasteDisposalController::class, 'index'])->name('waste-disposals.index');
     Route::get('waste-disposals/export', [WasteDisposalController::class, 'export'])->name('waste-disposals.export');
     Route::put('waste-disposals/{wasteDisposal}', [WasteDisposalController::class, 'update'])->name('waste-disposals.update');
-    Route::inertia('electrical-incidents', 'modules/ComingSoon', ['moduleName' => 'Electrical Incidents'])->name('electrical-incidents.index');
+    Route::get('electrical-incidents', [ElectricalIncidentController::class, 'index'])->name('electrical-incidents.index');
+    Route::get('electrical-incidents/export', [ElectricalIncidentController::class, 'export'])->name('electrical-incidents.export');
+    Route::put('electrical-incidents/{electricalIncident}', [ElectricalIncidentController::class, 'update'])->name('electrical-incidents.update');
     Route::inertia('reports', 'modules/ComingSoon', ['moduleName' => 'Reports & Export'])->name('reports.index');
 
     Route::middleware(['role:admin'])->group(function () {
