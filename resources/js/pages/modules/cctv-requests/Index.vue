@@ -21,6 +21,7 @@ import {
     close as closeRoute,
     exportMethod,
 } from '@/actions/App/Http/Controllers/CctvRequestController';
+import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
@@ -39,6 +40,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { useTableFilters } from '@/composables/useTableFilters';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, FilterConfig, PaginationData } from '@/types';
@@ -530,6 +535,14 @@ const resultOptions = [
     { value: 'NEGATIVE', label: 'Negative' },
     { value: 'PENDING', label: 'Pending' },
 ];
+
+const sortOptions = [
+    { id: 'doc_number', label: 'Doc #' },
+    { id: 'request_date', label: 'Date' },
+    { id: 'case_type', label: 'Case Type' },
+    { id: 'result', label: 'Result' },
+    { id: 'status', label: 'Status' },
+];
 </script>
 
 <template>
@@ -558,8 +571,59 @@ const resultOptions = [
                 :columns="columns"
                 :data="props.requests.data"
                 :sorting="sorting"
+                :sort-options="sortOptions"
                 @update:sorting="handleSortingChange"
-            />
+            >
+                <template #card="{ item }">
+                    <div
+                        class="cursor-pointer rounded-[10px] border bg-white p-4 transition-colors active:bg-muted/50"
+                        @click="openViewModal(item as CctvRequestData)"
+                    >
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-mono text-sm font-semibold">{{ (item as CctvRequestData).doc_number }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as CctvRequestData).request_date) }}</p>
+                            </div>
+                            <CardActionMenu
+                                :can-edit="canEdit(item as CctvRequestData)"
+                                :can-delete="canDeleteRecord()"
+                                @edit="openEditModal(item as CctvRequestData)"
+                                @delete="openDeleteDialog(item as CctvRequestData)"
+                            >
+                                <DropdownMenuItem
+                                    v-if="canSubmitForApproval(item as CctvRequestData)"
+                                    @click.stop="handleSubmitForApproval(item as CctvRequestData)"
+                                >
+                                    <ArrowRightCircle class="mr-2 size-4" />
+                                    Submit for Approval
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    v-if="canApprove(item as CctvRequestData)"
+                                    @click.stop="openApproveDialog(item as CctvRequestData)"
+                                >
+                                    <Check class="mr-2 size-4" />
+                                    Approve
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    v-if="canClose(item as CctvRequestData)"
+                                    @click.stop="openCloseDialog(item as CctvRequestData)"
+                                >
+                                    <XCircle class="mr-2 size-4" />
+                                    Close
+                                </DropdownMenuItem>
+                            </CardActionMenu>
+                        </div>
+                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
+                            <p>{{ (item as CctvRequestData).case_type === 'Other' && (item as CctvRequestData).case_type_other ? 'Other: ' + (item as CctvRequestData).case_type_other : (item as CctvRequestData).case_type }}</p>
+                            <p>{{ (item as CctvRequestData).requesting_party }}</p>
+                        </div>
+                        <div class="mt-2 flex flex-wrap gap-1.5">
+                            <StatusBadge :status="(item as CctvRequestData).result.toLowerCase()" />
+                            <StatusBadge :status="(item as CctvRequestData).status" />
+                        </div>
+                    </div>
+                </template>
+            </DataTable>
 
             <DataTablePagination
                 :pagination="pagination"

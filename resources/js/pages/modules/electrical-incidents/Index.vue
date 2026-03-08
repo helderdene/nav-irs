@@ -10,6 +10,7 @@ import {
     destroy,
     exportMethod,
 } from '@/actions/App/Http/Controllers/ElectricalIncidentController';
+import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
@@ -363,6 +364,12 @@ const operatorOptions = computed(() =>
         label: o.name,
     })),
 );
+
+const sortOptions = [
+    { id: 'doc_number', label: 'Doc #' },
+    { id: 'incident_date', label: 'Date' },
+    { id: 'barangay_id', label: 'Barangay' },
+];
 </script>
 
 <template>
@@ -391,8 +398,33 @@ const operatorOptions = computed(() =>
                 :columns="columns"
                 :data="props.electricalIncidents.data"
                 :sorting="sorting"
+                :sort-options="sortOptions"
                 @update:sorting="handleSortingChange"
-            />
+            >
+                <template #card="{ item }">
+                    <div
+                        class="cursor-pointer rounded-[10px] border bg-white p-4 transition-colors active:bg-muted/50"
+                        @click="openViewModal(item as ElectricalIncidentData)"
+                    >
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-mono text-sm font-semibold">{{ (item as ElectricalIncidentData).doc_number }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as ElectricalIncidentData).incident_date) }}</p>
+                            </div>
+                            <CardActionMenu
+                                :can-edit="canEdit(item as ElectricalIncidentData)"
+                                :can-delete="canDelete()"
+                                @edit="openEditModal(item as ElectricalIncidentData)"
+                                @delete="openDeleteDialog(item as ElectricalIncidentData)"
+                            />
+                        </div>
+                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
+                            <p>{{ (item as ElectricalIncidentData).location ?? '-' }}</p>
+                            <p>{{ truncate((item as ElectricalIncidentData).action_taken, 60) }}</p>
+                        </div>
+                    </div>
+                </template>
+            </DataTable>
 
             <DataTablePagination
                 :pagination="pagination"

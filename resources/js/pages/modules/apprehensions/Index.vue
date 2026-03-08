@@ -10,6 +10,7 @@ import {
     destroy,
     exportMethod as exportApprehensions,
 } from '@/actions/App/Http/Controllers/ApprehensionController';
+import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
@@ -407,6 +408,13 @@ const violationTypeOptions = computed(() =>
 const vehicleTypeOptions = computed(() =>
     props.vehicleTypes.map((vt) => ({ value: vt, label: vt })),
 );
+
+const sortOptions = [
+    { id: 'doc_number', label: 'Doc #' },
+    { id: 'apprehension_date', label: 'Date' },
+    { id: 'violation_type', label: 'Violation Type' },
+    { id: 'plate_number', label: 'Plate #' },
+];
 </script>
 
 <template>
@@ -435,8 +443,34 @@ const vehicleTypeOptions = computed(() =>
                 :columns="columns"
                 :data="props.apprehensions.data"
                 :sorting="sorting"
+                :sort-options="sortOptions"
                 @update:sorting="handleSortingChange"
-            />
+            >
+                <template #card="{ item }">
+                    <div
+                        class="cursor-pointer rounded-[10px] border bg-white p-4 transition-colors active:bg-muted/50"
+                        @click="openViewModal(item as ApprehensionData)"
+                    >
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-mono text-sm font-semibold">{{ (item as ApprehensionData).doc_number }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as ApprehensionData).apprehension_date) }}</p>
+                            </div>
+                            <CardActionMenu
+                                :can-edit="canEdit(item as ApprehensionData)"
+                                :can-delete="canDelete()"
+                                @edit="openEditModal(item as ApprehensionData)"
+                                @delete="openDeleteDialog(item as ApprehensionData)"
+                            />
+                        </div>
+                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
+                            <p>{{ (item as ApprehensionData).violation_type }}</p>
+                            <p>{{ (item as ApprehensionData).plate_number ?? '-' }}</p>
+                            <p v-if="(item as ApprehensionData).ovr_number" class="font-mono">{{ (item as ApprehensionData).ovr_number }}</p>
+                        </div>
+                    </div>
+                </template>
+            </DataTable>
 
             <DataTablePagination
                 :pagination="pagination"

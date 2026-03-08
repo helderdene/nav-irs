@@ -10,6 +10,7 @@ import {
     destroy,
     exportMethod as exportAccidents,
 } from '@/actions/App/Http/Controllers/AccidentController';
+import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
@@ -402,6 +403,12 @@ const operatorOptions = computed(() =>
 const partyTypeOptions = computed(() =>
     props.partyTypes.map((pt) => ({ value: pt, label: pt })),
 );
+
+const sortOptions = [
+    { id: 'doc_number', label: 'Doc #' },
+    { id: 'accident_date', label: 'Date' },
+    { id: 'party_type', label: 'Party Type' },
+];
 </script>
 
 <template>
@@ -430,8 +437,36 @@ const partyTypeOptions = computed(() =>
                 :columns="columns"
                 :data="props.accidents.data"
                 :sorting="sorting"
+                :sort-options="sortOptions"
                 @update:sorting="handleSortingChange"
-            />
+            >
+                <template #card="{ item }">
+                    <div
+                        class="cursor-pointer rounded-[10px] border bg-white p-4 transition-colors active:bg-muted/50"
+                        @click="openViewModal(item as AccidentData)"
+                    >
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-mono text-sm font-semibold">{{ (item as AccidentData).doc_number }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as AccidentData).accident_date) }}</p>
+                            </div>
+                            <CardActionMenu
+                                :can-edit="canEdit(item as AccidentData)"
+                                :can-delete="canDelete()"
+                                @edit="openEditModal(item as AccidentData)"
+                                @delete="openDeleteDialog(item as AccidentData)"
+                            />
+                        </div>
+                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
+                            <div>
+                                <StatusBadge :status="(item as AccidentData).party_type.toLowerCase()" />
+                            </div>
+                            <p>{{ truncate((item as AccidentData).vehicles_involved, 60) }}</p>
+                            <p>{{ (item as AccidentData).location ?? '-' }}</p>
+                        </div>
+                    </div>
+                </template>
+            </DataTable>
 
             <DataTablePagination
                 :pagination="pagination"
