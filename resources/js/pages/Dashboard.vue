@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 
+import ActivityFeed from '@/components/dashboard/ActivityFeed.vue';
+import BarangayTable from '@/components/dashboard/BarangayTable.vue';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.vue';
 import MonthlyRequestsChart from '@/components/dashboard/MonthlyRequestsChart.vue';
+import OperatorTable from '@/components/dashboard/OperatorTable.vue';
 import ResultBreakdownChart from '@/components/dashboard/ResultBreakdownChart.vue';
 import SummaryCards from '@/components/dashboard/SummaryCards.vue';
 import TopCaseTypesChart from '@/components/dashboard/TopCaseTypesChart.vue';
@@ -61,28 +64,13 @@ const breadcrumbs: BreadcrumbItem[] = [
             <!-- Row 3: 50/50 grid -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ViolationsByTypeChart :data="violationsByType" />
-                <!-- OperatorTable will be added in Plan 09-03 -->
-                <div
-                    class="rounded-xl border bg-white p-4 text-sm text-muted-foreground"
-                >
-                    Operator Performance (loading...)
-                </div>
+                <OperatorTable :data="operatorPerformance" />
             </div>
 
             <!-- Row 4: 50/50 grid -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <!-- BarangayTable will be added in Plan 09-03 -->
-                <div
-                    class="rounded-xl border bg-white p-4 text-sm text-muted-foreground"
-                >
-                    Incidents by Barangay (loading...)
-                </div>
-                <!-- ActivityFeed will be added in Plan 09-03 -->
-                <div
-                    class="rounded-xl border bg-white p-4 text-sm text-muted-foreground"
-                >
-                    Recent Activity (loading...)
-                </div>
+                <BarangayTable :data="barangayBreakdown" />
+                <ActivityFeed :data="recentActivity" />
             </div>
         </div>
     </AppLayout>
