@@ -130,15 +130,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Analytics Dashboard
 
-- [ ] **DASH-01**: Dashboard displays summary cards with total counts per module for current month and year
-- [ ] **DASH-02**: Bar chart shows CCTV requests by month (full year trend)
-- [ ] **DASH-03**: Doughnut chart shows result breakdown (POSITIVE vs NEGATIVE)
-- [ ] **DASH-04**: Horizontal bar chart shows top 10 case types
-- [ ] **DASH-05**: Bar chart shows violations by type
-- [ ] **DASH-06**: Sortable table shows incidents per barangay
-- [ ] **DASH-07**: Table shows requests handled per operator
-- [ ] **DASH-08**: Activity feed shows last 20 records across all modules
-- [ ] **DASH-09**: Dashboard filters by year, month (optional), and barangay
+- [x] **DASH-01**: Dashboard displays summary cards with total counts per module for current month and year
+- [x] **DASH-02**: Bar chart shows CCTV requests by month (full year trend)
+- [x] **DASH-03**: Doughnut chart shows result breakdown (POSITIVE vs NEGATIVE)
+- [x] **DASH-04**: Horizontal bar chart shows top 10 case types
+- [x] **DASH-05**: Bar chart shows violations by type
+- [x] **DASH-06**: Sortable table shows incidents per barangay
+- [x] **DASH-07**: Table shows requests handled per operator
+- [x] **DASH-08**: Activity feed shows last 20 records across all modules
+- [x] **DASH-09**: Dashboard filters by year, month (optional), and barangay
 
 ### Reports & Exports
 
@@ -297,15 +297,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ELEC-04 | Phase 8: Waste & Electrical Incidents | Complete |
 | ELEC-05 | Phase 8: Waste & Electrical Incidents | Complete |
 | ELEC-06 | Phase 8: Waste & Electrical Incidents | Complete |
-| DASH-01 | Phase 9: Analytics Dashboard | Pending |
-| DASH-02 | Phase 9: Analytics Dashboard | Pending |
-| DASH-03 | Phase 9: Analytics Dashboard | Pending |
-| DASH-04 | Phase 9: Analytics Dashboard | Pending |
-| DASH-05 | Phase 9: Analytics Dashboard | Pending |
-| DASH-06 | Phase 9: Analytics Dashboard | Pending |
-| DASH-07 | Phase 9: Analytics Dashboard | Pending |
-| DASH-08 | Phase 9: Analytics Dashboard | Pending |
-| DASH-09 | Phase 9: Analytics Dashboard | Pending |
+| DASH-01 | Phase 9: Analytics Dashboard | Complete |
+| DASH-02 | Phase 9: Analytics Dashboard | Complete |
+| DASH-03 | Phase 9: Analytics Dashboard | Complete |
+| DASH-04 | Phase 9: Analytics Dashboard | Complete |
+| DASH-05 | Phase 9: Analytics Dashboard | Complete |
+| DASH-06 | Phase 9: Analytics Dashboard | Complete |
+| DASH-07 | Phase 9: Analytics Dashboard | Complete |
+| DASH-08 | Phase 9: Analytics Dashboard | Complete |
+| DASH-09 | Phase 9: Analytics Dashboard | Complete |
 | REPT-01 | Phase 10: Reports & Exports | Pending |
 | REPT-02 | Phase 10: Reports & Exports | Pending |
 | REPT-03 | Phase 10: Reports & Exports | Pending |
