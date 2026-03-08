@@ -26,9 +26,7 @@ test('shares module counts for authenticated users', function () {
 test('does not share module counts for unauthenticated requests', function () {
     $response = $this->get('/');
 
-    $response->assertInertia(fn ($page) => $page
-        ->where('moduleCounts', null)
-    );
+    $response->assertRedirect(route('login'));
 });
 
 test('admin can access admin routes', function () {
