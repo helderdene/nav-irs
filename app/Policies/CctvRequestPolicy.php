@@ -33,10 +33,19 @@ class CctvRequestPolicy
             return true;
         }
 
-        return in_array($cctvRequest->status, [
+        if ($user->hasRole('enforcer')) {
+            return false;
+        }
+
+        $isEditableStatus = in_array($cctvRequest->status, [
             CctvRequestStatus::Open,
             CctvRequestStatus::ForApproval,
         ]);
+
+        $ownsRecord = $user->operator_id !== null
+            && $user->operator_id === $cctvRequest->operator_id;
+
+        return $ownsRecord && $isEditableStatus;
     }
 
     /**
@@ -60,5 +69,13 @@ class CctvRequestPolicy
             CctvRequestStatus::Open,
             CctvRequestStatus::ForApproval,
         ]);
+    }
+
+    /**
+     * Determine whether the user can delete the model.
+     */
+    public function delete(User $user, CctvRequest $cctvRequest): bool
+    {
+        return $user->hasRole('admin');
     }
 }

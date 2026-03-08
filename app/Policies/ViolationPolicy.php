@@ -17,9 +17,6 @@ class ViolationPolicy
 
     /**
      * Determine whether the user can update the model.
-     *
-     * Admin always allowed. Operator always allowed for now
-     * (ownership enforcement deferred to Phase 11 per ADMN-06).
      */
     public function update(User $user, Violation $violation): bool
     {
@@ -27,6 +24,19 @@ class ViolationPolicy
             return true;
         }
 
-        return true;
+        if ($user->hasRole('enforcer')) {
+            return false;
+        }
+
+        return $user->operator_id !== null
+            && $user->operator_id === $violation->operator_id;
+    }
+
+    /**
+     * Determine whether the user can delete the model.
+     */
+    public function delete(User $user, Violation $violation): bool
+    {
+        return $user->hasRole('admin');
     }
 }
