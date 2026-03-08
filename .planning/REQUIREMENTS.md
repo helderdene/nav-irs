@@ -111,22 +111,22 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Waste Disposal
 
-- [ ] **WAST-01**: Operator can log waste disposal incident with ticket number (MMDDYY-####)
-- [ ] **WAST-02**: Operator can record location and assign barangay
-- [ ] **WAST-03**: Operator can upload before/after photos
-- [ ] **WAST-04**: Operator can record action taken and CENRO coordination notes
-- [ ] **WAST-05**: Operator can log cleanup timestamp (when garbage truck arrived)
-- [ ] **WAST-06**: User can filter by date range, barangay
-- [ ] **WAST-07**: User can export filtered results to Excel
+- [x] **WAST-01**: Operator can log waste disposal incident with ticket number (MMDDYY-####)
+- [x] **WAST-02**: Operator can record location and assign barangay
+- [x] **WAST-03**: Operator can upload before/after photos
+- [x] **WAST-04**: Operator can record action taken and CENRO coordination notes
+- [x] **WAST-05**: Operator can log cleanup timestamp (when garbage truck arrived)
+- [x] **WAST-06**: User can filter by date range, barangay
+- [x] **WAST-07**: User can export filtered results to Excel
 
 ### Electrical Incidents
 
-- [ ] **ELEC-01**: Operator can log electrical incident with doc number (MMDDYY-####)
-- [ ] **ELEC-02**: Operator can record location and assign barangay
-- [ ] **ELEC-03**: Operator can record action taken
-- [ ] **ELEC-04**: Operator can upload photo
-- [ ] **ELEC-05**: User can filter by date range, barangay
-- [ ] **ELEC-06**: User can export filtered results to Excel
+- [x] **ELEC-01**: Operator can log electrical incident with doc number (MMDDYY-####)
+- [x] **ELEC-02**: Operator can record location and assign barangay
+- [x] **ELEC-03**: Operator can record action taken
+- [x] **ELEC-04**: Operator can upload photo
+- [x] **ELEC-05**: User can filter by date range, barangay
+- [x] **ELEC-06**: User can export filtered results to Excel
 
 ### Analytics Dashboard
 
@@ -284,19 +284,19 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ACCD-04 | Phase 7: Apprehensions & Accidents | Complete |
 | ACCD-05 | Phase 7: Apprehensions & Accidents | Complete |
 | ACCD-06 | Phase 7: Apprehensions & Accidents | Complete |
-| WAST-01 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-02 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-03 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-04 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-05 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-06 | Phase 8: Waste & Electrical Incidents | Pending |
-| WAST-07 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-01 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-02 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-03 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-04 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-05 | Phase 8: Waste & Electrical Incidents | Pending |
-| ELEC-06 | Phase 8: Waste & Electrical Incidents | Pending |
+| WAST-01 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-02 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-03 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-04 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-05 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-06 | Phase 8: Waste & Electrical Incidents | Complete |
+| WAST-07 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-01 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-02 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-03 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-04 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-05 | Phase 8: Waste & Electrical Incidents | Complete |
+| ELEC-06 | Phase 8: Waste & Electrical Incidents | Complete |
 | DASH-01 | Phase 9: Analytics Dashboard | Pending |
 | DASH-02 | Phase 9: Analytics Dashboard | Pending |
 | DASH-03 | Phase 9: Analytics Dashboard | Pending |

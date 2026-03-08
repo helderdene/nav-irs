@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 8 context gathered
-last_updated: "2026-03-07T23:28:19.626Z"
-last_activity: 2026-03-08 -- Completed Plan 07-02 (Apprehensions & Accidents Frontend)
+status: in-progress
+stopped_at: Completed 08-01 (Waste & Electrical Backend)
+last_updated: "2026-03-08T03:49:21Z"
+last_activity: 2026-03-08 -- Completed Plan 08-01 (Waste & Electrical Backend)
 progress:
   total_phases: 11
   completed_phases: 7
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
+  total_plans: 20
+  completed_plans: 19
+  percent: 95
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 7 complete -- Apprehensions & Accidents fully delivered (backend + frontend)
+**Current focus:** Phase 8 in progress -- Waste Disposal & Electrical Incidents backend complete, frontend next
 
 ## Current Position
 
-Phase: 7 of 11 (Apprehensions & Accidents) -- COMPLETE
-Plan: 2 of 2 in current phase (all plans complete)
-Status: Phase 7 complete, ready for Phase 8
-Last activity: 2026-03-08 -- Completed Plan 07-02 (Apprehensions & Accidents Frontend)
+Phase: 8 of 11 (Waste Disposal & Electrical Incidents)
+Plan: 1 of 2 in current phase (backend complete)
+Status: Plan 08-01 complete, ready for Plan 08-02 (frontend)
+Last activity: 2026-03-08 -- Completed Plan 08-01 (Waste & Electrical Backend)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 95%
 
 ## Performance Metrics
 
@@ -50,6 +50,7 @@ Progress: [██████████] 100%
 | 5. Unified Incident Entry Form | 3/3 | 20min | 7min |
 | 6. Traffic Violations | 2/2 | 17min | 9min |
 | 7. Apprehensions & Accidents | 2/2 | 18min | 9min |
+| 8. Waste & Electrical Incidents | 1/2 | 6min | 6min |
 
 **Recent Trend:**
 - Last 5 plans: 5min
@@ -71,6 +72,7 @@ Progress: [██████████] 100%
 | Phase 06 P02 | 12min | 3 tasks | 10 files |
 | Phase 07 P01 | 7min | 2 tasks | 21 files |
 | Phase 07 P02 | 11min | 2 tasks | 2 files |
+| Phase 08 P01 | 6min | 2 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -137,6 +139,9 @@ Recent decisions affecting current work:
 - [07-01]: Updated PlaceholderPageTest to use waste-disposals route after replacing accidents/apprehensions with controllers
 - [07-02]: Used Wayfinder exportMethod import (auto-generated name) since export is a JS reserved word
 - [07-02]: Photo upload fields match backend media collection names; display labels use "Scene Photo" and "OVR Photo"
+- [08-01]: Used match() expression in WasteDisposal scopeFiltered for cleanup_status filter (cleaned/pending/all)
+- [08-01]: Operator update authorization always-true for now; ownership enforcement deferred to Phase 11 (ADMN-06)
+- [08-01]: PlaceholderPageTest updated to use /reports route since waste-disposals and electrical-incidents are now controller routes
 
 ### Pending Todos
 
@@ -149,6 +154,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07T23:28:19.613Z
-Stopped at: Phase 8 context gathered
-Resume file: .planning/phases/08-waste-electrical-incidents/08-CONTEXT.md
+Last session: 2026-03-08T03:49:21Z
+Stopped at: Completed 08-01 (Waste & Electrical Backend)
+Resume file: .planning/phases/08-waste-electrical-incidents/08-01-SUMMARY.md
