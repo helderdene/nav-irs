@@ -23,7 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 9: Analytics Dashboard** - Summary cards, charts, barangay/operator tables, activity feed (completed 2026-03-08)
 - [x] **Phase 10: Reports & Exports** - Styled Excel and PDF report generation across all modules (completed 2026-03-08)
 - [x] **Phase 11: Admin & Management** - User/operator/barangay management, audit log viewer, ownership enforcement (completed 2026-03-08)
-- [ ] **Phase 12: Login Page Redesign & Welcome Redirect** - Branded dark login page matching prototype, welcome page conditional redirect
+- [x] **Phase 12: Login Page Redesign & Welcome Redirect** - Branded dark login page matching prototype, welcome page conditional redirect (completed 2026-03-08)
 
 ## Phase Details
 
@@ -212,7 +212,7 @@ Plans:
   2. Authenticated user visiting / is redirected to /dashboard
   3. Login page displays dark navy background (#0a1628) with city seal, CCTV-MES title, frosted glass card, dark inputs with leading icons, gradient blue button, and footer
   4. Login form submission still authenticates correctly (existing auth tests pass)
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 12-01-PLAN.md -- Welcome redirect route with tests, Login.vue rewrite as standalone dark branded page
@@ -235,4 +235,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 9. Analytics Dashboard | 3/3 | Complete   | 2026-03-08 |
 | 10. Reports & Exports | 3/3 | Complete    | 2026-03-08 |
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
-| 12. Login Page Redesign & Welcome Redirect | 0/1 | Planning   | -- |
+| 12. Login Page Redesign & Welcome Redirect | 1/1 | Complete   | 2026-03-08 |
