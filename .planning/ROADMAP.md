@@ -237,7 +237,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
 | 12. Login Page Redesign & Welcome Redirect | 1/1 | Complete    | 2026-03-08 |
 | 13. Add viewer role for LGU administrative users | 2/2 | Complete    | 2026-03-08 |
-| 14. Convert table rows to mobile card view | 0/2 | Planned | -- |
+| 14. Convert table rows to mobile card view | 1/2 | In Progress | -- |
 
 ### Phase 13: Add viewer role for LGU administrative users
 
@@ -258,5 +258,5 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 14-01-PLAN.md -- Extend DataTable with responsive card slot and sort dropdown, create CardActionMenu component
+- [x] 14-01-PLAN.md -- Extend DataTable with responsive card slot and sort dropdown, create CardActionMenu component
 - [ ] 14-02-PLAN.md -- Add card templates to all 6 module Index pages with module-specific fields, human verification

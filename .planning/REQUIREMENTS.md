@@ -177,7 +177,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Mobile Card View
 
-- [ ] **MOBILE-CARD-01**: DataTable component supports responsive card slot and sort dropdown for mobile screens below 768px
+- [x] **MOBILE-CARD-01**: DataTable component supports responsive card slot and sort dropdown for mobile screens below 768px
 - [ ] **MOBILE-CARD-02**: All 6 module index pages render card views on mobile with module-specific key fields, tap-to-view, and three-dot action menus
 
 ## v2 Requirements
@@ -351,7 +351,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-09 | Phase 13: Add viewer role for LGU administrative users | Complete |
 | VIEW-10 | Phase 13: Add viewer role for LGU administrative users | Complete |
 | VIEW-11 | Phase 13: Add viewer role for LGU administrative users | Complete |
-| MOBILE-CARD-01 | Phase 14: Convert table rows to mobile card view | Planned |
+| MOBILE-CARD-01 | Phase 14: Convert table rows to mobile card view | Complete |
 | MOBILE-CARD-02 | Phase 14: Convert table rows to mobile card view | Planned |
 
 **Coverage:**
