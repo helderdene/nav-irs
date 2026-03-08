@@ -70,11 +70,11 @@ const chartOptions = {
 </script>
 
 <template>
-    <div class="rounded-xl border bg-white p-4">
+    <div class="flex flex-col rounded-xl border bg-white p-4">
         <h3 class="mb-3 text-sm font-semibold text-foreground">
             Monthly CCTV Requests
         </h3>
-        <div class="h-[250px]">
+        <div class="min-h-[250px] flex-1">
             <Bar :data="chartData" :options="chartOptions" />
         </div>
     </div>

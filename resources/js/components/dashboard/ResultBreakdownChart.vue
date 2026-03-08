@@ -31,7 +31,12 @@ const chartData = computed(() => ({
 const centerTextPlugin: Plugin<'doughnut'> = {
     id: 'centerText',
     afterDraw(chart) {
-        const { ctx, width, height } = chart;
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta.controller || !('innerRadius' in meta.controller)) return;
+
+        const controller = meta.controller as unknown as { innerRadius: number; outerRadius: number };
+        const { x, y } = (meta.data[0] as unknown as { x: number; y: number });
         ctx.save();
 
         const percentText = `${positivePercent.value}%`;
@@ -39,11 +44,11 @@ const centerTextPlugin: Plugin<'doughnut'> = {
         ctx.fillStyle = '#1e293b';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(percentText, width / 2, height / 2 - 8);
+        ctx.fillText(percentText, x, y - 8);
 
         ctx.font = '11px sans-serif';
         ctx.fillStyle = '#64748b';
-        ctx.fillText('POSITIVE', width / 2, height / 2 + 12);
+        ctx.fillText('POSITIVE', x, y + 12);
 
         ctx.restore();
     },

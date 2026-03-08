@@ -46,7 +46,7 @@ const breadcrumbs: BreadcrumbItem[] = [
             />
 
             <!-- Row 1: Summary Cards -->
-            <SummaryCards :module-counts="moduleCounts" />
+            <SummaryCards :module-counts="dashboardCounts" />
 
             <!-- Row 2: 70/30 grid -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-[7fr_3fr]">

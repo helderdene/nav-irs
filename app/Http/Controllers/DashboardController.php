@@ -49,7 +49,7 @@ class DashboardController extends Controller
             'filters' => $filters,
             'availableYears' => $availableYears,
             'barangays' => $barangays,
-            'moduleCounts' => $service->getModuleCounts($filters),
+            'dashboardCounts' => $service->getModuleCounts($filters),
             'monthlyRequests' => $service->getMonthlyRequestCounts($filters['year'], $filters['barangay_id']),
             'resultBreakdown' => $service->getResultBreakdown($filters),
             'topCaseTypes' => $service->getTopCaseTypes($filters),

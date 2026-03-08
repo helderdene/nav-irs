@@ -40,7 +40,7 @@ test('dashboard returns all expected inertia props', function () {
             ->has('filters')
             ->has('availableYears')
             ->has('barangays')
-            ->has('moduleCounts')
+            ->has('dashboardCounts')
             ->has('monthlyRequests')
             ->has('resultBreakdown')
             ->has('topCaseTypes')
@@ -86,13 +86,13 @@ test('DASH-01: module counts reflect correct totals', function () {
         ->get(route('dashboard'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('moduleCounts.cctvRequests.count', 1)
-            ->where('moduleCounts.violations.count', 2)
-            ->where('moduleCounts.accidents.count', 1)
-            ->where('moduleCounts.apprehensions.count', 1)
-            ->where('moduleCounts.wasteDisposals.count', 0)
-            ->where('moduleCounts.electricalIncidents.count', 0)
-            ->where('moduleCounts.total.count', 5)
+            ->where('dashboardCounts.cctvRequests.count', 1)
+            ->where('dashboardCounts.violations.count', 2)
+            ->where('dashboardCounts.accidents.count', 1)
+            ->where('dashboardCounts.apprehensions.count', 1)
+            ->where('dashboardCounts.wasteDisposals.count', 0)
+            ->where('dashboardCounts.electricalIncidents.count', 0)
+            ->where('dashboardCounts.total.count', 5)
         );
 });
 
@@ -122,7 +122,7 @@ test('DASH-01: trend calculation compares current vs previous month', function (
         ->get(route('dashboard'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('moduleCounts.cctvRequests.trend', 2)
+            ->where('dashboardCounts.cctvRequests.trend', 2)
         );
 });
 
@@ -346,7 +346,7 @@ test('DASH-08: activity feed shows recent entries with module names', function (
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->has('recentActivity', 2)
-            ->where('recentActivity.0.module', fn ($value) => in_array($value, ['CCTV Request', 'Violation']))
+            ->where('recentActivity.0.module', fn ($value) => in_array($value, ['cctv_request', 'violation']))
             ->where('recentActivity.0.event', 'created')
             ->has('recentActivity.0.causer_name')
             ->has('recentActivity.0.created_at')
@@ -376,7 +376,7 @@ test('DASH-09: year filter restricts all module counts', function () {
         ->get(route('dashboard', ['year' => $previousYear]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('moduleCounts.cctvRequests.count', 1)
+            ->where('dashboardCounts.cctvRequests.count', 1)
             ->where('filters.year', $previousYear)
         );
 });
@@ -402,7 +402,7 @@ test('DASH-09: month filter restricts counts to specific month', function () {
         ->get(route('dashboard', ['year' => $year, 'month' => 1]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('moduleCounts.cctvRequests.count', 1)
+            ->where('dashboardCounts.cctvRequests.count', 1)
             ->where('filters.month', 1)
         );
 });
@@ -428,7 +428,7 @@ test('DASH-09: barangay filter restricts counts to specific barangay', function 
         ->get(route('dashboard', ['barangay_id' => $this->barangayA->id]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('moduleCounts.cctvRequests.count', 2)
+            ->where('dashboardCounts.cctvRequests.count', 2)
             ->where('filters.barangay_id', $this->barangayA->id)
         );
 });

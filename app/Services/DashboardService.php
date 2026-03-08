@@ -276,7 +276,7 @@ class DashboardService
             ->get()
             ->map(fn (Activity $a) => [
                 'id' => $a->id,
-                'module' => $this->mapLogNameToModule($a->log_name),
+                'module' => $a->log_name,
                 'event' => $a->event,
                 'description' => $a->description,
                 'causer_name' => $a->causer?->name ?? 'System',

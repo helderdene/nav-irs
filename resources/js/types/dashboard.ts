@@ -74,7 +74,7 @@ export interface DashboardProps {
     filters: DashboardFilters;
     availableYears: number[];
     barangays: FilterOption[];
-    moduleCounts: ModuleCounts;
+    dashboardCounts: ModuleCounts;
     monthlyRequests: number[];
     resultBreakdown: ResultBreakdown;
     topCaseTypes: ChartDataPoint[];
