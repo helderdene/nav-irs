@@ -236,7 +236,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 10. Reports & Exports | 3/3 | Complete    | 2026-03-08 |
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
 | 12. Login Page Redesign & Welcome Redirect | 1/1 | Complete    | 2026-03-08 |
-| 13. Add viewer role for LGU administrative users | 2/2 | Complete   | 2026-03-08 |
+| 13. Add viewer role for LGU administrative users | 2/2 | Complete    | 2026-03-08 |
 
 ### Phase 13: Add viewer role for LGU administrative users
 
