@@ -20,6 +20,10 @@ class WasteDisposalPolicy
      */
     public function update(User $user, WasteDisposal $wasteDisposal): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }

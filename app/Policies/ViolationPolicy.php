@@ -20,6 +20,10 @@ class ViolationPolicy
      */
     public function update(User $user, Violation $violation): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }

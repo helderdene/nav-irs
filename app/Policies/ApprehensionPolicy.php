@@ -20,6 +20,10 @@ class ApprehensionPolicy
      */
     public function update(User $user, Apprehension $apprehension): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }

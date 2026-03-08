@@ -20,6 +20,10 @@ class AccidentPolicy
      */
     public function update(User $user, Accident $accident): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }

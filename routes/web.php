@@ -22,8 +22,10 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
-    Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
+    Route::middleware(['role:admin|operator|enforcer'])->group(function () {
+        Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
+        Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
+    });
 
     Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
     Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');
@@ -48,7 +50,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('electrical-incidents', [ElectricalIncidentController::class, 'index'])->name('electrical-incidents.index');
     Route::get('electrical-incidents/export', [ElectricalIncidentController::class, 'export'])->name('electrical-incidents.export');
     Route::put('electrical-incidents/{electricalIncident}', [ElectricalIncidentController::class, 'update'])->name('electrical-incidents.update');
-    Route::middleware(['role:admin|operator'])->group(function () {
+    Route::middleware(['role:admin|operator|viewer'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/cctv-requests', [ReportController::class, 'cctvRequests'])->name('reports.cctv-requests');
         Route::get('reports/violations', [ReportController::class, 'violations'])->name('reports.violations');

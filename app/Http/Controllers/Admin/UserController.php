@@ -51,7 +51,7 @@ class UserController extends Controller
         return Inertia::render('admin/users/Index', [
             'users' => $users,
             'filters' => $filters,
-            'roles' => ['admin', 'operator', 'enforcer'],
+            'roles' => ['admin', 'operator', 'enforcer', 'viewer'],
             'operators' => Operator::query()
                 ->where('is_active', true)
                 ->select(['id', 'name'])

@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
     protected function registerGates(): void
     {
         Gate::define('create-incident', function (User $user, string $type) {
+            if ($user->hasRole('viewer')) {
+                return false;
+            }
+
             $enforcerTypes = ['vio-ovr', 'vio-no-ovr', 'apprehension'];
 
             if ($user->hasRole('enforcer')) {

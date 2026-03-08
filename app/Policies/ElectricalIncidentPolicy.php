@@ -20,6 +20,10 @@ class ElectricalIncidentPolicy
      */
     public function update(User $user, ElectricalIncident $electricalIncident): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }

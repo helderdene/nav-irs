@@ -26,7 +26,7 @@ class StoreUserRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'email', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'string', 'in:admin,operator,enforcer'],
+            'role' => ['required', 'string', 'in:admin,operator,enforcer,viewer'],
             'operator_id' => ['nullable', 'exists:operators,id'],
         ];
     }

@@ -28,7 +28,7 @@ class UpdateUserRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', 'unique:users,username,'.$userId],
             'email' => ['required', 'email', 'unique:users,email,'.$userId],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'string', 'in:admin,operator,enforcer'],
+            'role' => ['required', 'string', 'in:admin,operator,enforcer,viewer'],
             'operator_id' => ['nullable', 'exists:operators,id'],
             'is_active' => ['required', 'boolean'],
         ];

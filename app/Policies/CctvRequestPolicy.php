@@ -21,6 +21,10 @@ class CctvRequestPolicy
      */
     public function create(User $user): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         return true;
     }
 
@@ -29,6 +33,10 @@ class CctvRequestPolicy
      */
     public function update(User $user, CctvRequest $cctvRequest): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }
@@ -53,6 +61,10 @@ class CctvRequestPolicy
      */
     public function approve(User $user, CctvRequest $cctvRequest): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         return $user->hasRole('admin') && $cctvRequest->status === CctvRequestStatus::ForApproval;
     }
 
@@ -61,6 +73,10 @@ class CctvRequestPolicy
      */
     public function close(User $user, CctvRequest $cctvRequest): bool
     {
+        if ($user->hasRole('viewer')) {
+            return false;
+        }
+
         if ($user->hasRole('admin')) {
             return true;
         }
