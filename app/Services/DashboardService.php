@@ -1,0 +1,351 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Accident;
+use App\Models\Apprehension;
+use App\Models\Barangay;
+use App\Models\CctvRequest;
+use App\Models\ElectricalIncident;
+use App\Models\Operator;
+use App\Models\Violation;
+use App\Models\WasteDisposal;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
+
+class DashboardService
+{
+    /**
+     * Apply year, month, and barangay filters to a query.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    private function applyDateFilter(Builder $query, string $dateColumn, array $filters): Builder
+    {
+        return $query
+            ->whereYear($dateColumn, $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id));
+    }
+
+    /**
+     * Get module counts with trend comparison.
+     *
+     * Returns array with keys for each module containing count and trend.
+     * Trend = current month count - previous month count.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return array<string, array{count: int, trend: int}>
+     */
+    public function getModuleCounts(array $filters): array
+    {
+        $modules = [
+            'cctvRequests' => [CctvRequest::class, 'request_date'],
+            'violations' => [Violation::class, 'violation_date'],
+            'apprehensions' => [Apprehension::class, 'apprehension_date'],
+            'accidents' => [Accident::class, 'accident_date'],
+            'wasteDisposals' => [WasteDisposal::class, 'incident_date'],
+            'electricalIncidents' => [ElectricalIncident::class, 'incident_date'],
+        ];
+
+        $currentMonth = $filters['month'] ?? now()->month;
+        $previousMonth = $currentMonth === 1 ? 12 : $currentMonth - 1;
+        $previousYear = $currentMonth === 1 ? $filters['year'] - 1 : $filters['year'];
+
+        $result = [];
+        $totalCount = 0;
+        $totalTrend = 0;
+
+        foreach ($modules as $key => [$modelClass, $dateColumn]) {
+            $currentCount = $modelClass::query()
+                ->whereYear($dateColumn, $filters['year'])
+                ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
+                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+                ->count();
+
+            $currentMonthCount = $modelClass::query()
+                ->whereYear($dateColumn, $filters['year'])
+                ->whereMonth($dateColumn, $currentMonth)
+                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+                ->count();
+
+            $previousMonthCount = $modelClass::query()
+                ->whereYear($dateColumn, $previousYear)
+                ->whereMonth($dateColumn, $previousMonth)
+                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+                ->count();
+
+            $trend = $currentMonthCount - $previousMonthCount;
+
+            $result[$key] = [
+                'count' => $currentCount,
+                'trend' => $trend,
+            ];
+
+            $totalCount += $currentCount;
+            $totalTrend += $trend;
+        }
+
+        $result['total'] = [
+            'count' => $totalCount,
+            'trend' => $totalTrend,
+        ];
+
+        return $result;
+    }
+
+    /**
+     * Get monthly CCTV request counts for bar chart.
+     *
+     * Returns array of 12 values (index 0 = Jan, index 11 = Dec).
+     *
+     * @return list<int>
+     */
+    public function getMonthlyRequestCounts(int $year, ?int $barangayId): array
+    {
+        $monthExpr = $this->monthExpression('request_date');
+
+        $query = CctvRequest::query()
+            ->selectRaw("{$monthExpr} as month, COUNT(*) as count")
+            ->whereYear('request_date', $year)
+            ->when($barangayId, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->groupByRaw($monthExpr)
+            ->pluck('count', 'month');
+
+        return collect(range(1, 12))->map(
+            fn (int $m) => (int) $query->get($m, 0)
+        )->values()->all();
+    }
+
+    /**
+     * Get result breakdown for CCTV requests (POSITIVE/NEGATIVE/PENDING).
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return array{positive: int, negative: int, pending: int}
+     */
+    public function getResultBreakdown(array $filters): array
+    {
+        $query = CctvRequest::query();
+        $this->applyDateFilter($query, 'request_date', $filters);
+
+        $counts = $query
+            ->selectRaw('result, COUNT(*) as count')
+            ->groupBy('result')
+            ->pluck('count', 'result');
+
+        return [
+            'positive' => (int) $counts->get('POSITIVE', 0),
+            'negative' => (int) $counts->get('NEGATIVE', 0),
+            'pending' => (int) $counts->get('PENDING', 0),
+        ];
+    }
+
+    /**
+     * Get top 10 case types from CCTV requests.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return list<array{label: string, count: int}>
+     */
+    public function getTopCaseTypes(array $filters): array
+    {
+        $query = CctvRequest::query();
+        $this->applyDateFilter($query, 'request_date', $filters);
+
+        return $query
+            ->selectRaw('case_type as label, COUNT(*) as count')
+            ->whereNotNull('case_type')
+            ->groupBy('case_type')
+            ->orderByDesc('count')
+            ->limit(10)
+            ->get()
+            ->map(fn ($row) => ['label' => $row->label, 'count' => (int) $row->count])
+            ->all();
+    }
+
+    /**
+     * Get violations grouped by type.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return list<array{label: string, count: int}>
+     */
+    public function getViolationsByType(array $filters): array
+    {
+        $query = Violation::query();
+        $this->applyDateFilter($query, 'violation_date', $filters);
+
+        return $query
+            ->selectRaw('violation_type as label, COUNT(*) as count')
+            ->whereNotNull('violation_type')
+            ->groupBy('violation_type')
+            ->orderByDesc('count')
+            ->get()
+            ->map(fn ($row) => ['label' => $row->label, 'count' => (int) $row->count])
+            ->all();
+    }
+
+    /**
+     * Get barangay breakdown with per-module withCount.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    public function getBarangayBreakdown(array $filters): Collection
+    {
+        return Barangay::query()
+            ->where('is_active', true)
+            ->withCount([
+                'cctvRequests' => fn (Builder $q) => $this->applyDateFilter($q, 'request_date', $filters),
+                'violations' => fn (Builder $q) => $this->applyDateFilter($q, 'violation_date', $filters),
+                'accidents' => fn (Builder $q) => $this->applyDateFilter($q, 'accident_date', $filters),
+                'apprehensions' => fn (Builder $q) => $this->applyDateFilter($q, 'apprehension_date', $filters),
+                'wasteDisposals' => fn (Builder $q) => $this->applyDateFilter($q, 'incident_date', $filters),
+                'electricalIncidents' => fn (Builder $q) => $this->applyDateFilter($q, 'incident_date', $filters),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(function (Barangay $barangay) {
+                $barangay->total = $barangay->cctv_requests_count
+                    + $barangay->violations_count
+                    + $barangay->accidents_count
+                    + $barangay->apprehensions_count
+                    + $barangay->waste_disposals_count
+                    + $barangay->electrical_incidents_count;
+
+                return $barangay;
+            });
+    }
+
+    /**
+     * Get operator performance with request counts and last active.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    public function getOperatorPerformance(array $filters): Collection
+    {
+        $lastActiveMap = Activity::query()
+            ->select('causer_id', DB::raw('MAX(created_at) as last_active'))
+            ->whereNotNull('causer_id')
+            ->groupBy('causer_id')
+            ->pluck('last_active', 'causer_id');
+
+        return Operator::query()
+            ->where('is_active', true)
+            ->withCount([
+                'cctvRequests' => fn (Builder $q) => $this->applyDateFilter($q, 'request_date', $filters),
+                'violations' => fn (Builder $q) => $this->applyDateFilter($q, 'violation_date', $filters),
+            ])
+            ->get()
+            ->map(function (Operator $operator) use ($lastActiveMap) {
+                $total = $operator->cctv_requests_count + $operator->violations_count;
+
+                return [
+                    'id' => $operator->id,
+                    'name' => $operator->name,
+                    'cctv_requests_count' => $operator->cctv_requests_count,
+                    'violations_count' => $operator->violations_count,
+                    'total' => $total,
+                    'last_active' => $lastActiveMap->get($operator->user?->id),
+                ];
+            })
+            ->filter(fn (array $row) => $row['total'] > 0 || $row['last_active'] !== null)
+            ->sortByDesc('total')
+            ->values();
+    }
+
+    /**
+     * Get last 20 activity feed items across all modules.
+     *
+     * Note: Barangay filter is NOT applied to activity feed (would require
+     * complex polymorphic join -- documented simplification in RESEARCH.md).
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    public function getRecentActivity(array $filters): Collection
+    {
+        return Activity::query()
+            ->with('causer')
+            ->whereIn('log_name', [
+                'cctv_request', 'violation', 'apprehension',
+                'accident', 'waste_disposal', 'electrical_incident',
+            ])
+            ->whereYear('created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
+            ->latest()
+            ->limit(20)
+            ->get()
+            ->map(fn (Activity $a) => [
+                'id' => $a->id,
+                'module' => $this->mapLogNameToModule($a->log_name),
+                'event' => $a->event,
+                'description' => $a->description,
+                'causer_name' => $a->causer?->name ?? 'System',
+                'created_at' => $a->created_at->toISOString(),
+                'subject_type' => $a->subject_type,
+                'subject_id' => $a->subject_id,
+            ]);
+    }
+
+    /**
+     * Get a DB-agnostic SQL expression for extracting the year from a date column.
+     */
+    private function yearExpression(string $column): string
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            return "CAST(strftime('%Y', {$column}) AS INTEGER)";
+        }
+
+        return "YEAR({$column})";
+    }
+
+    /**
+     * Get a DB-agnostic SQL expression for extracting the month from a date column.
+     */
+    private function monthExpression(string $column): string
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            return "CAST(strftime('%m', {$column}) AS INTEGER)";
+        }
+
+        return "MONTH({$column})";
+    }
+
+    /**
+     * Get distinct years from a date column in a DB-agnostic way.
+     *
+     * @return list<int>
+     */
+    public function getAvailableYears(): array
+    {
+        $yearExpr = $this->yearExpression('request_date');
+
+        $years = CctvRequest::query()
+            ->selectRaw("DISTINCT {$yearExpr} as year")
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn ($y) => (int) $y)
+            ->all();
+
+        if (empty($years)) {
+            return [now()->year];
+        }
+
+        return $years;
+    }
+
+    /**
+     * Map log_name to human-readable module display name.
+     */
+    private function mapLogNameToModule(string $logName): string
+    {
+        return match ($logName) {
+            'cctv_request' => 'CCTV Request',
+            'violation' => 'Violation',
+            'apprehension' => 'Apprehension',
+            'accident' => 'Accident',
+            'waste_disposal' => 'Waste Disposal',
+            'electrical_incident' => 'Electrical Incident',
+            default => $logName,
+        };
+    }
+}

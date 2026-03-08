@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\ApprehensionController;
 use App\Http\Controllers\CctvRequestController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricalIncidentController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\TestPhotoUploadController;
@@ -16,7 +17,7 @@ Route::inertia('/', 'Welcome', [
 ])->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
     Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
