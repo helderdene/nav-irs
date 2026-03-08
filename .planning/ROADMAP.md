@@ -237,6 +237,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
 | 12. Login Page Redesign & Welcome Redirect | 1/1 | Complete    | 2026-03-08 |
 | 13. Add viewer role for LGU administrative users | 2/2 | Complete    | 2026-03-08 |
+| 14. Convert table rows to mobile card view | 0/2 | Planned | -- |
 
 ### Phase 13: Add viewer role for LGU administrative users
 
@@ -248,3 +249,14 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 Plans:
 - [x] 13-01-PLAN.md -- Backend: seed viewer role, update all 6 policies with viewer denial, gate denial, route middleware protection, admin user management updates, comprehensive tests
 - [ ] 13-02-PLAN.md -- Frontend: sidebar permissions, FAB hiding, NavUser label mapping, module page isViewer checks
+
+### Phase 14: Convert table rows to mobile card view for enforcers
+
+**Goal:** On mobile screens (below 768px), all 6 module index pages display records as scannable card views instead of table rows, with tap-to-view details and three-dot action menus
+**Requirements**: MOBILE-CARD-01, MOBILE-CARD-02
+**Depends on:** Phase 13
+**Plans:** 2 plans
+
+Plans:
+- [ ] 14-01-PLAN.md -- Extend DataTable with responsive card slot and sort dropdown, create CardActionMenu component
+- [ ] 14-02-PLAN.md -- Add card templates to all 6 module Index pages with module-specific fields, human verification

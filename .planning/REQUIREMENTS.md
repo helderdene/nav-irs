@@ -175,6 +175,11 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **VIEW-10**: Admin can create user with viewer role
 - [x] **VIEW-11**: Existing admin/operator/enforcer roles still work correctly (no regression)
 
+### Mobile Card View
+
+- [ ] **MOBILE-CARD-01**: DataTable component supports responsive card slot and sort dropdown for mobile screens below 768px
+- [ ] **MOBILE-CARD-02**: All 6 module index pages render card views on mobile with module-specific key fields, tap-to-view, and three-dot action menus
+
 ## v2 Requirements
 
 Deferred to future release. Tracked but not in current roadmap.
@@ -346,12 +351,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-09 | Phase 13: Add viewer role for LGU administrative users | Complete |
 | VIEW-10 | Phase 13: Add viewer role for LGU administrative users | Complete |
 | VIEW-11 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| MOBILE-CARD-01 | Phase 14: Convert table rows to mobile card view | Planned |
+| MOBILE-CARD-02 | Phase 14: Convert table rows to mobile card view | Planned |
 
 **Coverage:**
-- v1 requirements: 123 total
-- Mapped to phases: 123
+- v1 requirements: 125 total
+- Mapped to phases: 125
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-07*
-*Last updated: 2026-03-08 after adding Unified Incident Entry Form (Phase 5)*
+*Last updated: 2026-03-08 after adding Mobile Card View (Phase 14)*
