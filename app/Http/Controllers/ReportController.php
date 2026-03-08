@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\Reports\AnnualSummaryReportExport;
 use App\Exports\Reports\ApprehensionsReportExport;
 use App\Exports\Reports\CctvRequestsReportExport;
 use App\Exports\Reports\ElectricalIncidentsReportExport;
+use App\Exports\Reports\MonthlyAccommodationReportExport;
 use App\Exports\Reports\ViolationsReportExport;
 use App\Exports\Reports\WasteDisposalReportExport;
 use App\Models\Apprehension;
@@ -13,6 +15,7 @@ use App\Models\CctvRequest;
 use App\Models\ElectricalIncident;
 use App\Models\Violation;
 use App\Models\WasteDisposal;
+use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -161,14 +164,68 @@ class ReportController extends Controller
         );
     }
 
-    public function monthlyAccommodation(): void
+    public function monthlyAccommodation(Request $request, ReportService $reportService): BinaryFileResponse|HttpResponse
     {
-        abort(501, 'Monthly accommodation report not yet implemented.');
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $format = $request->input('format', 'excel');
+
+        $this->logReportGeneration('Monthly Accommodation Report', $format, compact('year', 'month'), $request);
+
+        $monthName = date('F', mktime(0, 0, 0, $month, 1));
+        $filename = "Monthly_Accommodation_Report_{$monthName}_{$year}";
+
+        if ($format === 'pdf') {
+            $logoPath = public_path('images/navotas-seal.png');
+            $logoBase64 = file_exists($logoPath)
+                ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
+                : null;
+
+            return Pdf::loadView('reports.monthly-accommodation', [
+                'moduleCounts' => $reportService->getMonthlyModuleCounts($year, $month),
+                'moduleLabels' => $reportService->getModuleLabels(),
+                'logoBase64' => $logoBase64,
+                'subtitle' => "Month of {$monthName} {$year}",
+                'generatedBy' => auth()->user()->name,
+                'generatedAt' => now()->format('F d, Y h:i A'),
+            ])->setPaper('a4', 'portrait')->download("{$filename}.pdf");
+        }
+
+        return Excel::download(
+            new MonthlyAccommodationReportExport($year, $month),
+            "{$filename}.xlsx",
+        );
     }
 
-    public function annualSummary(): void
+    public function annualSummary(Request $request, ReportService $reportService): BinaryFileResponse|HttpResponse
     {
-        abort(501, 'Annual summary report not yet implemented.');
+        $year = (int) $request->input('year', now()->year);
+        $format = $request->input('format', 'excel');
+
+        $this->logReportGeneration('Annual Summary Report', $format, compact('year'), $request);
+
+        $filename = "Annual_Summary_Report_{$year}";
+
+        if ($format === 'pdf') {
+            $logoPath = public_path('images/navotas-seal.png');
+            $logoBase64 = file_exists($logoPath)
+                ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
+                : null;
+
+            return Pdf::loadView('reports.annual-summary', [
+                'year' => $year,
+                'annualData' => $reportService->getAnnualModuleCounts($year),
+                'annualTotals' => $reportService->getAnnualTotals($year),
+                'logoBase64' => $logoBase64,
+                'generatedBy' => auth()->user()->name,
+                'generatedAt' => now()->format('F d, Y h:i A'),
+            ])->setPaper('a4', 'landscape')->download("{$filename}.pdf");
+        }
+
+        return Excel::download(
+            new AnnualSummaryReportExport($year),
+            "{$filename}.xlsx",
+        );
     }
 
     /**
