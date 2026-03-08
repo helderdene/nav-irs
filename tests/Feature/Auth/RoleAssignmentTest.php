@@ -40,11 +40,11 @@ test('user can have role removed', function () {
     expect($user->fresh()->hasRole('operator'))->toBeFalse();
 });
 
-test('three roles exist after seeding', function () {
+test('four roles exist after seeding', function () {
     $this->seed(RoleSeeder::class);
 
     $roles = Role::pluck('name')->sort()->values()->all();
 
-    expect(Role::count())->toBe(3)
-        ->and($roles)->toBe(['admin', 'enforcer', 'operator']);
+    expect(Role::count())->toBe(4)
+        ->and($roles)->toBe(['admin', 'enforcer', 'operator', 'viewer']);
 });

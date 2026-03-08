@@ -61,3 +61,30 @@ test('enforcer cannot access admin routes', function () {
 
     $this->actingAs($user)->get('/admin/users')->assertForbidden();
 });
+
+test('viewer cannot access admin routes', function () {
+    Role::findOrCreate('viewer', 'web');
+
+    $user = User::factory()->create();
+    $user->assignRole('viewer');
+
+    $this->actingAs($user)->get('/admin/users')->assertForbidden();
+    $this->actingAs($user)->get('/admin/operators')->assertForbidden();
+    $this->actingAs($user)->get('/admin/barangays')->assertForbidden();
+    $this->actingAs($user)->get('/admin/audit-log')->assertForbidden();
+});
+
+test('viewer can access module index pages', function () {
+    Role::findOrCreate('viewer', 'web');
+
+    $user = User::factory()->create();
+    $user->assignRole('viewer');
+
+    $this->actingAs($user)->get('/dashboard')->assertSuccessful();
+    $this->actingAs($user)->get('/cctv-requests')->assertSuccessful();
+    $this->actingAs($user)->get('/violations')->assertSuccessful();
+    $this->actingAs($user)->get('/accidents')->assertSuccessful();
+    $this->actingAs($user)->get('/apprehensions')->assertSuccessful();
+    $this->actingAs($user)->get('/waste-disposals')->assertSuccessful();
+    $this->actingAs($user)->get('/electrical-incidents')->assertSuccessful();
+});

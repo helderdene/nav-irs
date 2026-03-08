@@ -7,6 +7,7 @@ beforeEach(function () {
     Role::findOrCreate('admin', 'web');
     Role::findOrCreate('operator', 'web');
     Role::findOrCreate('enforcer', 'web');
+    Role::findOrCreate('viewer', 'web');
 });
 
 it('rejects non-admin from accessing admin users', function () {
@@ -30,7 +31,7 @@ it('allows admin to view users list', function () {
         ->assertInertia(fn ($page) => $page
             ->component('admin/users/Index')
             ->has('users.data', 4)
-            ->has('roles', 3)
+            ->has('roles', 4)
             ->has('operators')
         );
 });
@@ -54,6 +55,27 @@ it('allows admin to create a user with role', function () {
     $newUser = User::where('username', 'newuser')->first();
     expect($newUser)->not->toBeNull();
     expect($newUser->hasRole('operator'))->toBeTrue();
+});
+
+it('allows admin to create a user with viewer role', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+
+    $this->actingAs($admin)
+        ->post(route('admin.users.store'), [
+            'name' => 'LGU Viewer',
+            'username' => 'lguviewer',
+            'email' => 'lguviewer@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'viewer',
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    $newUser = User::where('username', 'lguviewer')->first();
+    expect($newUser)->not->toBeNull();
+    expect($newUser->hasRole('viewer'))->toBeTrue();
 });
 
 it('allows admin to update user', function () {
