@@ -178,7 +178,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Mobile Card View
 
 - [x] **MOBILE-CARD-01**: DataTable component supports responsive card slot and sort dropdown for mobile screens below 768px
-- [ ] **MOBILE-CARD-02**: All 6 module index pages render card views on mobile with module-specific key fields, tap-to-view, and three-dot action menus
+- [x] **MOBILE-CARD-02**: All 6 module index pages render card views on mobile with module-specific key fields, tap-to-view, and three-dot action menus
 
 ## v2 Requirements
 
