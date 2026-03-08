@@ -12,26 +12,11 @@ test('authenticated user can access all monitoring module placeholder pages', fu
     $routes = [
         '/accidents',
         '/apprehensions',
-        '/reports',
     ];
 
     foreach ($routes as $route) {
         $this->actingAs($user)->get($route)->assertSuccessful();
     }
-});
-
-test('placeholder pages render ComingSoon component with module name', function () {
-    Role::findOrCreate('operator', 'web');
-
-    $user = User::factory()->create();
-    $user->assignRole('operator');
-
-    $response = $this->actingAs($user)->get('/reports');
-
-    $response->assertInertia(fn ($page) => $page
-        ->component('modules/ComingSoon')
-        ->where('moduleName', 'Reports & Export')
-    );
 });
 
 test('admin placeholder pages render ComingSoon component', function () {

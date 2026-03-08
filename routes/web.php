@@ -6,6 +6,7 @@ use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricalIncidentController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TestPhotoUploadController;
 use App\Http\Controllers\ViolationController;
 use App\Http\Controllers\WasteDisposalController;
@@ -45,7 +46,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('electrical-incidents', [ElectricalIncidentController::class, 'index'])->name('electrical-incidents.index');
     Route::get('electrical-incidents/export', [ElectricalIncidentController::class, 'export'])->name('electrical-incidents.export');
     Route::put('electrical-incidents/{electricalIncident}', [ElectricalIncidentController::class, 'update'])->name('electrical-incidents.update');
-    Route::inertia('reports', 'modules/ComingSoon', ['moduleName' => 'Reports & Export'])->name('reports.index');
+    Route::middleware(['role:admin|operator'])->group(function () {
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/cctv-requests', [ReportController::class, 'cctvRequests'])->name('reports.cctv-requests');
+        Route::get('reports/violations', [ReportController::class, 'violations'])->name('reports.violations');
+        Route::get('reports/apprehensions', [ReportController::class, 'apprehensions'])->name('reports.apprehensions');
+        Route::get('reports/waste-disposal', [ReportController::class, 'wasteDisposal'])->name('reports.waste-disposal');
+        Route::get('reports/electrical-incidents', [ReportController::class, 'electricalIncidents'])->name('reports.electrical-incidents');
+        Route::get('reports/monthly-accommodation', [ReportController::class, 'monthlyAccommodation'])->name('reports.monthly-accommodation');
+        Route::get('reports/annual-summary', [ReportController::class, 'annualSummary'])->name('reports.annual-summary');
+    });
 
     Route::middleware(['role:admin'])->group(function () {
         Route::patch('cctv-requests/{cctvRequest}/approve', [CctvRequestController::class, 'approve'])->name('cctv-requests.approve');
