@@ -236,3 +236,15 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 10. Reports & Exports | 3/3 | Complete    | 2026-03-08 |
 | 11. Admin & Management | 2/2 | Complete    | 2026-03-08 |
 | 12. Login Page Redesign & Welcome Redirect | 1/1 | Complete    | 2026-03-08 |
+| 13. Add viewer role for LGU administrative users | 1/2 | In Progress | - |
+
+### Phase 13: Add viewer role for LGU administrative users
+
+**Goal:** Add read-only "viewer" role for LGU administrative officials who need to monitor CCTV operations without creating, editing, or deleting records
+**Requirements**: VIEW-01, VIEW-02, VIEW-03, VIEW-04, VIEW-05, VIEW-06, VIEW-07, VIEW-08, VIEW-09, VIEW-10, VIEW-11
+**Depends on:** Phase 12
+**Plans:** 2 plans
+
+Plans:
+- [x] 13-01-PLAN.md -- Backend: seed viewer role, update all 6 policies with viewer denial, gate denial, route middleware protection, admin user management updates, comprehensive tests
+- [ ] 13-02-PLAN.md -- Frontend: sidebar permissions, FAB hiding, NavUser label mapping, module page isViewer checks

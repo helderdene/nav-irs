@@ -161,6 +161,20 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ADMN-06**: Operator can edit only their own records; admin can edit any record
 - [x] **ADMN-07**: Only admin can delete records; delete requires confirmation dialog
 
+### Viewer Role
+
+- [x] **VIEW-01**: Viewer can access all 7 module index pages
+- [x] **VIEW-02**: Viewer can access dashboard (full admin dashboard, not enforcer)
+- [x] **VIEW-03**: Viewer can access reports page
+- [x] **VIEW-04**: Viewer can access export routes (module exports and report exports)
+- [x] **VIEW-05**: Viewer cannot create incidents (gate denies, route middleware rejects)
+- [x] **VIEW-06**: Viewer cannot update records (all 6 policies deny)
+- [x] **VIEW-07**: Viewer cannot delete records (admin-only routes reject)
+- [x] **VIEW-08**: Viewer cannot access admin pages (users, operators, barangays)
+- [x] **VIEW-09**: Viewer cannot access audit log (admin-only)
+- [x] **VIEW-10**: Admin can create user with viewer role
+- [x] **VIEW-11**: Existing admin/operator/enforcer roles still work correctly (no regression)
+
 ## v2 Requirements
 
 Deferred to future release. Tracked but not in current roadmap.
@@ -321,10 +335,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ADMN-05 | Phase 11: Admin & Management | Complete |
 | ADMN-06 | Phase 11: Admin & Management | Complete |
 | ADMN-07 | Phase 11: Admin & Management | Complete |
+| VIEW-01 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-02 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-03 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-04 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-05 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-06 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-07 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-08 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-09 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-10 | Phase 13: Add viewer role for LGU administrative users | Complete |
+| VIEW-11 | Phase 13: Add viewer role for LGU administrative users | Complete |
 
 **Coverage:**
-- v1 requirements: 112 total
-- Mapped to phases: 112
+- v1 requirements: 123 total
+- Mapped to phases: 123
 - Unmapped: 0
 
 ---
