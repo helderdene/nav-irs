@@ -54,8 +54,12 @@ const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles)
 const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
+const isViewer = computed(() => authRoles.value.includes('viewer'));
 
 function canEditRecord(record: CctvRequestData): boolean {
+    if (isViewer.value) {
+        return false;
+    }
     if (isAdmin.value) {
         return true;
     }
@@ -182,6 +186,9 @@ function canEdit(request: CctvRequestData): boolean {
 }
 
 function canSubmitForApproval(request: CctvRequestData): boolean {
+    if (isViewer.value) {
+        return false;
+    }
     return request.status === 'open';
 }
 
@@ -190,6 +197,9 @@ function canApprove(request: CctvRequestData): boolean {
 }
 
 function canClose(request: CctvRequestData): boolean {
+    if (isViewer.value) {
+        return false;
+    }
     return request.status === 'open' || request.status === 'for_approval';
 }
 

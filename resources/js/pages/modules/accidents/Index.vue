@@ -41,8 +41,12 @@ const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles)
 const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
+const isViewer = computed(() => authRoles.value.includes('viewer'));
 
 function canEdit(record: { operator_id?: number | null }): boolean {
+    if (isViewer.value) {
+        return false;
+    }
     if (isAdmin.value) {
         return true;
     }
