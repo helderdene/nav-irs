@@ -153,13 +153,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Admin & Management
 
-- [ ] **ADMN-01**: Admin can create, edit, deactivate user accounts
-- [ ] **ADMN-02**: Admin can assign roles (admin, operator, enforcer) to users
-- [ ] **ADMN-03**: Admin can create, edit, deactivate operators (name, badge number, team, shift)
-- [ ] **ADMN-04**: Admin can manage barangay records (name, captain, zone)
-- [ ] **ADMN-05**: Admin can view audit log (read-only, filterable by user, action, date)
-- [ ] **ADMN-06**: Operator can edit only their own records; admin can edit any record
-- [ ] **ADMN-07**: Only admin can delete records; delete requires confirmation dialog
+- [x] **ADMN-01**: Admin can create, edit, deactivate user accounts
+- [x] **ADMN-02**: Admin can assign roles (admin, operator, enforcer) to users
+- [x] **ADMN-03**: Admin can create, edit, deactivate operators (name, badge number, team, shift)
+- [x] **ADMN-04**: Admin can manage barangay records (name, captain, zone)
+- [x] **ADMN-05**: Admin can view audit log (read-only, filterable by user, action, date)
+- [x] **ADMN-06**: Operator can edit only their own records; admin can edit any record
+- [x] **ADMN-07**: Only admin can delete records; delete requires confirmation dialog
 
 ## v2 Requirements
 
@@ -314,13 +314,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REPT-06 | Phase 10: Reports & Exports | Complete |
 | REPT-07 | Phase 10: Reports & Exports | Complete |
 | REPT-08 | Phase 10: Reports & Exports | Complete |
-| ADMN-01 | Phase 11: Admin & Management | Pending |
-| ADMN-02 | Phase 11: Admin & Management | Pending |
-| ADMN-03 | Phase 11: Admin & Management | Pending |
-| ADMN-04 | Phase 11: Admin & Management | Pending |
-| ADMN-05 | Phase 11: Admin & Management | Pending |
-| ADMN-06 | Phase 11: Admin & Management | Pending |
-| ADMN-07 | Phase 11: Admin & Management | Pending |
+| ADMN-01 | Phase 11: Admin & Management | Complete |
+| ADMN-02 | Phase 11: Admin & Management | Complete |
+| ADMN-03 | Phase 11: Admin & Management | Complete |
+| ADMN-04 | Phase 11: Admin & Management | Complete |
+| ADMN-05 | Phase 11: Admin & Management | Complete |
+| ADMN-06 | Phase 11: Admin & Management | Complete |
+| ADMN-07 | Phase 11: Admin & Management | Complete |
 
 **Coverage:**
 - v1 requirements: 112 total

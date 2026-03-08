@@ -199,7 +199,7 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 11-01-PLAN.md -- Backend: EnsureUserIsActive middleware, soft delete migration, SoftDeletes on all models, ownership enforcement in 6 policies, admin CRUD controllers, form requests, routes, TypeScript types, tests
+- [x] 11-01-PLAN.md -- Backend: EnsureUserIsActive middleware, soft delete migration, SoftDeletes on all models, ownership enforcement in 6 policies, admin CRUD controllers, form requests, routes, TypeScript types, tests
 - [ ] 11-02-PLAN.md -- Frontend: Users/Operators/Barangays admin pages with modal CRUD forms, audit log page with expandable rows, ownership-based edit/delete visibility on all module pages, human verification
 
 ## Progress
@@ -219,4 +219,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 8. Waste & Electrical Incidents | 2/2 | Complete   | 2026-03-08 |
 | 9. Analytics Dashboard | 3/3 | Complete   | 2026-03-08 |
 | 10. Reports & Exports | 3/3 | Complete    | 2026-03-08 |
-| 11. Admin & Management | 0/2 | Not started | - |
+| 11. Admin & Management | 1/2 | In progress | - |

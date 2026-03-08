@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 11 context gathered
-last_updated: "2026-03-08T09:45:00.596Z"
-last_activity: 2026-03-08 -- Completed Plan 10-03 (Reports Frontend)
+status: in-progress
+stopped_at: Completed 11-01-PLAN.md
+last_updated: "2026-03-08T10:15:46Z"
+last_activity: 2026-03-08 -- Completed Plan 11-01 (Admin Backend)
 progress:
   total_phases: 11
   completed_phases: 10
-  total_plans: 26
-  completed_plans: 26
+  total_plans: 27
+  completed_plans: 27
   percent: 100
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering.
-**Current focus:** Phase 10 complete -- all reports and exports done. Ready for Phase 11 (Admin & Management)
+**Current focus:** Phase 11 in progress -- admin backend complete (Plan 01), frontend remaining
 
 ## Current Position
 
-Phase: 10 of 11 (Reports & Exports)
-Plan: 3 of 3 in current phase (COMPLETE)
-Status: Phase 10 complete, ready for Phase 11 (Admin & Management)
-Last activity: 2026-03-08 -- Completed Plan 10-03 (Reports Frontend)
+Phase: 11 of 11 (Admin & Management)
+Plan: 1 of 2 in current phase
+Status: Plan 11-01 complete, ready for Plan 11-02 (Admin Frontend)
+Last activity: 2026-03-08 -- Completed Plan 11-01 (Admin Backend)
 
 Progress: [██████████] 100%
 
@@ -80,6 +80,7 @@ Progress: [██████████] 100%
 | Phase 10 P01 | 6min | 2 tasks | 16 files |
 | Phase 10 P02 | 7min | 2 tasks | 13 files |
 | Phase 10 P03 | 5min | 2 tasks | 2 files |
+| Phase 11 P01 | 13min | 2 tasks | 34 files |
 
 ## Accumulated Context
 
@@ -169,6 +170,10 @@ Recent decisions affecting current work:
 - [10-02]: Monthly Accommodation uses year+month params instead of date_from/date_to for clearer month-level filtering
 - [Phase 10-03]: Used window.location.href for download triggering (GET endpoints return binary files, not JSON)
 - [Phase 10-03]: Dynamic filter rendering via report.filters array for clean card-per-report configuration
+- [11-01]: CctvRequestPolicy combines ownership + status-based logic (operator must own AND request must be open/for_approval)
+- [11-01]: User model logExcept password to prevent password hashes in audit log
+- [11-01]: Placeholder Vue pages for admin sections (full frontend in Plan 11-02)
+- [11-01]: ProfileUpdateTest uses User::find() instead of fresh() for soft-deleted assertion compatibility
 
 ### Pending Todos
 
@@ -181,6 +186,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-08T09:45:00.578Z
-Stopped at: Phase 11 context gathered
-Resume file: .planning/phases/11-admin-management/11-CONTEXT.md
+Last session: 2026-03-08T10:15:46Z
+Stopped at: Completed 11-01-PLAN.md
+Resume file: .planning/phases/11-admin-management/11-01-SUMMARY.md
