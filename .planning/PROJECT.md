@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It covers 7 monitoring categories — footage requests, traffic violations (with/without OVR), vehicular accidents, formal apprehensions, illegal waste disposal, and electrical incidents — with role-based access, automated document numbering, photo evidence management, analytics dashboards, and report exports. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI matching the approved HTML prototype.
+A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It covers 7 monitoring categories — footage requests, traffic violations (with/without OVR), vehicular accidents, formal apprehensions, illegal waste disposal, and electrical incidents — with 4-role access control, automated document numbering, photo evidence management, analytics dashboards, styled report exports, and mobile card views for field enforcers. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI matching the approved HTML prototype.
 
 ## Core Value
 
@@ -12,61 +12,60 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 
 ### Validated
 
-- Existing Laravel 12 project scaffolded with Breeze + Inertia + Vue 3
-- Fortify authentication with 2FA, email verification, password confirmation
-- Settings pages (profile, password, appearance, 2FA)
-- Tailwind CSS + shadcn-vue component library installed
-- Wayfinder for TypeScript route generation
-- Vite build tooling configured
-- Database session driver configured
+- ✓ Role-based access control (admin, operator, enforcer, viewer) via spatie/laravel-permission — v1.0
+- ✓ CCTV Footage Requests module with approval workflow and document numbering — v1.0
+- ✓ Traffic Violations with OVR module (photo upload, OVR/citation tracking) — v1.0
+- ✓ Traffic Violations without OVR module (action tracking, outcome status) — v1.0
+- ✓ Vehicular/Emergency Accidents module — v1.0
+- ✓ Formal Apprehensions module (CTPMO integration) — v1.0
+- ✓ Illegal Waste Disposal module (before/after photos, cleanup tracking) — v1.0
+- ✓ Electrical Incidents module — v1.0
+- ✓ Analytics Dashboard with charts, summary cards, and filters — v1.0
+- ✓ Reports & Exports (Excel via PhpSpreadsheet, PDF via DomPDF) — v1.0
+- ✓ Operator management (teams, shifts, badge numbers) — v1.0
+- ✓ Barangay reference data (18 barangays seeded) — v1.0
+- ✓ User management (admin only) — v1.0
+- ✓ Audit trail via spatie/laravel-activitylog — v1.0
+- ✓ App layout matching prototype (dark sidebar, light content, responsive) — v1.0
+- ✓ DataTable component with sorting, filtering, pagination (TanStack Table) — v1.0
+- ✓ Photo upload with preview and evidence rules (non-deletable after submission) — v1.0
+- ✓ Document number auto-generation service (MMDDYY-#### with module suffixes) — v1.0
+- ✓ Unified Incident Entry Form (single 5-step form for all 7 types, role-filtered) — v1.0
+- ✓ Mobile-responsive card views for field enforcers — v1.0
+- ✓ Read-only viewer role for LGU administrative officials — v1.0
+- ✓ Branded dark login page matching HTML prototype — v1.0
+- ✓ Fortify authentication with 2FA, email verification, password confirmation — v1.0
+- ✓ Tailwind CSS + shadcn-vue component library — v1.0
+- ✓ Wayfinder for TypeScript route generation — v1.0
 
 ### Active
 
-- [ ] Role-based access control (admin, operator, enforcer) via spatie/laravel-permission
-- [ ] CCTV Footage Requests module with approval workflow and document numbering
-- [ ] Traffic Violations with OVR module (photo upload, OVR/citation tracking)
-- [ ] Traffic Violations without OVR module (action tracking, outcome status)
-- [ ] Vehicular/Emergency Accidents module
-- [ ] Formal Apprehensions module (CTPMO integration)
-- [ ] Illegal Waste Disposal module (before/after photos, cleanup tracking)
-- [ ] Electrical Incidents module
-- [ ] Analytics Dashboard with charts, summary cards, and filters
-- [ ] Reports & Exports (Excel via PhpSpreadsheet, Word via PhpWord)
-- [ ] Operator management (teams, shifts, badge numbers)
-- [ ] Barangay reference data (18 barangays seeded)
-- [ ] User management (admin only)
-- [ ] Audit trail via spatie/laravel-activitylog
-- [ ] App layout matching prototype (dark sidebar, light content, responsive)
-- [ ] DataTable component with sorting, filtering, pagination (TanStack Table)
-- [ ] Photo upload with preview and evidence rules (non-deletable after submission)
-- [ ] Document number auto-generation service (MMDDYY-#### with module suffixes)
-- [ ] Unified Incident Entry Form (single 5-step form for all 7 types, role-filtered)
-- [ ] Mobile-responsive views for field enforcers
+(No active requirements — next milestone not yet planned)
 
 ### Out of Scope
 
 - Data migration from existing Excel spreadsheets — deferred to post-launch phase
-- Real-time notifications / WebSocket push — not in v1 spec
-- External API integrations (PNP systems, etc.) — manual processes for now
-- Mobile native app — responsive web is sufficient for v1
+- Real-time notifications / WebSocket push — polling sufficient for v1
+- External API integrations (PNP, LTO, MMDA) — no public APIs available
+- Mobile native app — responsive web with card views sufficient
 - Video footage storage/playback — system tracks metadata only, not video files
+- Cross-module search — deferred to v2
+- PWA manifest — deferred to v2
+- Draft save/restore via localStorage — nice-to-have UX deferred
 
 ## Context
 
-- **Current state:** CCTV operations tracked via Excel with multiple tabs per incident type. 14+ operators across 4 rotating teams. Manual document numbering is error-prone.
-- **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users accessing on mobile), City IT Department (maintainers).
-- **Existing codebase:** Fresh Laravel 12 project with Breeze/Fortify auth scaffolding, shadcn-vue components, Wayfinder route generation. No application-specific models, controllers, or migrations yet.
-- **Prototype:** Comprehensive HTML prototype (`docs/cctv_prototype_4.html`) defines the exact UI — dark navy sidebar, Outfit + IBM Plex Mono fonts, blue accent color system, data table patterns, form layouts, dashboard widgets. This is the design reference.
-- **Dev spec:** Full specification at `docs/CCTV_MES_Dev_Spec.md` covering database schema, API routes, business logic, security requirements, and deployment.
-- **Unified form spec:** Detailed implementation spec at `docs/unified_entry_form_spec.md` — single entry point for all 7 incident types with 5-step wizard, role-based filtering, and auto-routing to correct module table.
-- **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.3+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
+- **Current state:** v1.0 shipped. 54,895 LOC (22,506 PHP / 17,870 Vue / 14,519 TypeScript). 14 phases, 33 plans, 200 commits. Full CCTV-MES system operational with all 7 modules, dashboard, reports, admin tools, and mobile card views.
+- **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users on mobile), LGU Administrative Officials (viewers), City IT Department (maintainers).
+- **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS v4, TanStack Table, Chart.js, PhpSpreadsheet, DomPDF, spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary.
+- **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.4+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
 
 ## Constraints
 
 - **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS — non-negotiable per spec
-- **Auth:** Keep existing Fortify setup (2FA, email verification) plus add spatie/laravel-permission for roles
-- **Design:** Must match approved HTML prototype closely — colors, layout, typography, component patterns
-- **Devices:** Desktop-first for control center operators, mobile-responsive for field enforcers
+- **Auth:** Fortify with 2FA + spatie/laravel-permission for 4-role RBAC
+- **Design:** Must match approved HTML prototype — colors, layout, typography, component patterns
+- **Devices:** Desktop-first for control center operators, mobile card views for field enforcers
 - **Data integrity:** All form inputs validated via Laravel FormRequest classes; photos non-deletable after submission; audit trail on all CRUD operations
 - **Security:** Session-based auth, CSRF protection, server-side authorization via policies, no client-side role enforcement
 
@@ -74,13 +73,17 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Keep Fortify auth features | Already scaffolded, adds 2FA and email verification beyond spec minimum | -- Pending |
-| Use spatie/laravel-permission | Spec requires it; provides flexible role/permission management | -- Pending |
-| Match prototype UI exactly | Approved design reference with polished look; consistency matters for government app | -- Pending |
-| Desktop + mobile responsive | Operators at control center (desktop), enforcers in field (mobile) | -- Pending |
-| Data migration deferred | Get app working first, migrate historical Excel data in a later phase | -- Pending |
-| All 7 modules in v1 | Full system needed for CCTV team to switch from Excel completely | -- Pending |
-| Unified Incident Entry Form | Single creation path reduces cognitive load vs navigating to each module page | -- Pending |
+| Keep Fortify auth features | Already scaffolded, adds 2FA and email verification beyond spec minimum | ✓ Good — 2FA works, no extra effort |
+| Use spatie/laravel-permission | Spec requires it; provides flexible role/permission management | ✓ Good — clean 4-role system |
+| Match prototype UI exactly | Approved design reference with polished look; consistency matters for government app | ✓ Good — professional appearance |
+| Desktop + mobile responsive | Operators at control center (desktop), enforcers in field (mobile) | ✓ Good — card views solve mobile UX |
+| Data migration deferred | Get app working first, migrate historical Excel data in a later phase | — Pending |
+| All 7 modules in v1 | Full system needed for CCTV team to switch from Excel completely | ✓ Good — complete replacement |
+| Unified Incident Entry Form | Single creation path reduces cognitive load vs navigating to each module page | ✓ Good — clean 5-step wizard |
+| TanStack Table for DataTable | Server-side sorting/filtering/pagination with Vue 3 integration | ✓ Good — consistent across all modules |
+| DomPDF for PDF reports | Free, Laravel-native, sufficient for styled government reports | ✓ Good — 8 report types working |
+| Viewer role added post-planning | LGU officials need monitoring access without write permissions | ✓ Good — deny-first policy pattern |
+| Mobile card views for enforcers | Table rows unusable on 375px screens; cards show key fields | ✓ Good — DataTable #card slot reusable |
 
 ---
-*Last updated: 2026-03-08 after adding Unified Incident Entry Form to roadmap*
+*Last updated: 2026-03-08 after v1.0 milestone*
