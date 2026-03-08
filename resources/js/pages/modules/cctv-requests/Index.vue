@@ -7,15 +7,15 @@ import {
     Download,
     Eye,
     Pencil,
-    Plus,
+    Trash2,
     XCircle,
 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
     index as cctvRequestsIndex,
-    store,
     update,
+    destroy,
     submitForApproval,
     approve as approveRoute,
     close as closeRoute,
@@ -50,9 +50,25 @@ import type {
 const props = defineProps<CctvRequestPageProps>();
 
 const page = usePage();
-const isAdmin = computed(() =>
-    (page.props.auth as { roles: string[] }).roles.includes('admin'),
-);
+const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
+const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const isAdmin = computed(() => authRoles.value.includes('admin'));
+const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
+
+function canEditRecord(record: CctvRequestData): boolean {
+    if (isAdmin.value) {
+        return true;
+    }
+    if (isEnforcer.value) {
+        return false;
+    }
+    return authUser.value.operator_id !== null
+        && authUser.value.operator_id === record.operator_id;
+}
+
+function canDeleteRecord(): boolean {
+    return isAdmin.value;
+}
 
 onMounted(() => {
     const highlightId = page.props.flash?.highlight;
@@ -161,7 +177,8 @@ function formatDate(dateString: string): string {
 }
 
 function canEdit(request: CctvRequestData): boolean {
-    return request.status === 'open' || request.status === 'for_approval';
+    const statusAllows = request.status === 'open' || request.status === 'for_approval';
+    return statusAllows && canEditRecord(request);
 }
 
 function canSubmitForApproval(request: CctvRequestData): boolean {
@@ -311,6 +328,20 @@ const columns: ColumnDef<CctvRequestData, unknown>[] = [
                 );
             }
 
+            if (canDeleteRecord()) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600',
+                            title: 'Delete request',
+                            onClick: () => openDeleteDialog(request),
+                        },
+                        h(Trash2, { class: 'size-4' }),
+                    ),
+                );
+            }
+
             return h('div', { class: 'flex items-center gap-1' }, buttons);
         },
     },
@@ -341,32 +372,12 @@ function handleExport(): void {
     window.location.href = exportUrl.value;
 }
 
-const showCreateModal = ref(false);
 const showEditModal = ref(false);
 const showViewModal = ref(false);
 const showApproveDialog = ref(false);
 const showCloseDialog = ref(false);
+const showDeleteDialog = ref(false);
 const selectedRequest = ref<CctvRequestData | null>(null);
-
-function todayDate(): string {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-
-const createForm = useForm({
-    request_date: todayDate(),
-    case_type: '',
-    case_type_other: '',
-    requesting_party: '',
-    location: '',
-    barangay_id: '',
-    operator_id: props.userOperatorId?.toString() ?? '',
-    result: 'PENDING',
-    remarks: '',
-});
 
 const editForm = useForm({
     request_date: '',
@@ -383,24 +394,6 @@ const editForm = useForm({
 const approveForm = useForm({
     csp_number: '',
 });
-
-function openCreateModal(): void {
-    createForm.reset();
-    createForm.request_date = todayDate();
-    createForm.operator_id = props.userOperatorId?.toString() ?? '';
-    createForm.result = 'PENDING';
-    showCreateModal.value = true;
-}
-
-function submitCreate(): void {
-    createForm.post(store().url, {
-        preserveScroll: true,
-        onSuccess: () => {
-            showCreateModal.value = false;
-            createForm.reset();
-        },
-    });
-}
 
 function openEditModal(request: CctvRequestData): void {
     selectedRequest.value = request;
@@ -487,6 +480,23 @@ function handleClose(): void {
     );
 }
 
+function openDeleteDialog(request: CctvRequestData): void {
+    selectedRequest.value = request;
+    showDeleteDialog.value = true;
+}
+
+function handleDelete(): void {
+    if (!selectedRequest.value) {
+        return;
+    }
+    router.delete(destroy(selectedRequest.value.id).url, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDeleteDialog.value = false;
+        },
+    });
+}
+
 const barangayOptions = computed(() =>
     props.barangays.map((b) => ({
         value: b.id.toString(),
@@ -517,16 +527,10 @@ const resultOptions = [
         <Head title="CCTV Footage Requests" />
 
         <template #actions>
-            <div class="flex items-center gap-2">
-                <Button variant="outline" size="sm" @click="handleExport">
-                    <Download class="mr-1.5 size-4" />
-                    Export
-                </Button>
-                <Button size="sm" @click="openCreateModal">
-                    <Plus class="mr-1.5 size-4" />
-                    New Request
-                </Button>
-            </div>
+            <Button variant="outline" size="sm" @click="handleExport">
+                <Download class="mr-1.5 size-4" />
+                Export
+            </Button>
         </template>
 
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
@@ -553,112 +557,6 @@ const resultOptions = [
                 :current-filters="tableFilters.filters"
             />
         </div>
-
-        <!-- Create Modal -->
-        <Dialog v-model:open="showCreateModal">
-            <DialogContent class="max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle>New CCTV Request</DialogTitle>
-                    <DialogDescription>
-                        Create a new CCTV footage request.
-                    </DialogDescription>
-                </DialogHeader>
-                <form class="space-y-4" @submit.prevent="submitCreate">
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <FormDateInput
-                            id="create-request-date"
-                            v-model="createForm.request_date"
-                            label="Request Date"
-                            :error="createForm.errors.request_date"
-                            required
-                        />
-                        <FormSelect
-                            id="create-case-type"
-                            v-model="createForm.case_type"
-                            label="Case Type"
-                            :error="createForm.errors.case_type"
-                            required
-                            :options="caseTypeOptions"
-                            placeholder="Select case type..."
-                        />
-                    </div>
-                    <div
-                        v-if="createForm.case_type === 'Other'"
-                        class="grid grid-cols-1"
-                    >
-                        <FormField
-                            id="create-case-type-other"
-                            v-model="createForm.case_type_other"
-                            label="Specify Case Type"
-                            :error="createForm.errors.case_type_other"
-                            required
-                        />
-                    </div>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <FormField
-                            id="create-requesting-party"
-                            v-model="createForm.requesting_party"
-                            label="Requesting Party"
-                            :error="createForm.errors.requesting_party"
-                            required
-                        />
-                        <FormSelect
-                            id="create-barangay"
-                            v-model="createForm.barangay_id"
-                            label="Barangay"
-                            :error="createForm.errors.barangay_id"
-                            required
-                            :options="barangayOptions"
-                            placeholder="Select barangay..."
-                        />
-                    </div>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <FormField
-                            id="create-location"
-                            v-model="createForm.location"
-                            label="Location"
-                            :error="createForm.errors.location"
-                        />
-                        <FormSelect
-                            id="create-operator"
-                            v-model="createForm.operator_id"
-                            label="Operator"
-                            :error="createForm.errors.operator_id"
-                            :options="operatorOptions"
-                            placeholder="Select operator..."
-                        />
-                    </div>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <FormSelect
-                            id="create-result"
-                            v-model="createForm.result"
-                            label="Result"
-                            :error="createForm.errors.result"
-                            :options="resultOptions"
-                            placeholder="Select result..."
-                        />
-                    </div>
-                    <FormTextarea
-                        id="create-remarks"
-                        v-model="createForm.remarks"
-                        label="Remarks"
-                        :error="createForm.errors.remarks"
-                    />
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            @click="showCreateModal = false"
-                        >
-                            Cancel
-                        </Button>
-                        <Button type="submit" :disabled="createForm.processing">
-                            Create Request
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
 
         <!-- Edit Modal -->
         <Dialog v-model:open="showEditModal">
@@ -930,6 +828,17 @@ const resultOptions = [
             variant="destructive"
             @update:open="showCloseDialog = $event"
             @confirm="handleClose"
+        />
+
+        <!-- Delete Confirmation -->
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Delete Request"
+            message="Are you sure you want to delete this record? This action cannot be undone."
+            confirm-label="Delete"
+            variant="destructive"
+            @update:open="showDeleteDialog = $event"
+            @confirm="handleDelete"
         />
     </AppLayout>
 </template>

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Download, Eye, Pencil } from 'lucide-vue-next';
+import { Download, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
     index as violationsIndex,
     update,
+    destroy,
     exportWithOvr,
     exportNoOvr,
 } from '@/actions/App/Http/Controllers/ViolationController';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
 import FilterBar from '@/components/FilterBar.vue';
@@ -35,6 +37,25 @@ import type { ViolationData, ViolationPageProps } from '@/types/violation';
 const props = defineProps<ViolationPageProps>();
 
 const page = usePage();
+const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
+const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const isAdmin = computed(() => authRoles.value.includes('admin'));
+const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
+
+function canEdit(record: { operator_id?: number | null }): boolean {
+    if (isAdmin.value) {
+        return true;
+    }
+    if (isEnforcer.value) {
+        return false;
+    }
+    return authUser.value.operator_id !== null
+        && authUser.value.operator_id === record.operator_id;
+}
+
+function canDelete(): boolean {
+    return isAdmin.value;
+}
 
 onMounted(() => {
     const highlightId = page.props.flash?.highlight;
@@ -203,7 +224,7 @@ const withOvrColumns: ColumnDef<ViolationData, unknown>[] = [
         enableSorting: false,
         cell: ({ row }) => {
             const violation = row.original;
-            return h('div', { class: 'flex items-center gap-1' }, [
+            const buttons = [
                 h(
                     'button',
                     {
@@ -213,16 +234,34 @@ const withOvrColumns: ColumnDef<ViolationData, unknown>[] = [
                     },
                     h(Eye, { class: 'size-4' }),
                 ),
-                h(
-                    'button',
-                    {
-                        class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                        title: 'Edit violation',
-                        onClick: () => openEditModal(violation),
-                    },
-                    h(Pencil, { class: 'size-4' }),
-                ),
-            ]);
+            ];
+            if (canEdit(violation)) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                            title: 'Edit violation',
+                            onClick: () => openEditModal(violation),
+                        },
+                        h(Pencil, { class: 'size-4' }),
+                    ),
+                );
+            }
+            if (canDelete()) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600',
+                            title: 'Delete violation',
+                            onClick: () => openDeleteDialog(violation),
+                        },
+                        h(Trash2, { class: 'size-4' }),
+                    ),
+                );
+            }
+            return h('div', { class: 'flex items-center gap-1' }, buttons);
         },
     },
 ];
@@ -291,7 +330,7 @@ const withoutOvrColumns: ColumnDef<ViolationData, unknown>[] = [
         enableSorting: false,
         cell: ({ row }) => {
             const violation = row.original;
-            return h('div', { class: 'flex items-center gap-1' }, [
+            const buttons = [
                 h(
                     'button',
                     {
@@ -301,16 +340,34 @@ const withoutOvrColumns: ColumnDef<ViolationData, unknown>[] = [
                     },
                     h(Eye, { class: 'size-4' }),
                 ),
-                h(
-                    'button',
-                    {
-                        class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                        title: 'Edit violation',
-                        onClick: () => openEditModal(violation),
-                    },
-                    h(Pencil, { class: 'size-4' }),
-                ),
-            ]);
+            ];
+            if (canEdit(violation)) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                            title: 'Edit violation',
+                            onClick: () => openEditModal(violation),
+                        },
+                        h(Pencil, { class: 'size-4' }),
+                    ),
+                );
+            }
+            if (canDelete()) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600',
+                            title: 'Delete violation',
+                            onClick: () => openDeleteDialog(violation),
+                        },
+                        h(Trash2, { class: 'size-4' }),
+                    ),
+                );
+            }
+            return h('div', { class: 'flex items-center gap-1' }, buttons);
         },
     },
 ];
@@ -350,8 +407,26 @@ function handleExport(): void {
 const showViewModal = ref(false);
 const showEditModal = ref(false);
 const showLightbox = ref(false);
+const showDeleteDialog = ref(false);
 const selectedViolation = ref<ViolationData | null>(null);
 const lightboxUrl = ref('');
+
+function openDeleteDialog(violation: ViolationData): void {
+    selectedViolation.value = violation;
+    showDeleteDialog.value = true;
+}
+
+function handleDeleteConfirm(): void {
+    if (!selectedViolation.value) {
+        return;
+    }
+    router.delete(destroy(selectedViolation.value.id).url, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDeleteDialog.value = false;
+        },
+    });
+}
 
 function openViewModal(violation: ViolationData): void {
     selectedViolation.value = violation;
@@ -679,6 +754,7 @@ const outcomeOptions = [
 
                     <div class="flex flex-wrap gap-2 border-t pt-4">
                         <Button
+                            v-if="canEdit(selectedViolation!)"
                             size="sm"
                             variant="outline"
                             @click="
@@ -945,5 +1021,16 @@ const outcomeOptions = [
                 />
             </DialogContent>
         </Dialog>
+
+        <!-- Delete Confirmation -->
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Delete Violation"
+            message="Are you sure you want to delete this record? This action cannot be undone."
+            confirm-label="Delete"
+            variant="destructive"
+            @update:open="showDeleteDialog = $event"
+            @confirm="handleDeleteConfirm"
+        />
     </AppLayout>
 </template>

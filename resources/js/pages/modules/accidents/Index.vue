@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Download, Eye, Pencil } from 'lucide-vue-next';
+import { Download, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
     index as accidentsIndex,
     update,
+    destroy,
     exportMethod as exportAccidents,
 } from '@/actions/App/Http/Controllers/AccidentController';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
 import FilterBar from '@/components/FilterBar.vue';
@@ -35,6 +37,25 @@ import type { AccidentData, AccidentPageProps } from '@/types/accident';
 const props = defineProps<AccidentPageProps>();
 
 const page = usePage();
+const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
+const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const isAdmin = computed(() => authRoles.value.includes('admin'));
+const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
+
+function canEdit(record: { operator_id?: number | null }): boolean {
+    if (isAdmin.value) {
+        return true;
+    }
+    if (isEnforcer.value) {
+        return false;
+    }
+    return authUser.value.operator_id !== null
+        && authUser.value.operator_id === record.operator_id;
+}
+
+function canDelete(): boolean {
+    return isAdmin.value;
+}
 
 onMounted(() => {
     const highlightId = page.props.flash?.highlight;
@@ -179,7 +200,7 @@ const columns: ColumnDef<AccidentData, unknown>[] = [
         enableSorting: false,
         cell: ({ row }) => {
             const record = row.original;
-            return h('div', { class: 'flex items-center gap-1' }, [
+            const buttons = [
                 h(
                     'button',
                     {
@@ -189,16 +210,34 @@ const columns: ColumnDef<AccidentData, unknown>[] = [
                     },
                     h(Eye, { class: 'size-4' }),
                 ),
-                h(
-                    'button',
-                    {
-                        class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                        title: 'Edit accident',
-                        onClick: () => openEditModal(record),
-                    },
-                    h(Pencil, { class: 'size-4' }),
-                ),
-            ]);
+            ];
+            if (canEdit(record)) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                            title: 'Edit accident',
+                            onClick: () => openEditModal(record),
+                        },
+                        h(Pencil, { class: 'size-4' }),
+                    ),
+                );
+            }
+            if (canDelete()) {
+                buttons.push(
+                    h(
+                        'button',
+                        {
+                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600',
+                            title: 'Delete accident',
+                            onClick: () => openDeleteDialog(record),
+                        },
+                        h(Trash2, { class: 'size-4' }),
+                    ),
+                );
+            }
+            return h('div', { class: 'flex items-center gap-1' }, buttons);
         },
     },
 ];
@@ -231,8 +270,26 @@ function handleExport(): void {
 const showViewModal = ref(false);
 const showEditModal = ref(false);
 const showLightbox = ref(false);
+const showDeleteDialog = ref(false);
 const selectedRecord = ref<AccidentData | null>(null);
 const lightboxUrl = ref('');
+
+function openDeleteDialog(record: AccidentData): void {
+    selectedRecord.value = record;
+    showDeleteDialog.value = true;
+}
+
+function handleDeleteConfirm(): void {
+    if (!selectedRecord.value) {
+        return;
+    }
+    router.delete(destroy(selectedRecord.value.id).url, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDeleteDialog.value = false;
+        },
+    });
+}
 
 function openViewModal(record: AccidentData): void {
     selectedRecord.value = record;
@@ -489,6 +546,7 @@ const partyTypeOptions = computed(() =>
 
                     <div class="flex flex-wrap gap-2 border-t pt-4">
                         <Button
+                            v-if="canEdit(selectedRecord!)"
                             size="sm"
                             variant="outline"
                             @click="
@@ -687,5 +745,16 @@ const partyTypeOptions = computed(() =>
                 />
             </DialogContent>
         </Dialog>
+
+        <!-- Delete Confirmation -->
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Delete Accident"
+            message="Are you sure you want to delete this record? This action cannot be undone."
+            confirm-label="Delete"
+            variant="destructive"
+            @update:open="showDeleteDialog = $event"
+            @confirm="handleDeleteConfirm"
+        />
     </AppLayout>
 </template>
