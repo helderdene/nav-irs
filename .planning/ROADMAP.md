@@ -151,8 +151,8 @@ Plans:
 **Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 08-01-PLAN.md -- Backend: WasteDisposalController, ElectricalIncidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge cleanup variant, feature tests
-- [ ] 08-02-PLAN.md -- Frontend: waste-disposals/Index.vue and electrical-incidents/Index.vue with DataTable, FilterBar, view/edit modals, side-by-side photo comparison (waste), photo lightbox, export, human verification
+- [x] 08-01-PLAN.md -- Backend: WasteDisposalController, ElectricalIncidentController, form requests, policies, export classes, model scopes, routes, TypeScript types, StatusBadge cleanup variant, feature tests
+- [x] 08-02-PLAN.md -- Frontend: waste-disposals/Index.vue and electrical-incidents/Index.vue with DataTable, FilterBar, view/edit modals, side-by-side photo comparison (waste), photo lightbox, export, human verification
 
 ### Phase 9: Analytics Dashboard
 **Goal**: Admin and operators can view aggregated analytics across all 7 modules with interactive charts, summary cards, and filterable tables
@@ -164,12 +164,12 @@ Plans:
   3. Sortable tables show incidents per barangay and requests handled per operator
   4. Activity feed shows last 20 records across all modules
   5. Dashboard filters by year, month, and barangay update all widgets
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
-- [ ] 09-03: TBD
+- [ ] 09-01-PLAN.md -- Backend: DashboardService, DashboardController, TypeScript types, route update, feature tests
+- [ ] 09-02-PLAN.md -- Frontend: Install chart.js + vue-chartjs, Dashboard.vue with header, filters, summary cards, 4 chart components
+- [ ] 09-03-PLAN.md -- Frontend: BarangayTable, OperatorTable, ActivityFeed components, wire into Dashboard, human verification
 
 ### Phase 10: Reports & Exports
 **Goal**: Users can generate formatted Excel and Word reports for any module with date range and filter controls
