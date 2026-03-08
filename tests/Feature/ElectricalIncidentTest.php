@@ -133,14 +133,15 @@ test('index paginates with default 25', function () {
 });
 
 test('operator can update an electrical incident', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
-    $operator = Operator::factory()->create();
 
     $electricalIncident = ElectricalIncident::factory()->create([
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
@@ -164,12 +165,14 @@ test('operator can update an electrical incident', function () {
 test('update adds photo via Spatie MediaLibrary', function () {
     Storage::fake('media');
 
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $electricalIncident = ElectricalIncident::factory()->create([
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
@@ -187,13 +190,15 @@ test('update adds photo via Spatie MediaLibrary', function () {
 });
 
 test('doc_number is not updatable', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $electricalIncident = ElectricalIncident::factory()->create([
         'doc_number' => '260301-0001E',
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 

@@ -140,13 +140,15 @@ test('validation rejects invalid data', function () {
 });
 
 test('operator can update open request', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $cctvRequest = CctvRequest::factory()->create([
         'status' => CctvRequestStatus::Open,
         'created_by' => $user->id,
+        'operator_id' => $operator->id,
         'barangay_id' => $barangay->id,
         'case_type' => 'Theft',
     ]);
@@ -168,13 +170,15 @@ test('operator can update open request', function () {
 });
 
 test('operator cannot update approved request', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $cctvRequest = CctvRequest::factory()->create([
         'status' => CctvRequestStatus::Approved,
         'created_by' => $user->id,
+        'operator_id' => $operator->id,
         'barangay_id' => $barangay->id,
         'case_type' => 'Theft',
     ]);
@@ -190,11 +194,13 @@ test('operator cannot update approved request', function () {
 });
 
 test('operator can submit open request for approval', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $cctvRequest = CctvRequest::factory()->create([
         'status' => CctvRequestStatus::Open,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
@@ -207,11 +213,13 @@ test('operator can submit open request for approval', function () {
 });
 
 test('cannot submit non-open request for approval', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $cctvRequest = CctvRequest::factory()->create([
         'status' => CctvRequestStatus::ForApproval,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 

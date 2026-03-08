@@ -161,14 +161,15 @@ test('index paginates with default 25', function () {
 });
 
 test('operator can update an apprehension', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
-    $operator = Operator::factory()->create();
 
     $apprehension = Apprehension::factory()->create([
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
@@ -196,12 +197,14 @@ test('operator can update an apprehension', function () {
 test('update adds new photos via Spatie MediaLibrary', function () {
     Storage::fake('media');
 
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $apprehension = Apprehension::factory()->create([
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
@@ -222,13 +225,15 @@ test('update adds new photos via Spatie MediaLibrary', function () {
 });
 
 test('doc_number is not updatable', function () {
-    $user = User::factory()->create();
+    $operator = Operator::factory()->create();
+    $user = User::factory()->create(['operator_id' => $operator->id]);
     $user->assignRole('operator');
 
     $barangay = Barangay::factory()->create();
     $apprehension = Apprehension::factory()->create([
         'doc_number' => '260301-0001A',
         'barangay_id' => $barangay->id,
+        'operator_id' => $operator->id,
         'created_by' => $user->id,
     ]);
 
