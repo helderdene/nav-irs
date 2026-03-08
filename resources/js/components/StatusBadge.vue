@@ -28,6 +28,7 @@ const statusBadgeVariants = cva(
                 individual: 'bg-blue-100 text-blue-700',
                 pedestrian: 'bg-orange-100 text-orange-700',
                 passenger: 'bg-purple-100 text-purple-700',
+                cleaned: 'bg-green-100 text-green-700',
             },
         },
     },
@@ -47,6 +48,7 @@ const dotColors: Record<string, string> = {
     individual: 'bg-blue-600',
     pedestrian: 'bg-orange-600',
     passenger: 'bg-purple-600',
+    cleaned: 'bg-green-600',
 };
 
 const validStatuses = new Set(Object.keys(dotColors));

@@ -6,6 +6,7 @@ use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\TestPhotoUploadController;
 use App\Http\Controllers\ViolationController;
+use App\Http\Controllers\WasteDisposalController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -36,7 +37,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('apprehensions', [ApprehensionController::class, 'index'])->name('apprehensions.index');
     Route::get('apprehensions/export', [ApprehensionController::class, 'export'])->name('apprehensions.export');
     Route::put('apprehensions/{apprehension}', [ApprehensionController::class, 'update'])->name('apprehensions.update');
-    Route::inertia('waste-disposals', 'modules/ComingSoon', ['moduleName' => 'Waste Disposal'])->name('waste-disposals.index');
+    Route::get('waste-disposals', [WasteDisposalController::class, 'index'])->name('waste-disposals.index');
+    Route::get('waste-disposals/export', [WasteDisposalController::class, 'export'])->name('waste-disposals.export');
+    Route::put('waste-disposals/{wasteDisposal}', [WasteDisposalController::class, 'update'])->name('waste-disposals.update');
     Route::inertia('electrical-incidents', 'modules/ComingSoon', ['moduleName' => 'Electrical Incidents'])->name('electrical-incidents.index');
     Route::inertia('reports', 'modules/ComingSoon', ['moduleName' => 'Reports & Export'])->name('reports.index');
 
