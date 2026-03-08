@@ -180,7 +180,7 @@ Plans:
   2. User can generate Monthly Accommodation Report as a formatted PDF with city logo and cross-module summary
   3. User can generate Annual Summary Report (PDF/Excel) covering the full year across all modules
   4. All exports respect the active filter set (date range, barangay, case type) and a reports page provides export controls
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 - [ ] 10-01-PLAN.md -- Backend infrastructure: install DomPDF, HasReportStyling trait, ReportController, routes, CCTV Requests + Violations styled exports and PDF templates, tests
@@ -218,5 +218,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6/7/8 (parallel-capabl
 | 7. Apprehensions & Accidents | 2/2 | Complete   | 2026-03-07 |
 | 8. Waste & Electrical Incidents | 2/2 | Complete   | 2026-03-08 |
 | 9. Analytics Dashboard | 3/3 | Complete   | 2026-03-08 |
-| 10. Reports & Exports | 1/3 | In Progress|  |
+| 10. Reports & Exports | 2/3 | In Progress|  |
 | 11. Admin & Management | 0/2 | Not started | - |

@@ -143,11 +143,11 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Reports & Exports
 
 - [x] **REPT-01**: User can generate CCTV Requests Summary report (Excel/Word) for date range
-- [ ] **REPT-02**: User can generate Monthly Accommodation Report (Word, formatted with city logo)
+- [x] **REPT-02**: User can generate Monthly Accommodation Report (Word, formatted with city logo)
 - [x] **REPT-03**: User can generate Violations Report (Excel) for date range
-- [ ] **REPT-04**: User can generate Apprehensions Report (Excel) for date range
-- [ ] **REPT-05**: User can generate Waste Disposal Log (Excel) for date range
-- [ ] **REPT-06**: User can generate Annual Summary Report (Word) for full year
+- [x] **REPT-04**: User can generate Apprehensions Report (Excel) for date range
+- [x] **REPT-05**: User can generate Waste Disposal Log (Excel) for date range
+- [x] **REPT-06**: User can generate Annual Summary Report (Word) for full year
 - [x] **REPT-07**: All exports respect active filter set (date range, barangay, case type)
 - [x] **REPT-08**: Reports page with export controls and filter options
 
@@ -307,11 +307,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-08 | Phase 9: Analytics Dashboard | Complete |
 | DASH-09 | Phase 9: Analytics Dashboard | Complete |
 | REPT-01 | Phase 10: Reports & Exports | Complete |
-| REPT-02 | Phase 10: Reports & Exports | Pending |
+| REPT-02 | Phase 10: Reports & Exports | Complete |
 | REPT-03 | Phase 10: Reports & Exports | Complete |
-| REPT-04 | Phase 10: Reports & Exports | Pending |
-| REPT-05 | Phase 10: Reports & Exports | Pending |
-| REPT-06 | Phase 10: Reports & Exports | Pending |
+| REPT-04 | Phase 10: Reports & Exports | Complete |
+| REPT-05 | Phase 10: Reports & Exports | Complete |
+| REPT-06 | Phase 10: Reports & Exports | Complete |
 | REPT-07 | Phase 10: Reports & Exports | Complete |
 | REPT-08 | Phase 10: Reports & Exports | Complete |
 | ADMN-01 | Phase 11: Admin & Management | Pending |
