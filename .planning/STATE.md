@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
 status: in_progress
-stopped_at: Completed 16-01-PLAN.md
-last_updated: "2026-03-15T20:13:37Z"
-last_activity: 2026-03-16 -- Completed 16-01 Ticket data model
+stopped_at: Completed 16-03-PLAN.md
+last_updated: "2026-03-15T20:21:27Z"
+last_activity: 2026-03-16 -- Completed 16-03 SMS driver and service (Phase 16 complete)
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
-  completed_plans: 1
-  percent: 33
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 16 - Ticket Data Model & Service Layer (Plan 01 complete, 02-03 remaining)
+**Current focus:** Phase 16 - Ticket Data Model & Service Layer (all 3 plans complete)
 
 ## Current Position
 
-Phase: 16 of 20 (Ticket Data Model & Service Layer)
-Plan: 1 of 3 in current phase
-Status: In Progress
-Last activity: 2026-03-16 -- Completed 16-01 Ticket data model
+Phase: 16 of 20 (Ticket Data Model & Service Layer) -- COMPLETE
+Plan: 3 of 3 in current phase
+Status: Phase Complete
+Last activity: 2026-03-16 -- Completed 16-03 SMS driver and service
 
-Progress: [███-------] 33%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,15 +40,17 @@ Progress: [███-------] 33%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 3
+- Total plans completed: 5
 - Average duration: 4min
-- Total execution time: 12min
+- Total execution time: 20min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 15 | 01 | 5min | 1 | 9 |
 | 15 | 02 | 3min | 2 | 3 |
 | 16 | 01 | 4min | 2 | 12 |
+| 16 | 02 | 4min | 2 | 5 |
+| 16 | 03 | 4min | 2 | 7 |
 
 ## Accumulated Context
 
@@ -68,6 +70,9 @@ Recent decisions affecting current work:
 - [15-01]: Department CRUD has no destroy route -- deactivate only via is_active toggle
 - [Phase 15]: No delete button for departments -- deactivate only via is_active toggle
 - [16-01]: Expanded enforceMorphMap to all 13 models (not just incident models) to support Spatie activity log morph columns
+- [16-02]: Added boot event on TicketStatusHistory to auto-set created_at since model uses $timestamps=false but migration has NOT NULL constraint
+- [16-03]: Used pluggable driver pattern with config match expression for easy SMS provider swap in Phase 20
+- [16-03]: SmsService catches Throwable (not just Exception) to handle all driver failures gracefully
 
 ### Pending Todos
 
@@ -84,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T20:13:37Z
-Stopped at: Completed 16-01-PLAN.md
-Resume file: .planning/phases/16-ticket-data-model-service-layer/16-01-SUMMARY.md
+Last session: 2026-03-15T20:21:27Z
+Stopped at: Completed 16-03-PLAN.md (Phase 16 complete)
+Resume file: .planning/phases/16-ticket-data-model-service-layer/16-03-SUMMARY.md

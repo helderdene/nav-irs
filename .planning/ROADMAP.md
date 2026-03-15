@@ -32,7 +32,7 @@
 **Milestone Goal:** Incident reports become actionable tickets tracked from report to resolution, with department assignment, lifecycle management, SMS notifications, and a public tracking portal.
 
 - [x] **Phase 15: Department Admin CRUD** - Admin manages assignable departments before tickets can reference them (completed 2026-03-15)
-- [ ] **Phase 16: Ticket Data Model & Service Layer** - Schema, models, services, and SMS driver abstraction for the entire ticketing backend
+- [x] **Phase 16: Ticket Data Model & Service Layer** - Schema, models, services, and SMS driver abstraction for the entire ticketing backend (completed 2026-03-15)
 - [ ] **Phase 17: Incident Form Extension** - Reporter info capture and ticket creation integrated into the unified incident form
 - [ ] **Phase 18: Ticket Management UI** - Operator ticket queue, assignment workflow, responder resolution, exports, and dashboard widget
 - [ ] **Phase 19: Public Tracking Portal** - Unauthenticated tracking number lookup with curated safe fields
@@ -160,7 +160,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 13. Viewer Role | v1.0 | 2/2 | Complete | 2026-03-08 |
 | 14. Mobile Card View | v1.0 | 2/2 | Complete | 2026-03-08 |
 | 15. Department Admin CRUD | 2/2 | Complete    | 2026-03-15 | - |
-| 16. Ticket Data Model & Service Layer | 1/3 | In Progress|  | - |
+| 16. Ticket Data Model & Service Layer | 3/3 | Complete   | 2026-03-15 | - |
 | 17. Incident Form Extension | v2.0 | 0/2 | Not started | - |
 | 18. Ticket Management UI | v2.0 | 0/4 | Not started | - |
 | 19. Public Tracking Portal | v2.0 | 0/2 | Not started | - |
