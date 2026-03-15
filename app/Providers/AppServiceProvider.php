@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\SmsDriverInterface;
 use App\Models\User;
+use App\Sms\LogSmsDriver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -18,7 +20,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SmsDriverInterface::class, function ($app) {
+            $driver = config('sms.driver', 'log');
+
+            return match ($driver) {
+                'log' => new LogSmsDriver,
+                default => throw new \InvalidArgumentException("Unsupported SMS driver: {$driver}"),
+            };
+        });
     }
 
     /**
