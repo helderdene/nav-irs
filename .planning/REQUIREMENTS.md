@@ -16,7 +16,7 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 
 ### Assignment & Resolution
 
-- [ ] **ASGN-01**: Admin can create, edit, activate/deactivate departments via CRUD interface
+- [x] **ASGN-01**: Admin can create, edit, activate/deactivate departments via CRUD interface
 - [ ] **ASGN-02**: Operator can assign a ticket to a department from dropdown
 - [ ] **ASGN-03**: Assigned responder can update ticket status to In Progress
 - [ ] **ASGN-04**: Assigned responder can resolve a ticket with required resolution notes
@@ -82,7 +82,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TKTC-02 | Phase 16 | Pending |
 | TKTC-03 | Phase 16 | Pending |
 | TKTC-04 | Phase 16 | Pending |
-| ASGN-01 | Phase 15 | Pending |
+| ASGN-01 | Phase 15 | Complete |
 | ASGN-02 | Phase 18 | Pending |
 | ASGN-03 | Phase 18 | Pending |
 | ASGN-04 | Phase 18 | Pending |
