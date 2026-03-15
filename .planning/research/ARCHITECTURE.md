@@ -1,611 +1,655 @@
 # Architecture Research
 
-**Domain:** Multi-module government incident monitoring system (Laravel + Inertia + Vue)
-**Researched:** 2026-03-07
-**Confidence:** HIGH
+**Domain:** Incident Ticketing & Processing — integration layer on existing CCTV-MES (Laravel 12 + Inertia.js + Vue 3)
+**Researched:** 2026-03-16
+**Confidence:** HIGH — based on direct codebase inspection of v1.0 source
+
+> This document replaces the v1.0 architecture research (2026-03-07). It focuses exclusively on v2.0 additions and how they integrate with the existing system. The v1.0 architectural patterns (module controllers, FormRequests, Policies, DataTable) remain unchanged and are referenced but not repeated.
+
+---
 
 ## Standard Architecture
 
 ### System Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                     Browser (SPA Shell)                         │
-│  Vue 3 + Inertia.js 2 + shadcn-vue + TanStack Table + Chart.js │
-├─────────────────────────────────────────────────────────────────┤
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐        │
-│  │ Pages/   │  │ Shared   │  │ Compos-  │  │ Layouts/ │        │
-│  │ Module/* │  │ Comps    │  │ ables    │  │ App/Auth │        │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘        │
-│       └──────────────┴─────────────┴─────────────┘              │
-│                      Wayfinder (route TS)                       │
-├─────────────────────────────────────────────────────────────────┤
-│                    Inertia Protocol (HTTP)                      │
-├─────────────────────────────────────────────────────────────────┤
-│                     Laravel 12 Backend                          │
-│  ┌────────────┐  ┌────────────┐  ┌────────────┐                │
-│  │ Controllers│  │ Services   │  │ Policies   │                │
-│  │ (per mod.) │  │ (shared)   │  │ (per model)│                │
-│  └─────┬──────┘  └─────┬──────┘  └─────┬──────┘                │
-│        │               │               │                       │
-│  ┌─────┴──────┐  ┌─────┴──────┐  ┌─────┴──────┐               │
-│  │ FormReqs   │  │ Resources  │  │ Observers  │               │
-│  │ (validate) │  │ (transform)│  │ (hooks)    │               │
-│  └────────────┘  └────────────┘  └────────────┘               │
-├─────────────────────────────────────────────────────────────────┤
-│  ┌────────────┐  ┌────────────┐  ┌────────────┐               │
-│  │ Eloquent   │  │ Permission │  │ ActivityLog│               │
-│  │ Models     │  │ (Spatie)   │  │ (Spatie)   │               │
-│  └─────┬──────┘  └────────────┘  └────────────┘               │
-├────────┴────────────────────────────────────────────────────────┤
-│                     MySQL 8 (InnoDB)                            │
-│  barangays │ operators │ users │ cctv_requests │ violations    │
-│  accidents │ apprehensions │ waste_disposals │ electrical_...  │
-│  activity_log │ roles │ permissions │ sessions                 │
-├─────────────────────────────────────────────────────────────────┤
-│                  File Storage (local disk)                      │
-│  storage/app/public/{module}/{year}/{month}/                   │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                         Browser / Mobile                              │
+│  ┌────────────────────┐  ┌──────────────────┐  ┌──────────────────┐  │
+│  │ Operator/Admin UI  │  │  Enforcer Cards  │  │  Public Portal   │  │
+│  │  (authenticated)   │  │  (authenticated) │  │  (no-auth)       │  │
+│  └─────────┬──────────┘  └────────┬─────────┘  └────────┬─────────┘  │
+└────────────┼────────────────────── ┼─────────────────────┼───────────┘
+             │  Inertia.js SSR       │                      │  Inertia
+             ▼                       ▼                      ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                        Laravel 12 (web.php)                           │
+│                                                                        │
+│  ┌────────────────────────────────────────────────────────────────┐   │
+│  │                  EXISTING — v1.0 (do not modify)               │   │
+│  │  IncidentController   Module Controllers (x7)   Admin CRUD     │   │
+│  │  IncidentService      DocumentNumberService      DashboardSvc  │   │
+│  └────────────────────────────────────────────────────────────────┘   │
+│                                ↑ extended, not replaced               │
+│  ┌────────────────────────────────────────────────────────────────┐   │
+│  │                    NEW — v2.0 additions                         │   │
+│  │  TicketController     DepartmentController   TrackingController │   │
+│  │  TicketService        SmsNotificationService                    │   │
+│  └────────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│  ┌────────────────────────────────────────────────────────────────┐   │
+│  │              Shared Infrastructure (unchanged)                  │   │
+│  │  spatie/laravel-permission   spatie/laravel-activitylog         │   │
+│  │  spatie/laravel-medialibrary  FormRequest validation            │   │
+│  │  Eloquent Policies            DocumentNumberService             │   │
+│  └────────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│  ┌────────────────────────────────────────────────────────────────┐   │
+│  │                        MySQL 8 Database                         │   │
+│  │  EXISTING TABLES                 NEW TABLES                    │   │
+│  │  violations, accidents, etc.     tickets                       │   │
+│  │  users, operators, barangays     departments                   │   │
+│  │  document_number_counters        ticket_status_history         │   │
+│  │  media, activity_log             sms_logs                      │   │
+│  └────────────────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+             ┌────────────────────────────┐
+             │    External SMS Provider    │
+             │  (pluggable driver — TBD)   │
+             └────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| **Module Controller** | CRUD + module-specific actions (approve, close) | One resource controller per module. Inertia::render() responses. |
-| **FormRequest** | Input validation + authorization check | One Store + one Update request per module. Array-based rules. |
-| **Eloquent Model** | Data access, relationships, scopes | One model per table. Relationships to barangay, operator, user. |
-| **API Resource** | Shape data for frontend consumption | One resource per model. Controls which fields the frontend sees. |
-| **Policy** | Authorization logic | One policy per model. Ownership + role checks. |
-| **DocumentNumberService** | Auto-generate MMDDYY-####[-SUFFIX] | Singleton service. Transaction + row lock for concurrency safety. |
-| **ReportExportService** | Generate Excel/Word files from query results | PhpSpreadsheet for Excel. PhpWord for formatted Word docs. |
-| **DashboardStatsService** | Aggregate statistics across all modules | Cached query results. Accepts year/month/barangay filters. |
-| **Observer** | Side effects on model events | Audit log enrichment, cleanup triggers. Spatie handles most logging. |
-| **Vue Page** | Full-page component rendered by Inertia | Index (table), Create (form), Edit (form), Show (detail). |
-| **DataTable Component** | Reusable table with sort/filter/paginate | TanStack Table wrapper. Server-side pagination via Inertia. |
-| **Form Components** | Reusable inputs with validation display | TextInput, SelectInput, DateInput, FileUpload, etc. |
-| **Chart Components** | Dashboard visualizations | Chart.js wrappers: BarChart, DoughnutChart, LineChart. |
-| **Composables** | Shared reactive logic | useFilters (URL-synced), usePermissions (role checks), useDocumentNumber. |
+| Component | New/Modified | Responsibility | Communicates With |
+|-----------|-------------|----------------|-------------------|
+| `IncidentController` | Modified | Extended to pass department list for optional reporter step | `IncidentService` |
+| `IncidentService` | Modified | Conditionally calls `TicketService` after incident creation inside existing transaction | `TicketService`, `DocumentNumberService` |
+| `StoreIncidentRequest` | Modified | Adds nullable reporter field validation to `sharedRules()` | — |
+| `IncidentForm.vue` | Modified | Adds optional step 5 (ReporterFields) to the existing 5-step wizard | `ReporterFields.vue` (new) |
+| `Ticket` model | New | Central ticketing record; polymorphic morph to any incident model; owns status lifecycle | `Department`, `User`, `TicketStatusHistory` |
+| `TicketController` | New | Index (queue), assign, status update, resolve, close; follows existing controller conventions | `Ticket`, `TicketPolicy`, `TicketService` |
+| `TicketService` | New | Ticket creation from incident, tracking number generation, status transition logic, SMS dispatch | `Ticket`, `SmsNotificationService`, `DocumentNumberService` |
+| `Department` model | New | Admin-managed list of assignable departments/units | `Ticket` |
+| `DepartmentController` | New | Admin CRUD; lives in `Admin\` namespace alongside existing admin controllers | `Department` |
+| `SmsNotificationService` | New | Pluggable driver abstraction; sends status-change SMS; logs to `sms_logs`; never throws | External provider, `SmsLog` |
+| `TrackingController` | New | Public (no-auth) page; lookup by tracking number; returns limited read-only view | `Ticket` |
+| `TicketPolicy` | New | Authorizes view/assign/updateStatus/resolve/close per role; follows existing Policy pattern | `User`, `Ticket` |
+| `TicketStatus` enum | New | Backed enum: `Open`, `Assigned`, `InProgress`, `Resolved`, `Closed`; defines valid transitions | `Ticket`, `TicketService` |
+| `TicketStatusHistory` model | New | Immutable append-only log of every status change with actor and optional note | `Ticket` |
+| `SmsLog` model | New | Audit record of every outbound SMS attempt: status, provider response, error | `Ticket` |
 
-## Recommended Project Structure
+---
 
-### Backend (Laravel)
+## Data Model
+
+### tickets table
+
+```
+tickets
+├── id
+├── tracking_number         UNIQUE — auto-generated via DocumentNumberService (module: 'ticket', suffix: '-T')
+│                            e.g. 031626-0001-T
+├── ticketable_type         polymorphic class string: App\Models\Violation, Accident, etc.
+├── ticketable_id           FK to the source incident record (no DB FK — polymorphic constraint)
+├── source_type             ENUM('cctv', 'public', 'responder', 'barangay')
+├── reporter_name           nullable string — walk-in / call-in reporter
+├── reporter_contact        nullable string — phone number for SMS notifications
+├── reporter_address        nullable string
+├── department_id           nullable FK → departments.id (set on assignment)
+├── assigned_to             nullable FK → users.id (responder user, optional)
+├── assigned_by             nullable FK → users.id (operator who assigned)
+├── assigned_at             nullable timestamp
+├── status                  ENUM('open','assigned','in_progress','resolved','closed') default 'open'
+├── resolution_notes        nullable text — filled by responder/operator on resolve
+├── resolved_at             nullable timestamp
+├── closed_at               nullable timestamp
+├── closed_by               nullable FK → users.id
+├── created_by              FK → users.id
+├── created_at / updated_at
+```
+
+### departments table
+
+```
+departments
+├── id
+├── name                    string — e.g. "CTPMO", "CENRO", "City Engineering Office"
+├── contact_number          nullable string — displayed on public tracking portal
+├── is_active               boolean default true
+├── created_at / updated_at
+```
+
+### ticket_status_history table
+
+```
+ticket_status_history
+├── id
+├── ticket_id               FK → tickets.id (cascade delete)
+├── from_status             nullable ENUM — null on initial open creation
+├── to_status               ENUM
+├── changed_by              FK → users.id
+├── notes                   nullable text — operator assignment note or resolution note
+├── created_at              (no updated_at — append-only)
+```
+
+### sms_logs table
+
+```
+sms_logs
+├── id
+├── ticket_id               FK → tickets.id
+├── recipient               string — phone number
+├── message                 text — full SMS body
+├── provider                string — driver name ('log', 'semaphore', 'twilio')
+├── status                  ENUM('sent', 'failed')
+├── provider_response       nullable JSON — raw provider API response
+├── sent_at                 nullable timestamp
+├── created_at
+```
+
+---
+
+## Recommended Project Structure (v2.0 additions only)
 
 ```
 app/
 ├── Http/
 │   ├── Controllers/
-│   │   ├── Auth/                    # Existing Fortify auth controllers
-│   │   ├── Settings/                # Existing settings controllers
-│   │   ├── CctvRequestController.php
-│   │   ├── ViolationController.php  # Handles both with-OVR and without-OVR
-│   │   ├── AccidentController.php
-│   │   ├── ApprehensionController.php
-│   │   ├── WasteDisposalController.php
-│   │   ├── ElectricalController.php
-│   │   ├── DashboardController.php
-│   │   ├── ReportController.php
-│   │   ├── UserController.php       # Admin only
-│   │   ├── OperatorController.php   # Admin only
-│   │   └── BarangayController.php   # Admin only
-│   ├── Middleware/
-│   │   ├── HandleAppearance.php     # Existing
-│   │   ├── HandleInertiaRequests.php # Existing — extend to share roles/permissions
-│   │   ├── RoleMiddleware.php       # NEW: wraps spatie role check
-│   │   └── CheckActiveUser.php      # NEW: blocks deactivated users
-│   └── Requests/
-│       ├── Settings/                # Existing
-│       ├── CctvRequest/
-│       │   ├── StoreCctvRequestRequest.php
-│       │   └── UpdateCctvRequestRequest.php
-│       ├── Violation/
-│       │   ├── StoreViolationRequest.php
-│       │   └── UpdateViolationRequest.php
-│       └── ... (one pair per module)
+│   │   ├── Admin/
+│   │   │   └── DepartmentController.php       NEW — admin CRUD, Admin\ namespace
+│   │   ├── IncidentController.php             MODIFIED — pass departments to create()
+│   │   ├── TicketController.php               NEW — index, assign, status, resolve, close
+│   │   └── TrackingController.php             NEW — unauthenticated public lookup
+│   ├── Requests/
+│   │   ├── Incident/
+│   │   │   └── StoreIncidentRequest.php       MODIFIED — add reporter fields (nullable)
+│   │   ├── Admin/
+│   │   │   ├── StoreDepartmentRequest.php     NEW
+│   │   │   └── UpdateDepartmentRequest.php    NEW
+│   │   └── Ticket/
+│   │       ├── AssignTicketRequest.php        NEW
+│   │       └── ResolveTicketRequest.php       NEW
 ├── Models/
-│   ├── User.php                     # Existing — add HasRoles trait, operator relationship
-│   ├── Operator.php
-│   ├── Barangay.php
-│   ├── CctvRequest.php
-│   ├── Violation.php
-│   ├── Accident.php
-│   ├── Apprehension.php
-│   ├── WasteDisposal.php
-│   └── ElectricalIncident.php
-├── Services/
-│   ├── DocumentNumberService.php    # Shared document numbering
-│   ├── ReportExportService.php      # Excel/Word generation
-│   └── DashboardStatsService.php    # Dashboard aggregation queries
+│   ├── Ticket.php                             NEW — polymorphic, status enum cast
+│   ├── Department.php                         NEW
+│   ├── TicketStatusHistory.php                NEW — no UpdatedAt, append-only
+│   └── SmsLog.php                             NEW
 ├── Policies/
-│   ├── CctvRequestPolicy.php
-│   ├── ViolationPolicy.php
-│   └── ... (one per model)
-├── Observers/
-│   └── CctvRequestObserver.php      # Status transition side effects
-├── Exports/                         # Export class per module
-│   ├── CctvRequestsExport.php
-│   └── ViolationsExport.php
-├── Concerns/                        # Existing: shared traits
-│   ├── PasswordValidationRules.php
-│   └── ProfileValidationRules.php
-├── Actions/                         # Existing: Fortify actions
-│   └── Fortify/
-└── Providers/
-    ├── AppServiceProvider.php       # Existing
-    └── FortifyServiceProvider.php   # Existing
+│   └── TicketPolicy.php                       NEW — follows CctvRequestPolicy pattern
+├── Services/
+│   ├── IncidentService.php                    MODIFIED — conditionally calls TicketService
+│   ├── TicketService.php                      NEW — creation, transitions, tracking number
+│   └── SmsNotificationService.php             NEW — pluggable driver abstraction
+├── Enums/
+│   └── TicketStatus.php                       NEW — Open|Assigned|InProgress|Resolved|Closed
+├── Drivers/
+│   ├── Sms/
+│   │   ├── SmsDriverInterface.php             NEW — send(string $to, string $message): bool
+│   │   ├── LogSmsDriver.php                   NEW — writes to Laravel log (dev default)
+│   │   └── SemaphoreSmsDriver.php             NEW (or TwilioSmsDriver) — real provider
+
+resources/js/
+├── pages/
+│   ├── tickets/
+│   │   └── Index.vue                          NEW — operator ticket queue with DataTable
+│   ├── admin/
+│   │   └── departments/
+│   │       └── Index.vue                      NEW — admin department CRUD
+│   └── tracking/
+│       └── Show.vue                           NEW — public portal (no-auth layout)
+├── components/
+│   └── IncidentForm/
+│       ├── IncidentForm.vue                   MODIFIED — add optional step 5
+│       └── ReporterFields.vue                 NEW — step component for reporter info
 
 database/
 ├── migrations/
-│   ├── xxxx_create_barangays_table.php
-│   ├── xxxx_create_operators_table.php
-│   ├── xxxx_add_fields_to_users_table.php  # username, role, operator_id, is_active
-│   ├── xxxx_create_cctv_requests_table.php
-│   ├── xxxx_create_violations_table.php
-│   ├── xxxx_create_accidents_table.php
-│   ├── xxxx_create_apprehensions_table.php
-│   ├── xxxx_create_waste_disposals_table.php
-│   ├── xxxx_create_electrical_incidents_table.php
-│   └── xxxx_create_permission_tables.php    # Spatie migration
+│   ├── xxxx_create_departments_table.php
+│   ├── xxxx_create_tickets_table.php
+│   ├── xxxx_create_ticket_status_history_table.php
+│   └── xxxx_create_sms_logs_table.php
 ├── factories/
-│   ├── UserFactory.php              # Existing — extend for roles
-│   ├── OperatorFactory.php
-│   ├── BarangayFactory.php
-│   ├── CctvRequestFactory.php
-│   └── ... (one per model)
+│   ├── TicketFactory.php
+│   └── DepartmentFactory.php
 └── seeders/
-    ├── DatabaseSeeder.php
-    ├── BarangaySeeder.php           # 18 barangays
-    ├── OperatorSeeder.php           # Sample operators
-    ├── RoleSeeder.php               # admin, operator, enforcer
-    └── UserSeeder.php               # Default admin user
+    └── DepartmentSeeder.php                   seed standard city departments
 ```
 
-### Frontend (Vue 3 + Inertia)
-
-```
-resources/js/
-├── app.ts                           # Existing: Inertia app bootstrap
-├── ssr.ts                           # Existing: SSR entry
-├── pages/
-│   ├── auth/                        # Existing auth pages
-│   ├── settings/                    # Existing settings pages
-│   ├── Dashboard.vue                # Existing (replace with full analytics)
-│   ├── requests/
-│   │   ├── Index.vue                # DataTable + filters
-│   │   ├── Create.vue               # Form with auto doc number
-│   │   ├── Edit.vue                 # Edit form
-│   │   └── Show.vue                 # Detail + approval workflow
-│   ├── violations/
-│   │   ├── with-ovr/
-│   │   │   ├── Index.vue
-│   │   │   ├── Create.vue
-│   │   │   └── Show.vue
-│   │   └── without-ovr/
-│   │       ├── Index.vue
-│   │       ├── Create.vue
-│   │       └── Show.vue
-│   ├── accidents/
-│   │   ├── Index.vue
-│   │   ├── Create.vue
-│   │   └── Show.vue
-│   ├── apprehensions/
-│   │   ├── Index.vue
-│   │   ├── Create.vue
-│   │   └── Show.vue
-│   ├── waste-disposal/
-│   │   ├── Index.vue
-│   │   ├── Create.vue
-│   │   └── Show.vue
-│   ├── electrical/
-│   │   ├── Index.vue
-│   │   └── Create.vue
-│   ├── reports/
-│   │   └── Index.vue                # Filter + export controls
-│   ├── operators/
-│   │   ├── Index.vue
-│   │   └── Form.vue                 # Create/Edit shared form
-│   └── users/
-│       ├── Index.vue
-│       └── Form.vue
-├── components/
-│   ├── ui/                          # Existing: shadcn-vue primitives
-│   ├── forms/                       # NEW: domain form components
-│   │   ├── TextInput.vue
-│   │   ├── SelectInput.vue
-│   │   ├── DateInput.vue
-│   │   ├── TimeInput.vue
-│   │   ├── TextareaInput.vue
-│   │   ├── FileUpload.vue           # Photo upload with preview
-│   │   └── FormSection.vue          # Grouped fieldset
-│   ├── tables/                      # NEW: data table components
-│   │   ├── DataTable.vue            # TanStack Table wrapper
-│   │   ├── TableFilters.vue         # Filter bar
-│   │   └── ColumnHeader.vue         # Sortable header
-│   ├── charts/                      # NEW: chart wrappers
-│   │   ├── BarChart.vue
-│   │   ├── DoughnutChart.vue
-│   │   └── LineChart.vue
-│   ├── AppHeader.vue                # Existing
-│   ├── AppSidebar.vue               # Existing — extend with module nav
-│   └── ... (other existing components)
-├── composables/
-│   ├── useAppearance.ts             # Existing
-│   ├── useCurrentUrl.ts             # Existing
-│   ├── useInitials.ts               # Existing
-│   ├── useTwoFactorAuth.ts          # Existing
-│   ├── useFilters.ts                # NEW: URL-synced filter state for tables
-│   ├── usePermissions.ts            # NEW: role/permission checks in templates
-│   └── useDocumentNumber.ts         # NEW: doc number formatting helper
-├── layouts/
-│   ├── AppLayout.vue                # Existing
-│   ├── AuthLayout.vue               # Existing
-│   └── app/
-│       ├── AppHeaderLayout.vue      # Existing
-│       └── AppSidebarLayout.vue     # Existing
-├── types/
-│   ├── index.ts                     # Existing — extend with module types
-│   ├── auth.ts                      # Existing
-│   ├── models.ts                    # NEW: TypeScript interfaces for all models
-│   └── filters.ts                   # NEW: filter state types
-├── actions/                         # Wayfinder-generated (auto)
-├── routes/                          # Wayfinder-generated (auto)
-└── wayfinder/                       # Wayfinder internals (auto)
-```
-
-### Structure Rationale
-
-- **Controllers flat, not nested by module:** 7 modules with 1 controller each does not justify subdirectories. Flat structure keeps imports simple and matches existing Settings/ pattern only where domain grouping is justified (settings is 3 controllers sharing a layout concern).
-- **Services/ for cross-cutting logic:** DocumentNumberService, ReportExportService, and DashboardStatsService contain business logic reused across controllers. These are not controller-specific, so they belong in a shared location.
-- **FormRequest pairs (Store + Update):** Each module needs separate create/update validation because required fields differ (e.g., doc_number is auto-generated on create but read-only on update).
-- **pages/ organized by module with lowercase:** Matches existing `auth/`, `settings/` naming convention in the codebase. Violations split into sub-paths because they share a model but have different views and routes.
-- **components/forms, tables, charts:** Domain-specific shared components live here. The existing `ui/` directory holds shadcn-vue primitives that should not be mixed with application-level components.
-- **composables/ for reusable reactive logic:** Follows existing pattern (useAppearance, useTwoFactorAuth). New composables handle cross-module concerns like filter state and permissions.
-
-## Architectural Patterns
-
-### Pattern 1: Module Controller with Server-Side Filtering
-
-**What:** Each module follows a resource controller pattern where the `index` method accepts filter parameters, applies query scopes, paginates results, and returns an Inertia page with both data and active filters.
-
-**When to use:** Every module index page. This is the primary pattern for the entire application.
-
-**Trade-offs:** Server-side filtering means every filter change is a page request (Inertia handles this smoothly with partial reloads), but it ensures filters work correctly with pagination and exports always match what the user sees. The alternative (client-side filtering via TanStack Table's built-in filtering) breaks down when datasets exceed one page.
-
-**Example:**
-```php
-// CctvRequestController.php
-public function index(Request $request): Response
-{
-    $filters = $request->only(['date_from', 'date_to', 'result', 'case_type', 'barangay_id', 'operator_id']);
-
-    $requests = CctvRequest::query()
-        ->with(['barangay', 'operator', 'creator'])
-        ->when($filters['date_from'] ?? null, fn ($q, $v) => $q->where('received_date', '>=', $v))
-        ->when($filters['date_to'] ?? null, fn ($q, $v) => $q->where('received_date', '<=', $v))
-        ->when($filters['result'] ?? null, fn ($q, $v) => $q->where('result', $v))
-        ->when($filters['case_type'] ?? null, fn ($q, $v) => $q->where('case_type', $v))
-        ->when($filters['barangay_id'] ?? null, fn ($q, $v) => $q->where('barangay_id', $v))
-        ->latest('received_date')
-        ->paginate(25)
-        ->withQueryString();
-
-    return Inertia::render('requests/Index', [
-        'requests' => CctvRequestResource::collection($requests),
-        'filters' => $filters,
-        'barangays' => Barangay::active()->pluck('name', 'id'),
-        'operators' => Operator::active()->pluck('full_name', 'id'),
-    ]);
-}
-```
-
-### Pattern 2: Shared Service for Cross-Module Logic
-
-**What:** Business logic that spans multiple modules (document numbering, report export, dashboard stats) lives in dedicated service classes injected via Laravel's container.
-
-**When to use:** When logic is reused across 2+ controllers, or when logic is complex enough to warrant its own test suite separate from controller tests.
-
-**Trade-offs:** Adds a layer of indirection, but the document number generation is used by 6+ modules and the report export by all modules. Without this, you get duplicated logic that drifts apart.
-
-**Example:**
-```php
-// DocumentNumberService.php
-class DocumentNumberService
-{
-    public function generate(string $modelClass, string $dateField, string $date, string $suffix = ''): string
-    {
-        return DB::transaction(function () use ($modelClass, $dateField, $date, $suffix) {
-            $datePart = Carbon::parse($date)->format('mdY');
-            $count = $modelClass::whereDate($dateField, $date)->lockForUpdate()->count();
-            $seq = str_pad($count + 1, 4, '0', STR_PAD_LEFT);
-
-            return "{$datePart}-{$seq}" . ($suffix ? "-{$suffix}" : '');
-        });
-    }
-}
-```
-
-### Pattern 3: Inertia Shared Data for Auth Context
-
-**What:** The HandleInertiaRequests middleware shares authentication context (user, roles, permissions, flash messages) with every page via `$page.props`. Frontend composables then expose role checks without redundant API calls.
-
-**When to use:** Always. This is the Inertia-native way to share cross-cutting data.
-
-**Trade-offs:** Slightly increases every response payload, but the data is small (user object + role string + flash). The alternative (fetching auth state separately) creates race conditions and defeats Inertia's single-response model.
-
-**Example:**
-```php
-// HandleInertiaRequests.php — extend the existing middleware
-public function share(Request $request): array
-{
-    return [
-        ...parent::share($request),
-        'auth' => [
-            'user' => $request->user() ? [
-                'id' => $request->user()->id,
-                'name' => $request->user()->name,
-                'role' => $request->user()->getRoleNames()->first(),
-            ] : null,
-        ],
-        'flash' => [
-            'success' => $request->session()->get('success'),
-            'error' => $request->session()->get('error'),
-        ],
-    ];
-}
-```
-
-### Pattern 4: Policy-Based Authorization
-
-**What:** Each Eloquent model has a corresponding Policy class that defines who can view, create, update, and delete records. Controllers call `$this->authorize()` or use `can` middleware. The frontend never makes authorization decisions.
-
-**When to use:** Every controller action that modifies data or restricts access.
-
-**Trade-offs:** Policies add boilerplate for simple cases, but they centralize authorization logic, making it auditable (important for a government system) and testable independently of controllers.
+---
 
 ## Data Flow
 
-### Request Flow (Inertia Page Load)
+### Flow 1: Incident Creation with Ticket
 
 ```
-User clicks sidebar link or submits form
-    |
-    v
-Inertia Router (client-side)
-    | Sends GET/POST/PUT/DELETE with X-Inertia header
-    v
-Laravel Router (routes/web.php)
-    | Matches route, applies middleware stack
-    v
-Middleware Chain
-    | auth -> CheckActiveUser -> RoleMiddleware -> HandleInertiaRequests
-    v
-Controller Method
-    | Calls $this->authorize() via Policy
-    | Validates input via FormRequest (on store/update)
-    | Calls Service if needed (DocumentNumberService, etc.)
-    v
-Eloquent Model / Query Builder
-    | Executes SQL via MySQL
-    | Spatie ActivityLog auto-records changes
-    v
-API Resource (transforms model to array)
-    |
-    v
-Inertia::render('Module/Page', [...props])
-    | Returns JSON (partial reload) or full HTML (first load)
-    v
-Vue Component receives props, renders UI
+Operator/Enforcer fills IncidentForm (Create.vue — 5 steps + optional step 6)
+    │
+    │  Step 1:  incident type (unchanged)
+    │  Step 2:  shared fields — date, location, operator (unchanged)
+    │  Step 3:  type-specific fields (unchanged)
+    │  Step 4:  photos (unchanged)
+    │  Step 5:  reporter info — name, contact, source_type (NEW, optional)
+    │
+    ▼
+POST /incidents  →  StoreIncidentRequest::rules()
+    │  sharedRules() now includes reporter fields (nullable)
+    │  typeRules() unchanged
+    ▼
+IncidentController::store()  →  IncidentService::store()
+    │
+    ▼
+DB::transaction (existing boundary extended, not replaced)
+    ├── $record = $modelClass::create($payload)    (unchanged)
+    ├── handlePhotos($record, $type, $data)         (unchanged)
+    └── if reporter_name or reporter_contact present:
+            TicketService::createFromIncident($record, $data, $user)
+                ├── DocumentNumberService::generate('ticket', now(), '-T')
+                ├── Ticket::create([ticketable = $record, tracking_number, ...])
+                └── TicketStatusHistory::create([from: null, to: open])
+    │
+    ▼
+Redirect to module index + flash "Ticket TKT-031626-0001-T created"
 ```
 
-### Photo Upload Flow
+### Flow 2: Ticket Assignment
 
 ```
-User selects file(s) in FileUpload component
-    |
-    v
-Client-side preview (FileReader API, immediate feedback)
-    |
-    v
-Inertia form.post() with multipart/form-data
-    |
-    v
-FormRequest validates MIME type + size (max 10MB)
-    |
-    v
-Controller stores via Storage::disk('public')->putFile()
-    | Path: {module}/{year}/{month}/{hash}.{ext}
-    v
-Model stores relative path in photo_* column
-    |
-    v
-Frontend displays via /storage/{path} URL
+Operator views tickets/Index.vue (ticket queue)
+    │
+    ▼
+GET /tickets  →  TicketController::index()
+    │  Returns paginated tickets with:
+    │  eager-loaded ticketable, department, assignedTo, statusHistory
+    │
+Operator opens AssignDialog on a ticket row
+    │
+    ▼
+PATCH /tickets/{ticket}/assign  →  TicketController::assign()
+    │
+    ├── AssignTicketRequest: department_id required, assigned_to nullable, notes nullable
+    ├── authorize via TicketPolicy::assign() — admin or operator only
+    ├── TicketService::transition($ticket, TicketStatus::Assigned, $user, $data)
+    │       ├── validate: current status must be 'open'
+    │       ├── DB::transaction
+    │       │   ├── Ticket::update(department_id, assigned_to, assigned_by, assigned_at, status)
+    │       │   └── TicketStatusHistory::create(from: open, to: assigned, notes)
+    │       └── SmsNotificationService::sendStatusChange($ticket, 'assigned')
+    │               └── try: send SMS  →  SmsLog::create(status: sent|failed)
+    │               └── catch: SmsLog::create(status: failed) — never throws
+    │
+    ▼
+back()->with('success', 'Ticket assigned.')
 ```
 
-### Report Export Flow
+### Flow 3: Status Progression and Resolution
 
 ```
-User sets filters on Reports page, clicks "Export Excel"
-    |
-    v
-Controller receives filter params + export type
-    |
-    v
-Applies same filter logic as module index (shared query scopes)
-    |
-    v
-ReportExportService builds Spreadsheet/Word document
-    |
-    v
-Returns BinaryFileResponse (streamed download)
-    | File is NOT stored permanently — generated on demand
+Assigned user (or operator) updates status
+    │
+    ▼
+PATCH /tickets/{ticket}/status  →  TicketController::updateStatus()
+    │  Handles: open→assigned, assigned→in_progress transitions
+    │
+    or
+    │
+    ▼
+PATCH /tickets/{ticket}/resolve  →  TicketController::resolve()
+    │
+    ├── ResolveTicketRequest: resolution_notes required
+    ├── authorize via TicketPolicy::resolve()
+    ├── TicketService::transition($ticket, TicketStatus::Resolved, $user, $notes)
+    │       ├── validate: current status must be 'in_progress' or 'assigned'
+    │       ├── DB::transaction
+    │       │   ├── Ticket::update(status: resolved, resolution_notes, resolved_at)
+    │       │   └── TicketStatusHistory::create(from: in_progress, to: resolved)
+    │       └── SmsNotificationService::sendStatusChange($ticket, 'resolved')
+    │
+    ▼
+Response with updated ticket
 ```
 
-### Dashboard Data Flow
+### Flow 4: Public Tracking Portal
 
 ```
-DashboardController::index()
-    |
-    v
-DashboardStatsService
-    | Accepts year, month, barangay_id filters
-    | Runs aggregate queries across all module tables
-    | Groups by time period, type, barangay, operator
-    v
-Returns stats array to Inertia::render('Dashboard')
-    |
-    v
-Vue Dashboard page distributes data to chart components
-    | Summary Cards: total counts per module
-    | Bar/Doughnut/Line Charts: trend + breakdown data
-    | Tables: barangay heatmap, operator performance
+Public user visits https://cctv.navotas.gov.ph/track
+    │  No auth middleware — separate route, no sidebar layout
+    │
+    ▼
+GET /track  →  TrackingController::index()  (form page)
+
+User enters tracking number, submits
+
+GET /track/{trackingNumber}  →  TrackingController::show()
+    ├── Ticket::where('tracking_number', $trackingNumber)
+    │       ->with(['statusHistory', 'department:id,name,contact_number'])
+    │       ->firstOrFail()
+    │
+    └── Inertia::render('tracking/Show', [
+            'ticket' => [
+                'tracking_number', 'status', 'source_type', 'created_at',
+                'resolved_at', 'department.name', 'department.contact_number',
+                'statusHistory' => [['to_status', 'created_at']]
+                // reporter_name, reporter_contact EXCLUDED for privacy
+                // resolution_notes EXCLUDED for operational security
+            ]
+        ])
+    │
+    ▼
+Read-only status timeline (no-auth layout component, no sidebar)
 ```
 
-### Key Data Flows
+### Flow 5: SMS Notification
 
-1. **Incident Logging Flow:** Operator fills form -> FormRequest validates -> DocumentNumberService generates doc number -> Model created -> ActivityLog records -> Redirect to Index with success flash.
+```
+TicketService calls SmsNotificationService::sendStatusChange(Ticket $ticket, string $event)
+    │
+    ├── Guard: if $ticket->reporter_contact is null → return false (no-op)
+    ├── Build message from $event:
+    │       'assigned'  → "Your report [TRK] has been assigned to [Dept]. Track: /track/[TRK]"
+    │       'resolved'  → "Your report [TRK] has been resolved. Track: /track/[TRK]"
+    │       'closed'    → "Your report [TRK] has been closed."
+    ├── Resolve $driver = app(SmsDriverInterface::class)
+    │       config('sms.driver') → 'log' (dev) | 'semaphore' | 'twilio'
+    ├── try:
+    │       $result = $driver->send($ticket->reporter_contact, $message)
+    │       SmsLog::create([..., status: 'sent', sent_at: now()])
+    │       return true
+    └── catch (Throwable):
+            SmsLog::create([..., status: 'failed', provider_response: error])
+            return false  // SMS failure NEVER propagates; ticket operation completes
+```
 
-2. **CCTV Request Approval Flow:** Operator creates request (status: open) -> Reviews footage, sets result -> If POSITIVE: status changes to for_approval -> Admin reviews, enters CSP number -> Status: approved -> Admin marks released -> Status: closed. If NEGATIVE: open -> closed directly.
+---
 
-3. **Filter + Pagination Flow:** User changes filter dropdown -> useFilters composable updates URL query string -> Inertia.reload() with new params -> Controller applies filters to query -> Returns paginated results -> DataTable re-renders with new data. URL is bookmarkable with active filters.
+## Architectural Patterns
 
-## Scaling Considerations
+### Pattern 1: Polymorphic Ticket (ticketable morph)
 
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-50 users (current target) | Monolith is perfect. Single server (2GB RAM, 20GB disk). No caching layer needed. MySQL handles all queries directly. |
-| 50-200 users | Add query caching for dashboard stats (5-minute TTL). Add database indexes on date + status columns (already specified in schema). Consider MySQL query cache or Redis for session storage. |
-| 200+ users | Unlikely for this government division. If needed: move file storage to S3, add Redis for caching, add queue worker for report generation. |
+**What:** `Ticket` uses Eloquent polymorphic morph (`ticketable_type` / `ticketable_id`) to reference any of the 7 incident model types without 7 separate nullable foreign key columns.
 
-### Scaling Priorities
+**When to use:** Any time a concept (ticket) needs to attach to heterogeneous parent types. Spatie MediaLibrary already uses this same pattern in the existing app (`media` table with `model_type`/`model_id`), so there is existing precedent and team familiarity.
 
-1. **First bottleneck: Dashboard aggregate queries.** When tables grow beyond 100K rows, the DashboardStatsService queries (which scan multiple tables with GROUP BY) will slow down. Mitigation: cache results with a 5-minute TTL, invalidated on write. This is cheap to add later and not needed at launch.
+**Trade-offs:** No DB-level referential integrity on `ticketable_id`. Acceptable because ticket creation is always inside the same transaction as incident creation. Cross-ticket reporting queries on `ticketable_type` + `ticketable_id` require per-type eager loading or union queries.
 
-2. **Second bottleneck: Report generation.** Large Excel exports (10K+ rows with formatting) can take 10+ seconds and consume significant memory. Mitigation: queue report generation as a background job, notify user when ready. Defer this until export times actually become a problem.
+```php
+// Ticket model
+public function ticketable(): MorphTo
+{
+    return $this->morphTo();
+}
 
-3. **Photo storage disk space.** With 14+ operators uploading 10MB photos daily across 7 modules, storage grows ~1-2GB/month. The 20GB minimum spec gives about 10 months of runway. Monitor and expand disk or move to S3 when approaching 80% capacity.
+// On any incident model (e.g., Violation, Accident, ...)
+public function ticket(): MorphOne
+{
+    return $this->morphOne(Ticket::class, 'ticketable');
+}
+```
+
+### Pattern 2: Service-Orchestrated Ticket Creation (extending the existing transaction)
+
+**What:** `IncidentService::store()` is extended to optionally call `TicketService::createFromIncident()` inside the existing `DB::transaction`. The existing code path (incident creation without reporter info) is entirely unchanged.
+
+**When to use:** When adding a new cross-cutting side-effect to an existing operation without restructuring the controller or forking the transaction.
+
+**Trade-offs:** `IncidentService` gains a dependency on `TicketService`. This is preferable to placing ticket creation in the controller, which would split the transaction boundary and risk partial writes. The service-to-service dependency is straightforward and matches the existing pattern (`IncidentService` already depends on `DocumentNumberService`).
+
+```php
+// IncidentService::store() — modified section only
+return DB::transaction(function () use ($modelClass, $payload, $type, $data, $user) {
+    $record = $modelClass::create($payload);       // unchanged
+    $this->handlePhotos($record, $type, $data);    // unchanged
+
+    // new: conditional ticket creation
+    if (! empty($data['reporter_contact']) || ! empty($data['reporter_name'])) {
+        $this->ticketService->createFromIncident($record, $data, $user);
+    }
+
+    return $record;
+});
+```
+
+### Pattern 3: Pluggable SMS Driver (config-driven interface binding)
+
+**What:** `SmsNotificationService` resolves a driver implementing `SmsDriverInterface` from the container. `config('sms.driver')` selects the driver. `LogSmsDriver` is the default (writes to Laravel log). A real provider driver is bound in production config.
+
+**When to use:** When the external provider is not yet decided, or when the provider must be swappable without touching business logic. Also makes testing straightforward — swap in a `FakeSmsDriver` for test assertions.
+
+**Trade-offs:** One abstraction layer over a simple API call. Worth it because the provider is explicitly TBD in the project spec and SMS testing requires a fake driver anyway.
+
+```php
+// app/Providers/AppServiceProvider.php
+$this->app->bind(SmsDriverInterface::class, function () {
+    return match (config('sms.driver')) {
+        'semaphore' => new SemaphoreSmsDriver(config('sms.semaphore_key')),
+        'twilio'    => new TwilioSmsDriver(...config('sms.twilio')),
+        default     => new LogSmsDriver(),
+    };
+});
+```
+
+### Pattern 4: Append-Only Status History
+
+**What:** Every status change writes an immutable `TicketStatusHistory` row. Status transitions are centralized in `TicketService::transition()`, which validates the allowed transition graph and writes the history. No status mutation happens directly on the `Ticket` model outside this service method.
+
+**When to use:** Any workflow with auditable state changes. The existing app uses `spatie/laravel-activitylog` for general audit, but ticket status changes need structured, queryable history (for the public portal timeline and future reporting).
+
+**Trade-offs:** History table grows with every transition. At Navotas scale (tens to hundreds of tickets per month) this is negligible. The audit discipline is worth the row count.
+
+**Allowed transition graph:**
+```
+open → assigned
+assigned → in_progress
+assigned → resolved   (skip in_progress if resolved immediately)
+in_progress → resolved
+resolved → closed
+```
+
+---
+
+## Integration Points with Existing Code
+
+### IncidentController::create()
+
+**Change required:** Pass departments list as a new Inertia prop so the form can populate the source_type field (and optionally show department context). The reporter fields themselves need no department FK — departments are only selected at the assignment stage.
+
+Actually: no prop change needed. `source_type` is a static enum, not a department lookup. The reporter step only needs the `source_type` options. No controller change for `create()`.
+
+**IncidentController::store():** No change — calls `IncidentService::store()` as before; the service handles the new ticket creation logic.
+
+### StoreIncidentRequest
+
+**Add to `sharedRules()`:**
+```php
+'source_type'      => ['nullable', 'in:cctv,public,responder,barangay'],
+'reporter_name'    => ['nullable', 'string', 'max:100'],
+'reporter_contact' => ['nullable', 'string', 'max:20'],
+'reporter_address' => ['nullable', 'string', 'max:255'],
+```
+
+All nullable — creating an incident without reporter info continues to work. No `typeRules()` changes needed.
+
+### IncidentService
+
+**Add constructor injection of `TicketService`** — the existing `DocumentNumberService` is already injected, so the pattern is established.
+
+**Extend `store()` with conditional call** — the only change is the `if` block shown in Pattern 2 above.
+
+### DocumentNumberService
+
+**No change required.** `TicketService::createFromIncident()` calls it with `module: 'ticket'`, `suffix: '-T'`. The service is stateless and generic.
+
+### DashboardService / ReportService
+
+**No change in v2.0 foundations.** Ticket counts and resolution metrics can be added to the dashboard in a later phase without changing the ticket data model.
+
+### Policies
+
+**New `TicketPolicy`** follows the exact pattern of `CctvRequestPolicy`:
+
+| Action | Admin | Operator | Enforcer | Viewer |
+|--------|-------|----------|----------|--------|
+| `viewAny` | yes | yes | yes | yes |
+| `view` | yes | yes | yes | yes |
+| `assign` | yes | yes | no | no |
+| `updateStatus` | yes | yes | no | no |
+| `resolve` | yes | yes | if assigned_to === user | no |
+| `close` | yes | no | no | no |
+
+### Routes (web.php additions)
+
+```php
+// Authenticated routes — operator/admin can manage tickets
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Ticket management (operator + admin)
+    Route::middleware(['role:admin|operator'])->group(function () {
+        Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+        Route::patch('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
+        Route::patch('tickets/{ticket}/status', [TicketController::class, 'updateStatus'])->name('tickets.status');
+        Route::patch('tickets/{ticket}/resolve', [TicketController::class, 'resolve'])->name('tickets.resolve');
+        Route::patch('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
+    });
+
+    // Department admin CRUD (admin only — inside existing admin group)
+    Route::middleware(['role:admin'])->group(function () {
+        // ... existing admin routes ...
+        Route::get('admin/departments', [Admin\DepartmentController::class, 'index'])->name('admin.departments.index');
+        Route::post('admin/departments', [Admin\DepartmentController::class, 'store'])->name('admin.departments.store');
+        Route::put('admin/departments/{department}', [Admin\DepartmentController::class, 'update'])->name('admin.departments.update');
+        Route::delete('admin/departments/{department}', [Admin\DepartmentController::class, 'destroy'])->name('admin.departments.destroy');
+    });
+});
+
+// Public tracking portal — NO auth middleware, separate group
+Route::get('track', [TrackingController::class, 'index'])->name('tracking.index');
+Route::get('track/{trackingNumber}', [TrackingController::class, 'show'])->name('tracking.show');
+```
+
+---
+
+## Build Order (Phase Dependencies)
+
+The components have explicit dependencies. Build in this order:
+
+```
+Step 1: Department model + migration + admin CRUD
+        (tickets FK depends on departments; build first)
+        │
+        ▼
+Step 2: tickets, ticket_status_history, sms_logs migrations
+        Ticket model (polymorphic, TicketStatus cast)
+        TicketStatusHistory model (no timestamps->updated_at)
+        SmsLog model
+        TicketStatus enum
+        (data layer complete before service layer)
+        │
+        ▼
+Step 3: SmsDriverInterface + LogSmsDriver (dev driver)
+        SmsNotificationService (calls driver, writes SmsLog)
+        TicketService (createFromIncident, transition, tracking number)
+        (service layer before form extension — avoid orphan UI changes)
+        │
+        ▼
+Step 4: StoreIncidentRequest — add nullable reporter field rules
+        IncidentService — add TicketService injection + conditional call
+        IncidentForm.vue — add optional ReporterFields step
+        (reporter step tested end-to-end: incident + ticket both created)
+        │
+        ▼
+Step 5: TicketPolicy
+        TicketController (index, assign, status, resolve, close)
+        tickets/Index.vue (operator ticket queue)
+        (authenticated ticket management UI)
+        │
+        ▼
+Step 6: TrackingController (no-auth lookup)
+        tracking/Show.vue (public portal, no-auth layout)
+        (public portal after authenticated flow is verified)
+        │
+        ▼
+Step 7: Real SMS provider driver (SemaphoreSmsDriver or TwilioSmsDriver)
+        SmsLog admin view (read-only audit table in admin panel)
+        (SMS wiring is isolated — swap LogSmsDriver → real driver)
+```
+
+**Why this order:**
+- Departments before tickets: hard FK constraint in the tickets table.
+- Data layer before services: services depend on models existing.
+- Services before form changes: the reporter step has no value without the backend able to create tickets.
+- Authenticated ticket UI before public portal: easier to verify the data model works with full control before exposing read-only public access.
+- Real SMS provider last: `LogSmsDriver` unblocks all prior phases; the real provider swap is a single binding change in `AppServiceProvider`.
+
+---
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Client-Side Role Enforcement
+### Anti-Pattern 1: Duplicating Incident Data into the Ticket
 
-**What people do:** Hide buttons and routes in Vue based on `$page.props.auth.role`, assuming that prevents unauthorized access.
-**Why it's wrong:** Any user can craft HTTP requests directly. A government system with audit requirements cannot rely on UI hiding for security.
-**Do this instead:** Every controller action must call `$this->authorize()` via a Policy. The frontend can use role data to improve UX (hide irrelevant buttons), but never as the sole access control mechanism.
+**What people do:** Copy location, date, incident type into the `tickets` table so the ticket is self-contained for display.
 
-### Anti-Pattern 2: Fat Controllers with Duplicated Filter Logic
+**Why it's wrong:** The 7 incident models are the authoritative source of truth. Duplication creates drift. If an incident is updated (e.g., location corrected by admin), the ticket shows stale data.
 
-**What people do:** Copy-paste the same 20-line filter/sort/paginate logic into every module's index method.
-**Why it's wrong:** When filter behavior needs to change (e.g., adding date range validation), you must update 7+ controllers. Bugs creep in when one gets missed.
-**Do this instead:** Use Eloquent query scopes on models for common filters (e.g., `scopeFilterByDateRange`, `scopeFilterByBarangay`). The controller stays thin: `Model::query()->filterByDateRange(...)->filterByBarangay(...)->paginate()`. Alternatively, create a shared `FilterService` or use the `spatie/laravel-query-builder` package, but simple scopes are sufficient for this project's filter complexity.
+**Do this instead:** Store only the polymorphic reference in `tickets`. Eager-load `ticket->ticketable` for display. Accept that ticket list queries require a join or per-type eager loading — this is the correct trade-off.
 
-### Anti-Pattern 3: Storing Document Numbers Client-Side
+### Anti-Pattern 2: Auth Middleware on the Public Tracking Route
 
-**What people do:** Generate the document number in JavaScript and send it with the form.
-**Why it's wrong:** Two operators submitting simultaneously can generate the same number. The MMDDYY-#### format requires a database-level lock to guarantee uniqueness.
-**Do this instead:** Generate document numbers exclusively server-side in `DocumentNumberService` within a database transaction using `lockForUpdate()`. The client never sees or sends the document number -- it is generated during the store action.
+**What people do:** Accidentally place `Route::get('track', ...)` inside the existing `auth` middleware group because it is near other routes.
 
-### Anti-Pattern 4: Single Giant Controller for All Violations
+**Why it's wrong:** Reporters checking ticket status do not have system accounts. The auth middleware redirects unauthenticated users to the login page, making the portal inaccessible to its intended users.
 
-**What people do:** Route all violation types (with OVR, without OVR) through a single controller with branching logic everywhere.
-**Why it's wrong:** The with-OVR and without-OVR variants have different required fields, different form layouts, different validation rules, and different views. Cramming them together makes the controller bloated and testing harder.
-**Do this instead:** Use a single `ViolationController` but with separate route groups and method logic gated by the `has_ovr` flag. The model is shared (same `violations` table), but the controller can branch cleanly at the route level: `violations/with-ovr` vs `violations/without-ovr`. Separate Create/Index views per variant. This is the approach the dev spec already recommends.
+**Do this instead:** Define tracking routes outside all auth middleware groups. Use a minimal layout for the tracking pages (no sidebar, no authenticated navigation).
 
-### Anti-Pattern 5: Deleting Photos on Record Edit
+### Anti-Pattern 3: Blocking Ticket Operations on SMS Failure
 
-**What people do:** Allow users to replace or delete photo evidence when editing a record.
-**Why it's wrong:** The spec explicitly states photos are non-deletable after submission for audit trail purposes. Government incident records must maintain evidence integrity.
-**Do this instead:** Once a photo is attached and the record is saved, the photo field becomes read-only. New photos can be added (if the module supports multiple photos), but existing photos cannot be removed or replaced. Enforce this in the UpdateFormRequest by excluding photo fields, and in the Policy by checking if the record already has photos.
+**What people do:** `SmsNotificationService::send()` throws on provider error, rolling back the DB transaction or returning a 500 to the operator.
 
-## Integration Points
+**Why it's wrong:** SMS delivery is best-effort. A provider outage, quota limit, or bad phone number must not prevent ticket assignment or status transitions.
 
-### External Services
+**Do this instead:** `SmsNotificationService` catches all `Throwable`, writes a `failed` `SmsLog` record, and returns `false`. It never re-throws. The caller (`TicketService`) treats the bool return as informational only.
 
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| File Storage (local) | Laravel Storage facade, `public` disk | Symlinked via `php artisan storage:link`. Path convention: `{module}/{year}/{month}/`. |
-| Spatie Permission | `HasRoles` trait on User model, `role` middleware | 3 roles: admin, operator, enforcer. No granular permissions needed in v1 -- role-based is sufficient. |
-| Spatie ActivityLog | `LogsActivity` trait on all module models | Auto-logs create/update/delete with changed attributes. No custom code needed per model. |
-| PhpSpreadsheet | Direct library usage in ReportExportService | Stream response, not stored. Formatting matches existing Excel templates. |
-| PhpWord | Direct library usage in ReportExportService | Monthly Accommodation Report format. Header with city logo. |
-| Chart.js (via vue-chartjs) | Vue component wrappers | Data passed as Inertia props from DashboardStatsService. No client-side data fetching. |
-| TanStack Table | Vue adapter (@tanstack/vue-table) | Server-side pagination + sorting. Client-side column visibility toggling. |
+### Anti-Pattern 4: Status Transition Logic in the Controller
 
-### Internal Boundaries
+**What people do:** Inline `if ($ticket->status === 'open') { $ticket->update(['status' => 'assigned']); }` in `TicketController::assign()`, `resolve()`, and `close()` separately.
 
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| Auth (Fortify) <-> App Modules | Session middleware, shared user context | Fortify handles login/2FA/password. App modules consume `auth()->user()`. Do not modify Fortify flow. |
-| Module Controllers <-> DocumentNumberService | Direct injection (constructor DI) | All 6+ modules call the same service. Service is stateless. |
-| Module Controllers <-> ReportExportService | Direct injection | Controllers pass filter params + query results. Service builds the file. |
-| DashboardController <-> All Module Models | Via DashboardStatsService | Service runs read-only aggregate queries across all tables. No writes. |
-| Vue Pages <-> Shared Components | Props/events | DataTable, FileUpload, FormSection are configured via props. No global state. |
-| Vue Pages <-> Composables | Composition API imports | useFilters manages URL query state. usePermissions wraps `$page.props.auth.role`. |
-| Sidebar Navigation <-> Route System | Wayfinder-generated routes | Sidebar links use Wayfinder route functions. Active state determined by current URL. |
+**Why it's wrong:** The allowed transition graph (open→assigned, assigned→in_progress, in_progress→resolved, etc.) is duplicated across multiple controller methods with no single enforcement point. Bypassing transitions becomes easy.
 
-## Build Order (Dependencies)
+**Do this instead:** Centralize all transitions in `TicketService::transition(Ticket $ticket, TicketStatus $to, User $actor, ?string $note)`. The method validates the current→target transition is allowed, writes history, and updates the ticket. Controllers call the service; they do not touch `$ticket->status` directly.
 
-The following order reflects technical dependencies -- each layer depends on the one above it being complete.
+### Anti-Pattern 5: Skipping the TicketStatus Enum for Status Strings
 
-```
-Phase 1: Foundation (no dependencies)
-    ├── Database migrations (all tables)
-    ├── Seeders (barangays, operators, roles, admin user)
-    ├── User model extensions (roles, operator relationship)
-    ├── Role middleware + CheckActiveUser middleware
-    ├── HandleInertiaRequests shared data (auth context, flash)
-    └── AppLayout sidebar navigation (module links)
-        │
-Phase 2: Shared Components (depends on Phase 1)
-    ├── Form components (TextInput, SelectInput, DateInput, FileUpload, etc.)
-    ├── DataTable component (TanStack Table wrapper)
-    ├── TableFilters component
-    ├── useFilters composable
-    ├── usePermissions composable
-    └── DocumentNumberService
-        │
-Phase 3: First Module - CCTV Requests (depends on Phase 2)
-    ├── CctvRequest model + factory + resource
-    ├── CctvRequestController (full CRUD)
-    ├── FormRequests (Store + Update)
-    ├── CctvRequestPolicy
-    ├── Pages: Index, Create, Edit, Show
-    ├── Approval workflow (status transitions)
-    └── This module validates ALL shared components work end-to-end
-        │
-Phase 4: Remaining Modules (depends on Phase 2, parallelizable)
-    ├── Violations (with-OVR + without-OVR) — most complex after Requests
-    ├── Accidents
-    ├── Apprehensions
-    ├── Waste Disposal
-    ├── Electrical Incidents
-    └── Activity logging (spatie/laravel-activitylog on all models)
-        │
-Phase 5: Dashboard + Reports (depends on Phase 3+4, needs data)
-    ├── DashboardStatsService
-    ├── Dashboard page with all chart widgets
-    ├── ReportExportService (Excel + Word)
-    └── Reports index page
-        │
-Phase 6: Admin + Hardening (depends on Phase 1, mostly independent)
-    ├── User management CRUD
-    ├── Operator management CRUD
-    ├── Barangay management CRUD
-    ├── Audit log viewer
-    └── Security review (rate limiting, headers, policy audit)
-```
+**What people do:** Store and compare status as raw strings: `$ticket->status === 'in_progress'`.
 
-**Key dependency insight:** Phase 3 (first module) is the riskiest phase because it validates every shared component and pattern. If DataTable, FileUpload, or DocumentNumberService has issues, they surface here. All subsequent modules reuse these proven components, making Phase 4 faster per-module. Build the most complex module (CCTV Requests with its approval workflow) first to flush out architectural issues early.
+**Why it's wrong:** Typos in status strings are not caught at compile time. The transition graph has no central definition. Adding a new status requires grep-and-replace across the codebase.
+
+**Do this instead:** Use a PHP 8.1 backed enum `TicketStatus`. Cast the `status` column on the `Ticket` model. All comparisons, transitions, and history writes use enum values, not strings.
+
+---
+
+## Scaling Considerations
+
+| Scale | Architecture Notes |
+|-------|--------------------|
+| Current (14 operators, est. 50-200 tickets/month) | Synchronous SMS (no queue needed). Single process. No indexing concerns. |
+| ~1K tickets/month | Dispatch SMS in a queued job (`jobs` table already in migration baseline). Failures become retryable without operator action. Add index on `tickets.status`, `tickets.department_id`. |
+| 10K+ tickets/month | Inertia polling on `tickets/Index.vue` for live queue updates. Consider Redis for session storage if MySQL session lock contention appears. |
+
+---
 
 ## Sources
 
-- Dev spec: `docs/CCTV_MES_Dev_Spec.md` (authoritative project specification)
-- Existing codebase analysis: Laravel 12 Breeze + Fortify + Inertia + Vue 3 scaffold
-- HTML prototype: `docs/cctv_prototype_4.html` (UI reference)
-- Laravel 12 conventions (Inertia rendering, FormRequests, Policies, Eloquent)
-- Spatie packages: laravel-permission v6, laravel-activitylog v4 (standard patterns)
-- TanStack Table Vue adapter: server-side pagination pattern
-- Chart.js + vue-chartjs: standard chart wrapper pattern
+- Direct inspection: `app/Http/Controllers/IncidentController.php`
+- Direct inspection: `app/Services/IncidentService.php`, `DocumentNumberService.php`, `DashboardService.php`
+- Direct inspection: `app/Http/Requests/Incident/StoreIncidentRequest.php`
+- Direct inspection: `app/Policies/CctvRequestPolicy.php` (Policy pattern reference)
+- Direct inspection: `routes/web.php` (existing route structure and middleware groups)
+- Direct inspection: `resources/js/components/IncidentForm/IncidentForm.vue` (form step pattern)
+- Direct inspection: `database/migrations/` (schema baseline, existing table structure)
+- `.planning/PROJECT.md` — v2.0 feature requirements and constraints
 
 ---
-*Architecture research for: CCTV Monitoring & Enforcement System (Navotas City)*
-*Researched: 2026-03-07*
+
+*Architecture research for: CCTV-MES v2.0 Incident Ticketing & Processing integration*
+*Researched: 2026-03-16*

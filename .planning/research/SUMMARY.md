@@ -1,201 +1,218 @@
 # Project Research Summary
 
-**Project:** CCTV Monitoring & Enforcement System (CCTV-MES) -- Navotas City
-**Domain:** Government CCTV Incident Monitoring & Enforcement (Excel-to-Web Replacement)
-**Researched:** 2026-03-07
+**Project:** CCTV-MES v2.0 — Incident Ticketing & Processing
+**Domain:** Government 311-style incident ticketing layered on an existing Laravel SPA
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-The CCTV-MES is a multi-module government CRUD system that replaces an Excel-based workflow used by 14+ operators across 4 rotating teams in the Navotas City CCTV Division. It tracks incidents across 7 categories (footage requests, traffic violations with/without OVR, vehicular accidents, apprehensions, waste disposal, electrical incidents), each with unique fields but shared patterns: document numbering, photo evidence, barangay tagging, operator assignment, and audit trails. The existing Laravel 12 + Vue 3 + Inertia.js scaffold already provides authentication (Fortify with 2FA), UI primitives (shadcn-vue), and TypeScript route generation (Wayfinder). The recommended approach is to build shared infrastructure first (document numbering, reusable DataTable/FileUpload components, RBAC), validate it through the most complex module (CCTV Requests with its approval workflow), then roll out the remaining 6 modules using proven patterns.
+CCTV-MES v2.0 converts an existing incident logging system into an actionable ticketing platform. The research is grounded directly in the live v1.0 codebase and validated against reference implementations of government ticketing systems (Philadelphia 311, 8888 PH, Open311). The approach is strictly additive: extend existing services, reuse existing infrastructure, and avoid introducing new dependencies beyond a pluggable SMS notification channel. The existing Laravel 12 + Inertia 2 + Vue 3 stack is entirely sufficient — no frontend packages and at most one composer package (for the chosen SMS provider) are needed.
 
-The stack research confirms that the existing scaffold covers 80% of the technology needs. Only 6 PHP packages (spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary, phpoffice/phpspreadsheet, phpoffice/phpword, intervention/image) and 4 NPM packages (@tanstack/vue-table, apexcharts, vue3-apexcharts, dayjs) need to be added. Several dev spec recommendations are outdated and should be ignored -- notably, Ziggy (replaced by Wayfinder), axios (replaced by Inertia router), Chart.js (replaced by ApexCharts), and Maatwebsite/Laravel-Excel (incompatible with Laravel 12).
+The recommended architecture builds a polymorphic `Ticket` model that attaches to any of the 7 incident types, with a strict status lifecycle enforced centrally in a `TicketService`, an append-only `TicketStatusHistory` table for audit, and a pluggable SMS driver pattern that lets the real provider be swapped without touching business logic. The public tracking portal is a no-auth Inertia page that exposes only a curated allow-list of fields. All SMS sends are queued — the database queue driver already exists in the project with zero new infrastructure required.
 
-The primary risks are: (1) document number race conditions causing duplicate official government documents -- solved with a dedicated counter table and DB-level locking; (2) photo evidence immutability not enforced at the storage layer -- solved with model events that prevent modification of photo fields after creation; (3) session expiry causing data loss on long forms -- solved with autosave to localStorage and session keepalive pings; and (4) N+1 query explosion on dashboard and index pages -- solved with `Model::preventLazyLoading()` and server-side pagination from day one. All four critical pitfalls have well-documented prevention strategies.
+The two overriding risks are security-related: sequential tracking numbers on the public portal create an IDOR vulnerability that would expose PII for every reporter in the system, and the public tracking controller must never pass raw model data as Inertia props. Both risks are avoidable by enforcing a UUID-or-random-token tracking number at schema creation time and defining a `PublicTicketResource` allow-list before any frontend work begins. A third operational risk — Philippine carrier Sender ID registration taking 2–4 weeks — must be treated as a day-one business action the moment an SMS provider account is created, not as a late implementation detail.
+
+---
 
 ## Key Findings
 
 ### Recommended Stack
 
-The project already has Laravel 12, Vue 3, Inertia.js 2, Tailwind CSS 4, Fortify, Wayfinder, and shadcn-vue installed. The additions are minimal and targeted. See STACK.md for full details including version compatibility matrix and installation commands.
+The existing stack handles v2.0 without meaningful extension. The only additions are: (a) the composer package for whichever SMS provider is chosen — Semaphore requires no package (a 50-line custom Guzzle driver is cleaner than any available package); Vonage and Twilio have first-party or well-maintained channels — and (b) activating the `database` queue driver already present in the project. No NPM packages are needed. No Redis, Horizon, or WebSocket infrastructure.
 
-**Core technologies to add:**
-- **spatie/laravel-permission@^7.2:** RBAC for admin/operator/enforcer roles -- industry standard, confirmed compatible with PHP 8.5.2 and Laravel 12
-- **spatie/laravel-activitylog@^4.12:** Audit trail for government compliance -- auto-logs model events with who/what/when/changed-fields
-- **spatie/laravel-medialibrary@^11.21:** Photo evidence management with collections, thumbnails, and multi-model association
-- **phpoffice/phpspreadsheet@^5.5:** Excel exports (direct, NOT via Maatwebsite wrapper due to Laravel 12 incompatibility)
-- **phpoffice/phpword@^1.4:** Word document generation for formal reports (Monthly Accommodation Report)
-- **@tanstack/vue-table@^8.21:** Headless DataTable with server-side pagination, sorting, filtering
-- **apexcharts@^4 + vue3-apexcharts@^1.11:** Dashboard charts with built-in interactivity, dark theme, and export
-- **dayjs@^1.11:** Lightweight date formatting for frontend display
+**Core technologies:**
+- Custom `SemaphoreDriver` (preferred for Philippines) — simple REST API, no viable composer package, build a 50-line Guzzle driver instead of importing a stagnant package
+- `laravel/vonage-notification-channel ^3.3` — first-party Laravel SMS channel, Laravel 12 confirmed (v3.3.4, 2026-02-24), use if Vonage is chosen
+- `laravel-notification-channels/twilio ^4.1` — 7.5M installs, Laravel 12 confirmed (v4.1.3, 2026-01-13), use if Twilio is chosen
+- `database` queue driver — already migrated into the project, zero new infrastructure, sufficient for 14-operator scale
+- `SmsDriverInterface` contract — pluggable pattern keeps business logic provider-agnostic regardless of which provider is selected
+- UUID v4 or 8-character random base-58 token for tracking numbers — non-sequential, non-enumerable, correct security posture for a public-facing portal
 
-**Do NOT install:** Ziggy, axios, moment.js, Pinia, Laravel Echo, Maatwebsite/Laravel-Excel. See STACK.md "What NOT to Use" section for rationale.
+**Do not add:** Redis, Horizon, Pusher/Reverb, any Semaphore composer package (all are abandoned or stagnant as of March 2026), Pinia, hashids/nanoid packages, sequential `DocumentNumberService`-style tracking numbers on the public portal.
 
 ### Expected Features
 
-All 7 modules are required for launch -- operators cannot partially switch from Excel. If even one category is missing, the Excel file stays open. See FEATURES.md for full feature landscape and dependency graph.
+Research against Philadelphia 311, Open311, and 8888 PH confirms the following split. Full dependency graph is in `FEATURES.md`.
 
-**Must have (table stakes):**
-- All 7 incident CRUD modules with unique fields per module
-- Auto-generated document numbers (MMDDYY-####-SUFFIX) with DB locking
-- Role-based access control (admin, operator, enforcer)
-- Photo upload with preview and non-deletable evidence post-submission
-- DataTables with server-side sort, filter, pagination on every module
-- Date range filtering on every index page
-- Excel export respecting active filters for every module
-- CCTV Request approval workflow (open -> for_approval -> approved -> closed)
-- Audit trail on all CRUD operations
-- Mobile-responsive views for field enforcers
-- Username-based authentication (not email)
+**Must have for v2.0 launch (P1):**
+- Reporter information fields (name, phone, source type) added to unified incident entry form — entry point for all ticketing features
+- Department CRUD (admin-managed, active/inactive) — assignment dropdown cannot be populated without this
+- Ticket creation from incident form with auto-generated tracking number — core ticketing concept
+- Ticket status lifecycle: Open → Assigned → In Progress → Resolved → Closed — must be complete before the system has operational value
+- Ticket assignment by operator (department dropdown) — manual dispatch is correct for 14-operator single-division context
+- Responder resolution with required notes (minimum 20 chars) — government accountability record
+- Ticket list with server-side status/department/date filtering — operators cannot manage tickets without filtering
+- Ticket detail view with status timeline — single source of truth per ticket
+- Public tracking portal (unauthenticated, tracking number lookup) — citizen-facing accountability
+- Audit trail on all ticket status changes — government compliance (activitylog already installed, no new infrastructure)
 
-**Should have (differentiators over Excel -- v1.x):**
-- Analytics dashboard with summary cards, trend charts, and breakdowns
-- Word export for Monthly Accommodation Report
-- Cross-module global search
-- Operator performance metrics
-- Barangay incident heatmap
+**Should have within v2.x (P2, add after v2.0 is proven):**
+- Operator-triggered SMS notification at assignment and resolution — add when SMS provider is contracted; `LogSmsDriver` ships in v2.0
+- Ticket dashboard widget (open/assigned counts, avg resolution time) — add after 2 weeks of real ticket data exists
+- Ticket export (Excel) — add when Division Head requests reporting; follows existing ReportExportService pattern
+- Source type breakdown in dashboard — add alongside dashboard widget
+- In-progress status update by responder — low cost, high operational visibility
 
-**Defer (v2+):**
-- Real-time notifications (use Inertia polling if needed)
-- PWA manifest for mobile home screen
-- Historical Excel data migration
-- Bulk operations
+**Defer to v3+ (do not plan for v2.0):**
+- Automatic SMS on every status change — operator-triggered is correct; automatic SMS floods are a documented risk
+- SLA/deadline enforcement with alerts — requires Philippine holiday calendar logic and alert routing; scope explosion
+- Department routing rules — manual assignment is appropriate at current scale
+- Public complaint intake form — anonymous public intake creates spam and triage burden without governance controls
+
+**Anti-features confirmed by research (do not build at any phase):**
+- Citizen account creation for tracking — unnecessary friction; anonymous tracking number is the correct government model
+- Multi-department assignment — complicates status lifecycle; single primary department is the industry norm
+- Real-time WebSocket push notifications — unnecessary infrastructure for this deployment size and field-responder workflow
 
 ### Architecture Approach
 
-Standard Laravel monolith with Inertia.js SPA bridge. One resource controller per module, shared services for cross-cutting logic (DocumentNumberService, ReportExportService, DashboardStatsService), policies for authorization on every model, and Eloquent API Resources for data shaping. Frontend uses Vue 3 Composition API with reusable components (DataTable, FileUpload, form inputs) and composables (useFilters, usePermissions). See ARCHITECTURE.md for full project structure and data flow diagrams.
+The architecture extends existing services rather than replacing them. `IncidentService::store()` gains a conditional call to `TicketService::createFromIncident()` inside the existing `DB::transaction` — the transaction boundary is preserved, not forked. The `Ticket` model uses Eloquent polymorphic morph (`ticketable_type`/`ticketable_id`) to attach to any of the 7 incident types, matching the pattern already used by `spatie/laravel-medialibrary` and `spatie/laravel-activitylog` in the codebase. Status transitions are centralized in `TicketService::transition()` — controllers never touch `$ticket->status` directly. SMS sends are isolated behind `SmsDriverInterface` and never block ticket operations (all errors are caught, logged to `sms_logs`, and swallowed). The public tracking portal is defined in a separate route group outside all auth middleware.
 
 **Major components:**
-1. **Module Controllers (7)** -- CRUD operations with server-side filtering, authorization via policies, Inertia rendering
-2. **DocumentNumberService** -- Shared auto-numbering with DB-level locking for concurrency safety across all modules
-3. **DataTable + FileUpload Components** -- Reusable Vue components wrapping TanStack Table and file upload with preview; all 7 modules reuse these
-4. **DashboardStatsService** -- Aggregate queries across all module tables with caching, powering summary cards and charts
-5. **ReportExportService** -- Excel/Word generation using PhpSpreadsheet/PhpWord with chunked queries for memory safety
-6. **HandleInertiaRequests Middleware** -- Shares auth context (user, role, flash messages) with every page for frontend permission checks
+1. `Ticket` model + polymorphic morph — attaches to any incident type without schema duplication; owns status, reporter info, assignment, and resolution fields
+2. `TicketService` — centralized ticket creation, tracking number generation, and status transition enforcement; calls `SmsNotificationService` after each transition
+3. `SmsNotificationService` + `SmsDriverInterface` — pluggable SMS abstraction; `LogSmsDriver` in development, real provider in production; catches all errors, never re-throws
+4. `TicketStatusHistory` — append-only, immutable log of every status transition with actor, timestamp, and optional note; feeds the public portal timeline
+5. `DepartmentController` (Admin CRUD) — manages the assignment target list; must exist before any ticket assignment is possible
+6. `TrackingController` (no-auth) — public read-only lookup; returns only `PublicTicketResource` allow-list fields; lives outside all auth middleware groups
+7. `TicketPolicy` — authorizes view/assign/updateStatus/resolve/close per role; follows existing `CctvRequestPolicy` pattern exactly
+
+**Build order is strict** (from ARCHITECTURE.md): Department model → tickets/history/sms_logs migrations + models → SMS driver interface + services → form extension (StoreIncidentRequest + IncidentForm.vue) → TicketController + tickets/Index.vue → TrackingController + public portal → real SMS provider driver.
 
 ### Critical Pitfalls
 
-See PITFALLS.md for all 13 pitfalls with detailed prevention strategies.
+1. **Non-polymorphic ticket schema (T1)** — Design `tickets` with `ticketable_type`/`ticketable_id` morph columns from the first migration. Any nullable FK column pattern (`violation_id`, `accident_id`, etc.) collapses when tickets must attach to all 7 incident types and requires painful mid-milestone refactoring.
 
-1. **Document number race conditions** -- Use a dedicated `document_counters` table with `lockForUpdate()` in a transaction. Add unique DB constraints on `doc_number` columns. Stress-test with 20 concurrent requests. (Phase: Foundation)
-2. **Photo evidence immutability** -- Prevent modification of photo fields in model `updating` events. Store SHA-256 hashes for integrity verification. Never allow `Storage::delete()` on evidence paths from application code. (Phase: First module)
-3. **Session expiry data loss (419 errors)** -- Autosave form data to localStorage. Implement session keepalive via Inertia polling. Catch 419 errors in Inertia error handler and preserve form state. (Phase: First module)
-4. **N+1 query explosion** -- Enable `Model::preventLazyLoading()` in development. Use eager loading in all controllers. Use raw aggregate queries (not Eloquent models) for dashboard statistics. Use Inertia deferred props for non-critical dashboard widgets. (Phase: Foundation onward)
-5. **Export memory exhaustion** -- Chunk queries when writing spreadsheet rows. Queue exports exceeding 1,000 rows. Set explicit memory limits on export routes. (Phase: Reports)
+2. **Sequential tracking numbers as IDOR vulnerability (T3)** — Tracking numbers following a predictable sequence on the public portal allow anyone to enumerate all tickets and read PII for every reporter in the system. Use UUID v4 or an 8-character random base-58 token. Never reuse the `DocumentNumberService` pattern for tracking numbers — different purpose, different security requirements.
+
+3. **Form extended before the ticket model exists (T2)** — Modifying `IncidentForm.vue` and `StoreIncidentRequest` before the `tickets` migration exists produces a UI that appears complete but has no backend. Build schema → services → form extension, in strict order.
+
+4. **SMS Sender ID registration gap (T4)** — Philippine carriers require pre-registered Alphanumeric Sender IDs (enforcement since Q1 2025). Registration takes 2–4 weeks. Initiate registration on the same day the SMS provider account is created — not after SMS code is working.
+
+5. **Public portal leaking sensitive fields (T5)** — Passing `$ticket->load(...)` or `$ticket->toArray()` directly as Inertia props on the public tracking page exposes reporter phone number, assigned officer name, resolution notes, and internal location data. Create a dedicated `PublicTicketResource` allow-list before writing any frontend tracking page code.
+
+6. **Status transitions not enforced server-side (T6)** — UI button visibility is not sufficient. A direct PATCH request can bypass the lifecycle entirely. Enforce the allowed transition graph in `TicketService::transition()` and return 422 for invalid transitions.
+
+7. **Reporter phone PII accessible to all roles (T7)** — `reporter_contact` must be conditionally included in Inertia props based on role. Enforcer and Viewer roles must receive `null` for this field in every controller that returns ticket data.
+
+---
 
 ## Implications for Roadmap
 
-Based on research, 6 phases are recommended. This structure follows directly from the architecture dependency graph and groups features by shared infrastructure needs.
+Six phases are suggested for v2.0. The ordering is dictated by hard schema dependencies (department FK before ticket FK), the data-before-UI principle (migrations and services before form extension), and a security-first approach (allow-list defined before public portal frontend work begins).
 
-### Phase 1: Foundation and Infrastructure
-**Rationale:** Every module depends on authentication, RBAC, reference data, and the document numbering service. Nothing else can be built or tested without these in place.
-**Delivers:** Working auth flow with role checks, seeded reference data (18 barangays, operators, roles), extended User model with role/operator relationships, middleware stack (RoleMiddleware, CheckActiveUser), sidebar navigation with module links, database migrations for all tables.
-**Addresses:** Auth + RBAC, Barangay reference data, Operator management, Document number service, App layout
-**Avoids:** Document number race conditions (Pitfall 1), Date/time format inconsistency (Pitfall 10), Permission cache staleness (Pitfall 8), Activity log bloat defaults (Pitfall 6)
-**Stack elements:** spatie/laravel-permission, spatie/laravel-activitylog (configured selectively)
+### Phase 1: Department Admin CRUD
 
-### Phase 2: Shared UI Components
-**Rationale:** All 7 modules reuse the same DataTable, FileUpload, form inputs, and composables. Building these before any module prevents duplication and ensures consistent UX.
-**Delivers:** DataTable component (TanStack Table wrapper with server-side pagination), FileUpload component (with preview, evidence immutability), form components (TextInput, SelectInput, DateInput, etc.), useFilters composable (URL-synced filter state), usePermissions composable
-**Addresses:** DataTable with sort/filter/pagination, Photo upload with preview, Non-deletable evidence rule
-**Avoids:** Client-side table filtering on growing datasets (Pitfall 7), Session expiry data loss (Pitfall 3 -- build autosave composable here)
-**Stack elements:** @tanstack/vue-table, dayjs
+**Rationale:** The `departments` table has a hard foreign key from `tickets.department_id`. It must exist before any ticket migration can run. It is also the simplest discrete deliverable — admin CRUD for a single model — making it the right confidence-builder to open v2.0.
+**Delivers:** Admin-managed list of assignable departments (name, contact number, active/inactive). Follows the standard admin CRUD DataTable pattern from v1.0.
+**Addresses:** "Department/responder CRUD" (P1 from FEATURES.md)
+**Avoids:** Schema dependency failures on the tickets migration
+**Research flag:** Standard pattern — direct reuse of existing admin CRUD modules. No phase research needed.
 
-### Phase 3: First Module -- CCTV Requests (Validation Phase)
-**Rationale:** CCTV Requests is the most complex module (multi-step approval workflow, CSP number issuance, result classification). Building it first validates all shared components end-to-end. If DataTable, FileUpload, or DocumentNumberService has bugs, they surface here rather than in 6 parallel modules.
-**Delivers:** Full CRUD for CCTV Requests with approval workflow (open -> for_approval -> approved -> closed), status transitions, policy-based authorization, Excel export for this module
-**Addresses:** CCTV Request approval workflow, Document number auto-generation, Photo evidence, Excel export
-**Avoids:** Photo evidence immutability gaps (Pitfall 2), N+1 queries (Pitfall 4)
-**Implements:** Module Controller pattern, FormRequest pair pattern, Policy-based authorization
+### Phase 2: Ticket Data Model and Core Service Layer
 
-### Phase 4: Remaining 6 Modules
-**Rationale:** With Phase 3 validating all shared components, these 6 modules are pattern-replication work. They can be built in any order, though grouping Violations + Apprehensions together makes sense since they share CTPMO enforcer references, violation types, and plate numbers.
-**Delivers:** Traffic Violations with OVR, Traffic Violations without OVR, Vehicular Accidents, Apprehensions, Waste Disposal (before/after photos), Electrical Incidents. Each with full CRUD, DataTable, photo upload, document numbering, and Excel export.
-**Addresses:** All 7 incident CRUD modules, Date range filtering, Mobile-responsive views
-**Avoids:** Shared Violation controller complexity (Pitfall 11 -- use separate controllers for with-OVR/without-OVR), Operator deactivation edge cases (Pitfall 13)
-**Suggested build order within phase:**
-1. Violations with OVR (most complex after Requests -- OVR photo, plate number, citation tracking)
-2. Violations without OVR (shares model with #1, simpler form)
-3. Apprehensions (shares CTPMO enforcer reference data with violations)
-4. Vehicular Accidents (independent, straightforward CRUD)
-5. Waste Disposal (unique before/after photo pair requirement)
-6. Electrical Incidents (simplest module)
+**Rationale:** The entire ticketing feature set depends on the schema being correct. Build all new tables (`tickets`, `ticket_status_history`, `sms_logs`), all new models, the `TicketStatus` enum, the `SmsDriverInterface` + `LogSmsDriver`, and the `TicketService` (creation + transition logic) before touching any UI. This is the highest-risk phase — getting the polymorphic schema, the tracking number format, and the status transition graph correct here prevents cascading rework across every subsequent phase.
+**Delivers:** Complete backend data layer. Ticket creation can be exercised via tests. Tracking numbers are random tokens with a unique index. Status transitions are enforced with a 422 on invalid transitions. SMS sends are logged via the log driver.
+**Addresses:** T1 (polymorphic schema), T2 (model before form), T3 (secure tracking numbers), T6 (server-side transition enforcement)
+**Avoids:** All three data-layer pitfalls (T1, T2, T3) — they must be addressed here or they become structural debt that affects all subsequent phases
+**Research flag:** No phase research needed — architecture is fully specified in ARCHITECTURE.md with exact schema, patterns, and build order.
 
-### Phase 5: Analytics Dashboard and Reports
-**Rationale:** Dashboard requires data from all 7 modules to be meaningful. Report exports reference module-specific fields. Both depend on Phases 3-4 being complete and having real data to display.
-**Delivers:** Dashboard with summary cards, bar chart (monthly trends), doughnut chart (result breakdown), barangay incident table, operator performance table, activity feed. Excel export for all modules (if not already built per-module in Phase 4). Word export for Monthly Accommodation Report.
-**Addresses:** Analytics dashboard, Word export, Operator performance metrics, Barangay heatmap, Activity feed
-**Avoids:** N+1 query explosion on dashboard (Pitfall 4 -- use DashboardStatsService with raw aggregates), Export memory exhaustion (Pitfall 5 -- chunked queries)
-**Stack elements:** apexcharts, vue3-apexcharts, phpoffice/phpword
+### Phase 3: Incident Form Extension (Reporter Fields)
 
-### Phase 6: Admin Tools and Hardening
-**Rationale:** User/operator management CRUD and the audit log viewer are admin-only features that do not block operator workflow. Security hardening (rate limiting, CORS, policy audit) is best done when all routes and controllers exist.
-**Delivers:** User management CRUD (admin only), Operator management CRUD (admin only), Barangay management CRUD (admin only), Audit log viewer (read-only, admin only), Security review (rate limiting on auth, CSRF verification, policy completeness audit)
-**Addresses:** User management, Operator management, Audit trail viewing, Cross-module search (if time permits)
-**Avoids:** Operator management edge cases (Pitfall 13 -- dropdown filtering for active vs inactive)
+**Rationale:** With the ticket model and `TicketService` proven, the form extension is a safe, isolated change. Adds optional step 5 (reporter name, phone, source type) to the existing 5-step wizard. `IncidentService::store()` gains the conditional `TicketService::createFromIncident()` call inside the existing transaction.
+**Delivers:** Operators can create tickets at incident entry time. Tracking numbers appear in the success flash message. End-to-end incident-to-ticket creation is verified by feature tests.
+**Addresses:** "Reporter information capture" and "Ticket creation from incident records" (P1 from FEATURES.md)
+**Avoids:** T2 (form changed only after model exists and service is verified)
+**Research flag:** No phase research needed — `StoreIncidentRequest` additions and `IncidentService` extension are fully specified in ARCHITECTURE.md.
+
+### Phase 4: Ticket Management (Authenticated Operator UI)
+
+**Rationale:** With tickets being created, operators need to manage them. This phase builds the ticket queue, assignment workflow, status progression, and resolution. The `TicketPolicy`, `TicketController`, and `tickets/Index.vue` plus the detail page are the core of the ticketing system's operational value.
+**Delivers:** Operators can view the ticket queue with server-side filtering, assign to departments, update status, and resolve with required notes. Ticket detail view shows the full status timeline. Role-based access enforced. Reporter phone gated by role in all Inertia props.
+**Addresses:** Ticket assignment, status lifecycle, responder resolution, ticket list filtering, ticket detail view, audit trail (all P1 from FEATURES.md)
+**Avoids:** T6 (transition enforcement in service layer), T7 (reporter phone conditionally excluded from props for Enforcer and Viewer roles)
+**Research flag:** No phase research needed — `TicketPolicy` pattern follows `CctvRequestPolicy` exactly; controller and DataTable patterns follow existing module conventions.
+
+### Phase 5: Public Tracking Portal
+
+**Rationale:** Built after the authenticated flow is proven so the data model is validated before exposing a public read-only surface. The `PublicTicketResource` allow-list must be designed before any Vue code is written for this phase.
+**Delivers:** Unauthenticated `/track` page where reporters enter their tracking number and see: incident category, date reported, current status label, and last update date. No PII exposed. No sensitive operational data exposed. Accessible from an incognito browser with no session.
+**Addresses:** "Public tracking portal" (P1 from FEATURES.md)
+**Avoids:** T3 (random tracking numbers confirmed non-enumerable), T5 (PublicTicketResource allow-list enforced before any frontend code is written)
+**Research flag:** No phase research needed — the allowed/excluded field list, route placement outside auth middleware, and GuestLayout reuse are all specified in ARCHITECTURE.md and PITFALLS.md.
+
+### Phase 6: SMS Notification Infrastructure
+
+**Rationale:** Built last because `LogSmsDriver` unblocks all prior phases — ticket operations work through phases 1–5 without a real SMS provider. The real driver swap is a single binding change in `AppServiceProvider`. Sender ID registration must be initiated the moment the provider is contracted, even if code work for this phase starts later.
+**Delivers:** Operator-triggered SMS to reporter on assignment and resolution. `SmsLog` audit table in admin panel. Real provider driver (Semaphore, Vonage, or Twilio) active in production.
+**Addresses:** "SMS notification to reporter" (P2 from FEATURES.md)
+**Avoids:** T4 (Sender ID registration initiated on day one of this phase, not at the end)
+**Research flag:** Needs lightweight research on carrier registration process for the specific provider chosen. Provider selection may not be finalized before planning begins — the `LogSmsDriver` pattern ensures this does not block phases 1–5.
 
 ### Phase Ordering Rationale
 
-- **Phase 1 before everything:** Auth, RBAC, and reference data are hard dependencies for all modules. No module form can render without barangay/operator dropdowns. No controller can authorize without roles.
-- **Phase 2 before any module:** Building shared components (DataTable, FileUpload) once prevents 7x duplication and ensures consistency. The autosave composable and server-side pagination pattern must be established before the first form is built.
-- **Phase 3 as the validation gate:** The riskiest phase. All architectural decisions are tested here. If something is wrong with the server-side pagination approach, the document numbering service, or the photo upload flow, it is caught and fixed before 6 more modules are built on the same foundation.
-- **Phase 4 as the throughput phase:** With patterns proven in Phase 3, each module is a templated build. Estimated 2-3 days per module vs 5-7 days for Phase 3. Violations and Apprehensions should be built together to share reference data components.
-- **Phase 5 after data exists:** Dashboard charts are meaningless without data. Building the dashboard last ensures operators have 2+ weeks of real data for the analytics to provide value.
-- **Phase 6 as polish:** Admin tools and security hardening are important but do not block the core operator workflow. The system is usable (by operators) without a user management UI -- admin can seed users via artisan commands initially.
+- Departments before tickets: hard FK constraint makes this a binary dependency, not a preference.
+- Data layer before form extension: the data-before-UI principle is enforced by pitfall T2 and confirmed by ARCHITECTURE.md's explicit build order.
+- Authenticated ticket UI before public portal: easier to verify the data model is correct with full admin control before exposing read-only public access.
+- SMS last: `LogSmsDriver` unblocks everything; real provider is a config swap; Philippine carrier registration timeline is outside engineering control and must not gate other phases.
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
-- **Phase 3 (CCTV Requests):** The approval workflow state machine (open -> for_approval -> approved -> closed) and CSP number issuance need careful design. Research the dev spec's workflow rules in detail during phase planning.
-- **Phase 5 (Dashboard + Reports):** The Monthly Accommodation Report Word template format must be obtained from the CCTV Division Head. Cannot build pixel-perfect exports without the actual template. ApexCharts configuration for the specific chart types also warrants phase-level research.
+Phases needing deeper research during planning:
+- **Phase 6 (SMS):** Provider-specific carrier registration process and timeline for the Philippines. Semaphore sender ID registration flow differs from Vonage/Twilio. Research once provider is chosen — do not begin this phase without knowing which provider the city IT team will contract.
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Foundation):** Spatie permission setup, migrations, seeders, and middleware are all well-documented Laravel patterns.
-- **Phase 2 (Shared Components):** TanStack Table server-side pagination and file upload components have established patterns.
-- **Phase 4 (Remaining Modules):** Pattern replication from Phase 3. No new architectural decisions.
-- **Phase 6 (Admin + Hardening):** Standard CRUD and security checklist.
+- **Phase 1 (Departments):** Direct reuse of existing admin CRUD pattern. No novel decisions.
+- **Phase 2 (Data Model):** Schema and patterns fully specified in ARCHITECTURE.md. No unknowns.
+- **Phase 3 (Form Extension):** Fully specified in ARCHITECTURE.md. StoreIncidentRequest and IncidentService patterns are established in v1.0.
+- **Phase 4 (Ticket Management):** Direct application of existing Policy, Controller, and DataTable patterns.
+- **Phase 5 (Public Portal):** Route isolation, GuestLayout reuse, and allow-list pattern are fully specified.
+
+---
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All packages verified on Packagist/npm with exact version compatibility against PHP 8.5.2 and Laravel 12. Dev spec corrections identified and documented. |
-| Features | HIGH | Features derived from the authoritative dev spec and PROJECT.md. Feature dependencies mapped. MVP clearly defined -- all 7 modules required for launch. |
-| Architecture | HIGH | Standard Laravel + Inertia patterns. Project structure extends existing scaffold conventions. Build order derived from dependency analysis. |
-| Pitfalls | HIGH | 13 pitfalls identified across 3 severity levels. All critical pitfalls have code-level prevention strategies. Phase warnings mapped. Sources include official package documentation and real-world issue trackers. |
+| Stack | HIGH | Based on direct codebase inspection and official Packagist/Laravel docs. Provider selection is TBD but the pluggable driver pattern means this does not affect confidence in the approach. |
+| Features | HIGH | Core lifecycle features corroborated by Philadelphia 311, Open311 standard, and 8888 PH. Philippine government context informs anti-features. P1/P2/v3+ split is well-reasoned and matches domain norms. |
+| Architecture | HIGH | Based on direct inspection of v1.0 codebase — actual controller, service, FormRequest, and migration files. No guesswork about existing patterns. The v2.0 additions extend established patterns rather than introducing new ones. |
+| Pitfalls | HIGH | v2.0 pitfalls derived from codebase inspection and domain research. v1.0 pitfalls already resolved and retained for context. SMS Sender ID registration timeline sourced from multiple provider docs with medium-confidence on exact duration. |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Monthly Accommodation Report template:** The exact Word document format must be obtained from the CCTV Division Head before Phase 5 report export work begins. Without it, exports will not match expectations and risk rejection (Pitfall 12).
-- **Existing Excel report formats:** Collect current Excel templates for side-by-side validation of export output. Critical for user acceptance.
-- **Production deployment specifics:** The dev spec references Ubuntu server with Nginx. Storage symlink, file permissions, and Nginx `client_max_body_size` need verification against the actual server environment (Pitfall 9).
-- **Historical data volume:** The dev spec does not specify how many historical records exist in Excel. This affects whether data migration (deferred to v1.x) is a 100-row or 10,000-row problem, which impacts the migration approach.
-- **Intervention Image vs Spatie Image:** The STACK.md lists intervention/image-laravel as MEDIUM confidence. If using spatie/laravel-medialibrary, its built-in spatie/image package may handle thumbnail generation without needing Intervention separately. Validate during Phase 2 implementation.
+- **SMS provider selection:** Provider is marked TBD in PROJECT.md. The pluggable driver pattern means no code depends on this choice, but Sender ID registration (Phase 6) cannot start until the provider account exists. This is a non-engineering dependency to resolve before Phase 6 planning begins.
+- **Semaphore Sender ID registration timeline:** Research indicates 2–4 weeks for carrier approval in the Philippines, but exact timelines vary by carrier load. If Phase 6 has a hard go-live date, the registration must be initiated at least 4 weeks before that date as a buffer.
+- **Resolution notes minimum length:** Research recommends a minimum of 20 characters to prevent boilerplate submissions. Validate this threshold with the Division Head before implementation in Phase 4.
+- **Ticket detail access for Enforcer role:** The policy table allows Enforcers to `view` tickets where they are `assigned_to`. It is unclear from PROJECT.md whether Enforcers should see all tickets in the queue or only their own assigned tickets. Clarify before Phase 4 implementation to avoid reopening the policy.
+
+---
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Navotas CCTV-MES Dev Spec (`docs/CCTV_MES_Dev_Spec.md`) -- authoritative project specification
-- Project definition (`.planning/PROJECT.md`) -- project context and requirements
-- Existing codebase analysis -- Laravel 12 + Breeze + Fortify + Inertia + Vue 3 scaffold
-- HTML prototype (`docs/cctv_prototype_4.html`) -- approved UI reference
-- Packagist version data for all PHP packages (compatibility verified)
-- npm registry data for all JS packages
+- Direct codebase inspection: `app/Services/IncidentService.php`, `DocumentNumberService.php`, `app/Http/Controllers/IncidentController.php`, `app/Policies/CctvRequestPolicy.php`, `routes/web.php`, `database/migrations/`, `resources/js/components/IncidentForm/` — architecture patterns and integration points
+- [laravel/vonage-notification-channel on Packagist](https://packagist.org/packages/laravel/vonage-notification-channel) — v3.3.4, Laravel 8–13, confirmed 2026-02-24
+- [laravel-notification-channels/twilio on Packagist](https://packagist.org/packages/laravel-notification-channels/twilio) — v4.1.3, Laravel 11–12, 7.5M installs, confirmed 2026-01-13
+- [Laravel 12.x Notifications docs](https://laravel.com/docs/12.x/notifications) — custom channel registration, ShouldQueue integration
+- [Laravel 12.x Queues docs](https://laravel.com/docs/12.x/queues) — database queue driver, after_commit behavior
+- [Semaphore API docs](https://semaphore.co/docs) — REST endpoint, Sender ID requirements, rate limits (120 req/min), TEST message suppression
+- [Open311 GeoReport v2 Standard](https://wiki.open311.org/GeoReport_v2/) — status lifecycle standard (open, in_progress, closed)
+- IDOR and enumeration attack patterns — PortSwigger Web Security Academy, MDN Web Docs
 
 ### Secondary (MEDIUM confidence)
-- CivicPlus, GovPilot, Axon -- government enforcement system feature patterns
-- Philippine eGovPH traffic violation system -- local government context
-- Spatie package documentation and GitHub issues -- pitfall patterns and prevention
-- PhpSpreadsheet/PhpWord documentation -- memory management and template processing
-- Brookings Institution / Third Stage Consulting -- government IT project failure patterns
-- Laravel community resources -- 419 errors, storage symlinks, N+1 prevention
+- [Philadelphia 311 — Track a Service Request](https://www.phila.gov/services/property-lots-housing/track-a-service-request-with-311/) — public portal design and anonymous tracking reference
+- [8888 Philippines Citizens' Complaint Center](https://www.opengovpartnership.org/members/philippines/commitments/PH0047/) — Philippine government complaint system context
+- Philippine carrier Alphanumeric Sender ID registration enforcement (Q1 2025) — multiple provider sources agree on requirement; exact timelines vary
+- [Vonage Philippines SMS restrictions documentation](https://developer.vonage.com/) — Globe/Smart carrier rules for alphanumeric sender IDs
 
 ### Tertiary (LOW confidence)
-- Maatwebsite/Laravel-Excel Laravel 12 incompatibility -- based on GitHub issue reports, not independently verified
-- Intervention Image v3 vs v4 -- v4 is beta, recommendation to use v3 engine needs validation at install time
+- Chicago 311 "black hole" failure pattern (Chicago Sun-Times 2026) — government ticketing anti-pattern; corroborates operator-triggered vs auto SMS recommendation
 
 ---
-*Research completed: 2026-03-07*
+
+*Research completed: 2026-03-16*
 *Ready for roadmap: yes*

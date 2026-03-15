@@ -1,230 +1,217 @@
 # Feature Research
 
-**Domain:** Government CCTV Incident Monitoring & Enforcement (Excel-to-Web Replacement)
-**Researched:** 2026-03-07
-**Confidence:** HIGH
+**Domain:** Government Incident Ticketing & Processing (311-style, appended to CCTV-MES)
+**Researched:** 2026-03-16
+**Confidence:** HIGH (core lifecycle/workflow), MEDIUM (SMS/public portal specifics)
+
+---
+
+## Context: What Already Exists
+
+v1.0 delivered all 7 incident monitoring modules, unified incident entry form, analytics dashboard,
+4-role RBAC, and mobile card views. This research covers ONLY the new ticketing layer added in v2.0:
+converting incident records into trackable tickets, assigning them to departments, managing lifecycle,
+notifying reporters via SMS, and exposing a public lookup portal.
+
+---
 
 ## Feature Landscape
 
 ### Table Stakes (Users Expect These)
 
-Features users assume exist. Missing these means operators go back to Excel.
+Features that any credible government ticketing system must have. Missing these makes the system feel
+incomplete compared to systems like Philadelphia 311, Open311-compliant platforms, and even basic
+help desk tools.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Incident CRUD per module (all 7 categories)** | Direct replacement for Excel tabs; if any module is missing, operators still use Excel for that category | HIGH (cumulative) | 7 modules total: CCTV Requests, Violations w/ OVR, Violations w/o OVR, Accidents, Apprehensions, Waste Disposal, Electrical. Each has unique fields but shares patterns |
-| **Auto-generated document numbers** | Operators currently number manually and make errors; this is the #1 pain point | MEDIUM | Format: `MMDDYY-####` with module-specific suffixes (`-A`, `-MA`, `-R`). Requires DB-level locking to prevent race conditions on concurrent inserts |
-| **Role-based access control** | Government systems require strict access segregation; admin/operator/enforcer have fundamentally different workflows | MEDIUM | 3 roles: admin (full control + approvals), operator (log incidents + view), enforcer (view assigned + field entry). Use spatie/laravel-permission |
-| **Photo upload with preview** | Photos are the primary evidence; operators currently attach them in Excel comments or separate folders | MEDIUM | JPG/PNG/WEBP, max 10MB. Before/after photos for waste disposal, OVR photos for violations. Thumbnail generation on upload |
-| **Non-deletable photo evidence** | Government audit requirements; evidence cannot be tampered with after submission | LOW | Soft-delete only at DB level; photos remain on disk. No UI delete button post-submission. Audit log captures all access |
-| **Data tables with sort, filter, pagination** | Operators are used to Excel filtering; losing this capability is a dealbreaker | MEDIUM | TanStack Table with server-side pagination (25/50/100 per page), column sorting, filter bar with date range + dropdowns for barangay/type/operator/status |
-| **Date range filtering** | Most common Excel operation is filtering by date to find specific incidents | LOW | Every module index page needs date range picker. Server-side filtering via Eloquent scopes |
-| **Export to Excel** | Operators currently work in Excel; supervisors expect Excel reports for upward reporting to city hall | MEDIUM | PhpSpreadsheet with styled headers, alternating row colors, auto-width columns. Must respect active filters. Every module needs export |
-| **CCTV Request approval workflow** | Formal process: operator logs request, reviews footage, admin approves and issues CSP number | MEDIUM | State machine: `open -> for_approval -> approved -> closed`. Negative results skip to closed. Admin-only approval action |
-| **Barangay dropdown (18 barangays)** | Every incident is geo-tagged to a barangay; this is the primary geographic dimension for all reports | LOW | Seeded reference data. Used across all 7 modules. Barangay filter on dashboard and reports |
-| **Operator assignment** | Every record must track which operator handled it; used for performance tracking and accountability | LOW | Dropdown populated from active operators table. Linked to user account via `operator_id` |
-| **Login via username (not email)** | Government operators have work usernames, not individual emails; matches existing IT practices | LOW | Already scaffolded with Fortify. Username-based auth instead of email-based |
-| **Audit trail on all CRUD operations** | Government compliance requirement; all changes must be traceable to a user with timestamp | MEDIUM | spatie/laravel-activitylog captures who/what/when/changed-fields/IP. Read-only audit log viewable by admin |
-| **Session-based authentication with CSRF** | Standard government security requirement; prevents unauthorized access | LOW | Already provided by Laravel + Inertia. 8-hour session timeout, login throttling |
-| **Mobile-responsive views** | CTPMO enforcers access from the field on phones; operators occasionally check from tablets | MEDIUM | Desktop-first for control center, but forms and tables must work on mobile. Sidebar collapses to hamburger menu |
+| **Ticket creation from incident records** | Every government ticketing system converts a report into a tracked item with a unique reference. Without this, incidents remain unactionable records. | MEDIUM | Extend existing incident records. A ticket is not a separate entity -- it is a set of fields added to an incident: source, reporter info, tracking number, status, assignee, timestamps. Avoid a separate `tickets` table if a join table or added columns achieve the same result cleanly. |
+| **Unique tracking number per ticket** | Citizens and operators alike expect a reference number to look up any specific report. Standard in every 311 and help desk system. | LOW | Auto-generated on ticket creation. Format: `TKT-YYYYMMDD-NNNN` or similar. Must be human-readable and short enough to communicate verbally or via SMS. Store in DB with unique constraint. |
+| **Ticket status lifecycle** | The core value of a ticketing system is moving a report through defined states to resolution. Open-ended records with no status are just logs. | MEDIUM | States: Open → Assigned → In Progress → Resolved → Closed. Each transition must be authorized (operator assigns, responder resolves, operator or admin closes). Record timestamps for each transition. Status must be visually distinct (color-coded badges matching existing design system). |
+| **Department/responder CRUD** | Tickets must be assignable to a defined set of departments. Without a managed list, operators invent ad-hoc names and reporting becomes inconsistent. | LOW | Admin-only CRUD. Departments are the assignment targets (e.g., Barangay Tanod, CTPMO, City Engineering). A department has a name, optional contact info, and active/inactive status. Active departments appear in assignment dropdowns; inactive ones are hidden but preserved for historical records. |
+| **Ticket assignment by operator** | In every government ticketing system, a dispatcher (operator) decides who handles the report. Auto-assignment without operator judgment is unsuitable for the CCTV Division's workflow -- operators know responder availability. | LOW | Operator selects department from dropdown on ticket detail page. Assignment triggers status change from Open → Assigned. Only operators and admins can assign. |
+| **Responder resolution with notes** | Assigned personnel must be able to close their end of a ticket with documented outcome. Resolution notes are the audit record of what was done. | MEDIUM | Assigned department/responder updates status to Resolved with a required resolution note (text, min 20 chars). Optionally attaches a follow-up photo. Status transitions: In Progress → Resolved → (operator reviews) → Closed. |
+| **Reporter information capture** | To notify reporters and enable public tracking, reporter details must be collected at ticket creation. This is missing from the current 7-module entry form. | MEDIUM | Extend the unified incident entry form (or add a separate optional "ticket" step) to collect: reporter name, phone number, source type (CCTV operator, public complaint, responder report, barangay personnel). Phone number is required only when SMS notification is desired. |
+| **Ticket detail view** | Operators and responders need a single page showing all ticket information, timeline of status changes, assignment history, and resolution notes. | MEDIUM | Standard ticketing pattern. Timeline component showing each status transition with user, timestamp, and optional note. Reuse existing card/panel design patterns from v1.0. |
+| **Ticket list with filtering** | Operators manage many tickets simultaneously and need to filter by status, assigned department, date range, incident type. Missing filtering = operators cannot find their tickets. | MEDIUM | Extend existing DataTable component (TanStack Table, already built). Filter bar needs: status dropdown, department dropdown, date range, incident type dropdown. Server-side filtering via Eloquent scopes. |
+| **Ticket history / audit trail** | Government accountability requires a full record of who changed what and when on every ticket. | LOW | spatie/laravel-activitylog already installed. Register Ticket model (or incident ticketing fields) for activity logging. No extra infrastructure needed. |
 
-### Differentiators (Competitive Advantage Over Excel)
+### Differentiators (Competitive Advantage)
 
-Features that make the system significantly better than the Excel workflow it replaces.
+Features that distinguish this system from a basic manual workflow or a generic help desk.
+Not required on day one, but high value for Navotas specifically.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **Analytics dashboard with charts** | Excel requires manual chart creation per report; system provides instant visual overview of all operations | HIGH | Summary cards (total per module), bar chart (monthly trends), doughnut (POSITIVE/NEGATIVE split), top case types, violations by type, barangay incident table, operator performance table, recent activity feed |
-| **Cross-module search** | In Excel, operators search one tab at a time; unified search across all 7 modules finds any incident instantly | MEDIUM | Global search bar in top nav. Searches doc_number, plate_number, location across all modules. Returns results grouped by module |
-| **Word/formatted report export** | Monthly Accommodation Report currently assembled manually from Excel; auto-generation saves hours | HIGH | PhpWord with city logo, summary tables per module, breakdown tables matching existing format. Template-based generation |
-| **Real-time validation and error prevention** | Excel allows any data in any cell; web forms enforce valid dates, required fields, format constraints | LOW | Laravel FormRequest validation rules. Inertia returns errors inline. Prevents the data quality issues that plague the Excel workflow |
-| **Concurrent multi-user access** | Excel file locking means only one operator can edit at a time; web app supports all 14+ operators simultaneously | LOW | Inherent to web architecture. No extra work needed, but a massive workflow improvement |
-| **Operator performance metrics** | Currently impossible to track without manual counting in Excel; system counts automatically | MEDIUM | Dashboard widget showing records per operator per time period. Filterable by date range. Useful for shift supervisor oversight |
-| **Barangay incident heatmap** | Identifies hotspot barangays for resource allocation; impossible to aggregate quickly from Excel | MEDIUM | Sortable table showing incident counts per barangay, broken down by module. Admin uses this for resource deployment decisions |
-| **Activity feed (recent 20 records)** | Shift handover currently verbal; feed shows what happened across all modules during a shift | LOW | Dashboard widget listing last 20 records across all modules with timestamp, operator, module, and action |
-| **Predefined dropdown values** | Standardizes violation types, case types, vehicle types across all operators; eliminates spelling variations and free-text chaos | LOW | Seeded reference data for violation types (12+ predefined), case types, party types. Free-text fallback where needed |
-| **Status badges and visual indicators** | Instant visual scanning of record status (POSITIVE/NEGATIVE/PENDING, open/approved/closed) | LOW | Color-coded pills: green for POSITIVE/approved, red for NEGATIVE, orange for PENDING. Applied consistently across all modules |
+| **SMS notification to reporter** | Most Philippine government ticketing systems rely on callbacks or in-person follow-up. Automated SMS on status change closes the feedback loop with citizens instantly — a significant trust-builder. | HIGH | Pluggable driver pattern: define an `SmsDriver` interface with a `send(string $to, string $message): bool` method. Implement at minimum: a `NullDriver` (logs only, for dev/test) and one real provider (Semaphore, Vonage, or Globe Labs -- all have Philippine coverage). Operator manually triggers SMS from the ticket detail page; system does not send automatically on every transition (avoids accidental SMS floods). |
+| **Public tracking portal (no auth)** | Citizens who report issues can check status without creating an account. This is the standard in Philadelphia 311, NYC 311, and 8888 PH. Missing this means reporters must call the CCTV Division to check status — wasted staff time. | MEDIUM | Unauthenticated page at `/track` (or `/public/track`). Visitor enters tracking number, system shows: incident type, date reported, current status, last updated date. Does NOT show sensitive details (operator name, internal notes, barangay-level data beyond what reporter already provided). No personal data exposed. |
+| **Source type classification** | Tracking whether tickets originate from CCTV footage, public reports, responder calls, or barangay personnel enables the Division Head to understand the complaint intake mix and adjust staffing. | LOW | Add `source_type` enum: `cctv_operator`, `public_complaint`, `responder_report`, `barangay_personnel`. Captured at ticket creation, shown in filters and dashboard. Low complexity, high analytical value. |
+| **Ticket dashboard widget** | The existing analytics dashboard shows incident counts but nothing about resolution performance. A ticket summary widget (open/assigned/in-progress counts, average resolution time) gives the Division Head operational visibility. | MEDIUM | Extend DashboardController with ticket aggregate queries. Widget cards: total open, total assigned, avg time to assign (hours), avg time to resolve (days). Keep it simple — avoid complex SLA calculations in v2.0. |
+| **Department performance view** | If multiple departments handle tickets, comparing resolution rates and times reveals bottlenecks. Useful for the Division Head in inter-department coordination meetings. | MEDIUM | Admin-only table: department name, tickets assigned, tickets resolved, avg resolution time. Calculated on-demand (no caching needed at current scale). |
+| **Ticket export (Excel)** | Division Head reports upward to city hall. A filtered Excel export of tickets (with status, department, resolution notes) enables the same reporting workflow already established for incidents in v1.0. | LOW | Reuse ReportExportService pattern. Add a TicketExport class using PhpSpreadsheet. Respects active filters. |
+| **In-progress status update by responder** | Allowing responders to mark a ticket "In Progress" (without yet resolving it) provides operators real-time visibility into active work. Avoids the assumption that Assigned = being worked on right now. | LOW | Optional status transition: Assigned → In Progress (responder action, no note required). Cheap to add alongside the Resolved transition. |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
-Features that seem good but create problems for this specific context.
+Features that government stakeholders frequently request but which create more problems than they solve
+in this specific context.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| **Real-time video feed integration** | "We're a CCTV system, shouldn't we show live feeds?" | This system tracks *metadata about incidents*, not video. Adding video streaming requires completely different infrastructure (NVR/VMS integration, massive bandwidth, specialized codecs). Scope explosion | Keep system as incident metadata tracker. Video stays on existing NVR/VMS hardware. Link to camera location name in records for cross-reference |
-| **Video footage storage/playback** | Operators want to attach actual footage clips to records | Video files are enormous (GB per clip). Storage costs explode. Requires transcoding, streaming server, retention policies. Existing NVR handles this already | Store incident timestamps and camera locations so operators can find footage on existing NVR. Photo evidence captures key frames |
-| **Real-time push notifications (WebSocket)** | "Alert me when a new request comes in" | 14 operators in a control room; they communicate verbally. WebSocket infrastructure adds complexity (Redis, Pusher/Soketi) for minimal value in v1. Operators are already watching the system | Use polling via Inertia v2 `poll` feature for dashboard auto-refresh (30-60 second interval). Add WebSocket notifications in v2 if demand emerges |
-| **Mobile native app** | Enforcers want an app icon on their phone | Responsive web works fine for the limited enforcer workflow (view assigned violations, log apprehension outcomes). Native app requires separate codebase, app store deployment, update cycles | Mobile-responsive web views. Add to home screen via PWA manifest for app-like experience without native build |
-| **Automated license plate recognition (ALPR)** | "AI should read plate numbers from photos" | Requires ML model training, GPU infrastructure, accuracy validation, PH plate format handling. Massive complexity for uncertain accuracy | Manual plate number entry. Operators verify visually from CCTV footage. ALPR can be a v3 feature when the data foundation is solid |
-| **External API integrations (PNP, LTO, MMDA)** | "Pull violation history from LTO" or "sync with PNP records" | These government systems have no public APIs. Integration requires inter-agency agreements, data sharing MOUs, and custom connectors that may take months to negotiate | Manual data entry with structured fields that match external system formats. Export capability lets operators send data to other agencies in their preferred format |
-| **Complex workflow engine** | "Every module should have configurable approval workflows" | Only CCTV Requests has a multi-step approval flow. Other modules are simple log-and-done. Building a generic workflow engine is over-engineering | Hard-coded state machine for CCTV Requests. Simple status fields for other modules. Add workflow complexity per-module only when specific need arises |
-| **Data migration from Excel on day one** | "Import all historical data before launch" | Excel data is inconsistent: varying date formats, free-text fields with typos, missing required fields, no referential integrity. Migration requires extensive data cleaning | Launch with clean data. Run parallel entry for 2 weeks (both Excel and web). Migrate historical data as a post-launch project with data cleaning scripts |
-| **PDF report generation** | "Generate official PDF documents" | PhpWord already handles formal Word documents. Adding PDF requires additional library (DomPDF/wkhtmltopdf), styling duplication, and page-break complexity | Export to Word (which users can print/save as PDF). Word format matches existing government document templates |
-| **Multi-language support** | "Support Filipino and English" | Operators all speak both; the Excel sheets are in English. i18n adds translation maintenance burden and doubles all string management | Keep UI in English (matching existing Excel terminology). Use Filipino for user-facing status labels only where operators have explicitly requested it |
-| **Custom report builder** | "Let users design their own reports" | Massive UI complexity for drag-and-drop report design. Most users want the same 5-6 reports. Custom reports create support burden | Pre-built report templates covering the 6 defined reports. Add new report templates when specific needs arise. Excel export lets power users do custom analysis |
+| **Automatic SMS on every status change** | "Reporters should be notified automatically at every step." | Automatic SMS floods reporters with low-value updates (e.g., "ticket assigned" before any work begins). Philippine SMS costs are per-message. No consent mechanism exists for unsolicited government SMS. Risk: frustrated citizens, carrier blocks. | Operator-triggered SMS from ticket detail page. Operator reviews the status, composes or selects a message template, and sends manually. This keeps humans accountable for outbound communications. |
+| **Citizen account creation for tracking** | "Reporters should have an account to track all their tickets." | Account creation adds registration friction, password management, email verification, and account recovery -- all for a user who may only ever submit one ticket. Government systems (Philadelphia 311, 8888 PH) explicitly avoid mandatory accounts. | Anonymous tracking via unique tracking number entered on a public portal. No account required. Tracking number communicated via SMS or printed on acknowledgment. |
+| **Auto-assignment routing by rules** | "Assign tickets automatically based on incident type." | The CCTV Division has 7 incident types, each potentially routable to different departments. Building routing rules requires a rules engine, maintenance by admin users who may not be technical, and edge case handling (what if the target department is inactive?). For 14 operators in a single division, manual assignment is faster and more accountable. | Manual assignment by operator. Simple department dropdown. Operators know who to call. Add routing rules in v3 only if ticket volume justifies it. |
+| **Ticket templates / canned responses** | "Pre-fill common resolution notes." | Canned responses reduce the quality and specificity of resolution documentation. Government records require specific documentation of actual actions taken, not templated phrases. Risk: audit/legal exposure if resolution notes are clearly boilerplate. | Provide placeholder hint text in the resolution note field that prompts specific documentation (e.g., "Describe the action taken, time of response, and outcome"). |
+| **SLA / deadline enforcement with alerts** | "Flag tickets that haven't been resolved within X hours." | SLA enforcement requires configuring time thresholds per department and incident type, sending alert notifications (to whom? via what channel?), and handling exceptions (weekends, public holidays, force majeure). Philippine LGU holiday calendars are complex. For v2.0, this is scope explosion. | Show ticket age prominently in the ticket list (e.g., "3 days old" in red if over 48h). Operators see urgency at a glance. Add formal SLA enforcement in v3 if demanded by city management. |
+| **Public complaint submission form** | "Let citizens submit new complaints through the portal." | A public submission form creates an anonymous intake channel that the CCTV Division must triage, validate, and assign without knowing if the report is legitimate. Risk: spam, duplicate reports, reports outside the Division's jurisdiction. Current intake is through defined channels (CCTV operators, responders, barangay). | Keep intake operator-driven (logged by operators through the existing unified form, with source type = "public complaint"). Operators receive complaints via phone/in-person/barangay relay and log them. No anonymous web submission in v2.0. |
+| **Real-time push notifications (WebSocket)** | "Notify responders instantly when a ticket is assigned to them." | Responders (CTPMO enforcers) are field personnel who may be in low-connectivity areas. WebSocket infrastructure (Redis + Soketi/Pusher) adds complexity to the stack. Responder notification is already handled by the operator calling them directly in the CCTV Division workflow. | SMS notification to responder on assignment (same SMS driver used for reporter notification). Optional, manual, operator-triggered. No WebSocket infrastructure needed. |
+| **Multi-department assignment (CC/BCC)** | "Some tickets need multiple departments." | Multi-department assignment complicates the status lifecycle (who marks it resolved? all departments? any?). Tracking partial resolutions creates ambiguity in reporting. Most 311-style systems assign to exactly one primary department. | Single primary department assignment. Operator adds internal notes for coordination if multiple departments are involved. |
+
+---
 
 ## Feature Dependencies
 
 ```
-[Authentication & RBAC]
-    |-- requires --> [User Management]
-    |-- requires --> [Operator Management]
-    |
-    +-- enables --> [All 7 Incident Modules]
-                        |-- requires --> [Barangay Reference Data]
-                        |-- requires --> [Document Number Service]
-                        |-- requires --> [DataTable Component]
-                        |-- requires --> [Photo Upload Component]
-                        |
-                        +-- enables --> [Analytics Dashboard]
-                        |                   |-- requires --> [Chart Components]
-                        |
-                        +-- enables --> [Reports & Exports]
-                                            |-- requires --> [PhpSpreadsheet]
-                                            |-- requires --> [PhpWord]
+[Reporter Information Fields]
+    └──required by──> [Ticket Creation]
+                          └──required by──> [Tracking Number Generation]
+                          └──required by──> [Public Tracking Portal]
+                          └──required by──> [Ticket Status Lifecycle]
+                                                └──required by──> [SMS Notification]
+                                                └──required by──> [Ticket Assignment]
+                                                                      └──required by──> [Department CRUD]
+                                                └──required by──> [Responder Resolution]
 
-[App Layout (Sidebar + Content)]
-    |-- requires --> [Responsive Design]
-    |-- enables --> [All Page Components]
+[Ticket Status Lifecycle]
+    └──enhances──> [Ticket History / Audit Trail] (already built via activitylog)
 
-[CCTV Request Module]
-    |-- unique --> [Approval Workflow]
-    |-- unique --> [CSP Number Issuance]
+[Department CRUD]
+    └──required by──> [Ticket Assignment]
+    └──enhances──> [Department Performance View]
 
-[Violations with OVR Module]
-    |-- shares model --> [Violations without OVR Module]
-    |-- related --> [Apprehensions Module] (both reference CTPMO enforcers)
+[SMS Notification]
+    └──requires──> [SMS Driver Interface + at least one real provider]
+    └──enhances──> [Public Tracking Portal] (tracking number delivered via SMS)
 
-[Waste Disposal Module]
-    |-- unique --> [Before/After Photo Pair] (cleanup verification)
+[Ticket Export]
+    └──requires──> [Ticket Status Lifecycle] (data must exist before export is useful)
+    └──extends──> [Existing ReportExportService]
 
-[Audit Trail]
-    |-- enhances --> [All 7 Incident Modules]
-    |-- requires --> [spatie/laravel-activitylog]
+[Ticket Dashboard Widget]
+    └──requires──> [Ticket Status Lifecycle] (aggregates need live ticket data)
+    └──extends──> [Existing DashboardController]
 ```
 
 ### Dependency Notes
 
-- **All modules require Auth + RBAC:** No module can be built or tested without authentication and role checks in place. This is the foundation.
-- **All modules require Barangay + Operator reference data:** Every incident form has barangay and operator dropdowns. Seed data must exist before any module can function.
-- **Document Number Service is shared infrastructure:** All 7 modules depend on the auto-numbering service. Build it once, test thoroughly (especially race conditions), then every module uses it.
-- **DataTable + Photo Upload are shared UI components:** Build these generic components first; all 7 modules reuse them. Avoids duplicate work.
-- **Dashboard depends on all modules existing:** Aggregate statistics require data from every module. Dashboard should be built last or built incrementally as modules are added.
-- **Reports depend on module data:** Export logic references module-specific fields. Build reports after the modules they export from.
-- **Violations and Apprehensions share patterns:** Both reference CTPMO enforcers, violation types, plate numbers, and OVR numbers. Build these together to share components and reference data.
+- **Reporter info before ticket creation:** The unified incident entry form must capture reporter name, phone, and source type before a ticket can be created. This form extension is the entry point for the entire ticketing feature set.
+- **Department CRUD before assignment:** The assignment dropdown cannot be populated without a managed department list. Department CRUD must be built first, even if just seeded initially.
+- **Status lifecycle before everything else:** SMS, public portal, and export all depend on ticket status being meaningful. Build the lifecycle state machine first.
+- **SMS driver interface before any provider:** Coding against an interface allows the NullDriver to be used in testing and development without a real SMS account. Real provider (Semaphore/Vonage) plugged in at deploy time.
+- **Public portal is output-only:** The portal has no dependencies on SMS -- it reads tracking number + status. It can be built independently once tickets exist in the DB.
+
+---
 
 ## MVP Definition
 
-### Launch With (v1.0)
+### Launch With (v2.0)
 
-Minimum set to fully replace Excel. All 7 modules are required because operators cannot partially switch -- if even one module is missing, they keep the Excel file open.
+Minimum to convert the CCTV-MES from an incident log into an actionable ticketing system.
 
-- [x] Authentication with RBAC (admin, operator, enforcer roles)
-- [x] User management (admin only)
-- [x] Operator management (teams, badge numbers, shifts)
-- [x] Barangay reference data (18 barangays seeded)
-- [x] Document number auto-generation service
-- [x] CCTV Footage Requests module with approval workflow
-- [x] Traffic Violations with OVR module
-- [x] Traffic Violations without OVR module
-- [x] Vehicular/Emergency Accidents module
-- [x] Formal Apprehensions module
-- [x] Illegal Waste Disposal module (before/after photos)
-- [x] Electrical Incidents module
-- [x] Photo upload with preview and non-deletable evidence rule
-- [x] DataTable with sorting, filtering, pagination on every module
-- [x] Excel export for every module
-- [x] Audit trail on all CRUD operations
-- [x] App layout matching prototype (dark sidebar, light content)
-- [x] Mobile-responsive views for field enforcers
+- [ ] Reporter info fields added to unified incident entry form (name, phone, source type) — entry point for all ticketing features
+- [ ] Department CRUD (admin-managed, active/inactive) — required for assignment
+- [ ] Ticket creation from incident form (tracking number generated, status = Open) — core ticketing concept
+- [ ] Ticket status lifecycle: Open → Assigned → In Progress → Resolved → Closed — must be complete for system to be useful
+- [ ] Ticket assignment by operator (department dropdown) — dispatcher workflow
+- [ ] Responder resolution with required notes — accountability for outcome
+- [ ] Ticket list with status/department/date filtering — operators cannot manage tickets without filtering
+- [ ] Ticket detail view with status timeline — single source of truth per ticket
+- [ ] Public tracking portal (unauthenticated, tracking number lookup) — citizen-facing accountability
+- [ ] Audit trail on all ticket status changes — government compliance (already provided by activitylog)
 
-### Add After Validation (v1.x)
+### Add After Validation (v2.x)
 
-Features to add once core modules are stable and operators have transitioned off Excel.
+Features to add once the core ticketing workflow is proven with real operators.
 
-- [ ] Analytics Dashboard with charts -- add once real data is flowing (operators need 2-4 weeks of data to find the dashboard useful)
-- [ ] Word export for Monthly Accommodation Report -- add after Excel exports prove stable
-- [ ] Annual Summary Report generation -- add before first year-end reporting cycle
-- [ ] Cross-module global search -- add when operators request faster record lookup
-- [ ] Operator performance metrics -- add when admin requests performance visibility
-- [ ] Barangay incident heatmap -- add when city officials request geographic analysis
-- [ ] Historical Excel data migration -- add after data cleaning is complete
+- [ ] SMS notification (operator-triggered, at assignment and resolution) — add when a real SMS provider is contracted; NullDriver ships in v2.0
+- [ ] Ticket dashboard widget — add after 2 weeks of ticket data exists to show meaningful numbers
+- [ ] Ticket export (Excel) — add when Division Head requests reporting
+- [ ] Source type breakdown in dashboard — add alongside ticket dashboard widget
+- [ ] Department performance view — add when Division Head needs inter-department reporting
 
-### Future Consideration (v2+)
+### Future Consideration (v3+)
 
-Features to defer until the system is the established source of truth.
+Features to defer until ticketing workflow is the established norm.
 
-- [ ] Real-time notifications (Inertia polling or WebSocket) -- defer until operators articulate specific notification needs
-- [ ] Dashboard auto-refresh -- defer until dashboard is built and users want live updates
-- [ ] PWA manifest for mobile home screen icon -- defer until enforcers request it
-- [ ] Additional report templates based on user feedback
-- [ ] Bulk operations (mass update, batch close) -- defer until volume justifies it
-- [ ] Data archival and retention policies -- defer until storage approaches limits
+- [ ] SMS auto-triggers on status change — assess after manual SMS proves useful
+- [ ] Ticket SLA / age alerting — add when city management formalizes response time requirements
+- [ ] Department routing rules — add if ticket volume exceeds manual assignment practicality
+- [ ] Public complaint intake form — add only if the Division Head decides to open a public intake channel
+
+---
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Auth + RBAC + User/Operator Management | HIGH | MEDIUM | P1 |
-| Barangay seeder + reference data | HIGH | LOW | P1 |
-| Document number service | HIGH | MEDIUM | P1 |
-| App layout (sidebar + responsive) | HIGH | MEDIUM | P1 |
-| DataTable component (reusable) | HIGH | MEDIUM | P1 |
-| Photo upload component (reusable) | HIGH | MEDIUM | P1 |
-| CCTV Requests module (most complex) | HIGH | HIGH | P1 |
-| Traffic Violations w/ OVR module | HIGH | MEDIUM | P1 |
-| Traffic Violations w/o OVR module | HIGH | LOW | P1 |
-| Vehicular Accidents module | HIGH | MEDIUM | P1 |
-| Formal Apprehensions module | HIGH | MEDIUM | P1 |
-| Waste Disposal module | HIGH | MEDIUM | P1 |
-| Electrical Incidents module | HIGH | LOW | P1 |
-| Excel export per module | HIGH | MEDIUM | P1 |
-| Audit trail (spatie/activitylog) | HIGH | LOW | P1 |
-| Analytics Dashboard | MEDIUM | HIGH | P2 |
-| Word export (Monthly Report) | MEDIUM | HIGH | P2 |
-| Cross-module search | MEDIUM | MEDIUM | P2 |
-| Operator performance metrics | MEDIUM | MEDIUM | P2 |
-| Barangay heatmap | MEDIUM | LOW | P2 |
-| Annual Summary Report | LOW | MEDIUM | P3 |
-| Historical data migration | MEDIUM | HIGH | P3 |
-| Real-time notifications | LOW | HIGH | P3 |
-| PWA manifest | LOW | LOW | P3 |
+| Reporter info fields (form extension) | HIGH | MEDIUM | P1 |
+| Department CRUD | HIGH | LOW | P1 |
+| Ticket creation + tracking number | HIGH | MEDIUM | P1 |
+| Ticket status lifecycle | HIGH | MEDIUM | P1 |
+| Ticket assignment by operator | HIGH | LOW | P1 |
+| Responder resolution with notes | HIGH | LOW | P1 |
+| Ticket list with filtering | HIGH | MEDIUM | P1 |
+| Ticket detail view + timeline | HIGH | MEDIUM | P1 |
+| Public tracking portal | HIGH | MEDIUM | P1 |
+| Audit trail on ticket changes | HIGH | LOW | P1 (activitylog already installed) |
+| SMS notification (operator-triggered) | MEDIUM | HIGH | P2 |
+| Ticket dashboard widget | MEDIUM | MEDIUM | P2 |
+| Ticket export (Excel) | MEDIUM | LOW | P2 |
+| Source type dashboard breakdown | LOW | LOW | P2 |
+| Department performance view | LOW | MEDIUM | P3 |
+| In-progress status update by responder | LOW | LOW | P2 |
 
 **Priority key:**
-- P1: Must have for launch -- operators cannot switch from Excel without these
-- P2: Should have within first month -- significantly improves value over Excel
-- P3: Nice to have, add based on user demand
+- P1: Must have for v2.0 launch — ticketing system cannot function without these
+- P2: Should have within v2.x — meaningfully improves operational value, add once P1 stable
+- P3: Nice to have — add based on Division Head request
+
+---
 
 ## Competitor Feature Analysis
 
-This is not a commercial product competing in a market. It replaces an internal Excel workflow. The relevant comparison is against the Excel baseline and against similar Philippine LGU systems.
+The relevant comparisons are not commercial competitors but reference implementations of government
+ticketing systems. These inform what operators and city officials will expect.
 
-| Feature | Excel (Current) | eGovPH / MMDA Systems | CCTV-MES (Our Approach) |
-|---------|----------------|----------------------|------------------------|
-| Incident logging | Manual entry in cells; no validation | API-driven; not accessible to LGUs directly | Structured forms with validation, dropdowns, auto-numbering |
-| Photo evidence | Attached in comments or separate folders | Photo capture in mobile apps | Inline upload with preview, non-deletable after submission, organized by module/year/month |
-| Document numbering | Manual; error-prone; duplicates occur | System-generated UOVRs | Auto-generated with DB-level locking; module-specific suffixes |
-| Multi-user access | File locking; one editor at a time | Multi-tenant web platform | Concurrent access for 14+ operators via session-based auth |
-| Reporting | Manual chart creation; copy-paste between sheets | Automated reports via central platform | Pre-built Excel/Word exports respecting active filters |
-| Role-based access | No access control; anyone with the file can edit | Role-based with department segregation | 3 roles with granular permission matrix; policies on every model |
-| Audit trail | None; changes are untraceable | System-level logging | Per-field change tracking via spatie/activitylog; IP + timestamp + user |
-| Search and filter | Excel filter/find (limited to one tab) | Cross-system search (limited to connected systems) | Server-side filtering by date, type, barangay, operator, status across all modules |
-| Mobile access | Not practical on mobile | Mobile-first apps | Desktop-first with responsive mobile views for field enforcers |
-| Analytics | Manual chart creation | Centralized dashboards | Auto-generated dashboard with summary cards, charts, and trend analysis |
+| Feature | Philadelphia 311 | 8888 PH Citizens' Complaint | Open311 Standard | CCTV-MES v2.0 Approach |
+|---------|-------------------|---------------------------|-----------------|------------------------|
+| Ticket creation | Web form, phone, app | Web form, phone, SMS, social media | API-driven from any channel | Operator-logged via existing incident form, source type recorded |
+| Tracking number | System-generated reference | Confirmation number sent to reporter | Service request ID | Auto-generated `TKT-YYYYMMDD-NNNN`, communicated via SMS |
+| Status lifecycle | Open → In Progress → Closed | Filed → Under Review → Resolved | Open → In Progress → Closed | Open → Assigned → In Progress → Resolved → Closed (adds explicit assignment step for operator accountability) |
+| Assignment | Auto-routed by service type to department | Routed to relevant agency | Automatic or manual | Manual by operator — appropriate for CCTV Division's 14-operator single-division context |
+| Public lookup | Tracking number + email lookup, no account required | Reference number lookup at 8888.gov.ph | Status endpoint in GeoReport v2 | Unauthenticated `/track` page, tracking number only |
+| Reporter notification | Email on status change | SMS or email | Varies by implementation | Operator-triggered SMS (not automatic), avoids SMS floods |
+| Citizen intake | Public web form, phone | Multiple channels | Multiple channels | Operator-logged only (no public intake form in v2.0) |
+| Department routing | Automatic rule-based | Agency-level routing | Automatic | Manual assignment dropdown |
+| Resolution notes | Internal only | Agency fills resolution | Varies | Required text field, minimum 20 chars, stored permanently |
+| Audit trail | Internal system logs | Government audit requirements | Varies | spatie/laravel-activitylog, all transitions logged |
+
+---
 
 ## Sources
 
-- [Navotas CCTV-MES Dev Spec](/docs/CCTV_MES_Dev_Spec.md) -- PRIMARY source for all module definitions, schema, and business rules
-- [Navotas CCTV-MES PROJECT.md](/.planning/PROJECT.md) -- Project context, constraints, and key decisions
-- [CivicPlus Code Enforcement Software](https://www.civicplus.com/community-development/code-enforcement-software/) -- Municipal violation tracking feature patterns
-- [GovPilot Code Enforcement](https://www.govpilot.com/code-enforcement-software/) -- Government enforcement workflow patterns
-- [Axon Digital Evidence Management Guide](https://www.axon.com/resources/digital-evidence-management-guide) -- Photo evidence chain of custody best practices
-- [Police1 - 16 DEMS Features](https://www.police1.com/chiefs-sheriffs/articles/16-features-to-look-for-in-a-digital-evidence-management-system-dems-34OPR6vui29EJx2z/) -- Evidence management system feature expectations
-- [Philippine eGovPH Traffic Violations](https://pco.gov.ph/news_releases/motorists-can-check-traffic-violations-via-egovph-dict/) -- Philippine government traffic violation system context
-- [No Contact Apprehension Policy - Wikipedia](https://en.wikipedia.org/wiki/No_Contact_Apprehension_Policy) -- Philippine NCAP enforcement context
-- [Caspio Excel to Web Migration](https://www.caspio.com/blog/excel-to-web-data-migration-best-practices/) -- Excel-to-web transition best practices
-- [InScope Audit Trail Requirements](https://www.inscopehq.com/post/audit-trail-requirements-guidelines-for-compliance-and-best-practices) -- Government audit trail compliance patterns
+- [Philadelphia 311 — Track a Service Request](https://www.phila.gov/services/property-lots-housing/track-a-service-request-with-311/) — public lookup portal design reference
+- [Open311 GeoReport v2 Standard](https://wiki.open311.org/GeoReport_v2/) — service request lifecycle standard (open, in_progress, closed)
+- [8888 Philippines Citizens' Complaint Center](https://www.opengovpartnership.org/members/philippines/commitments/PH0047/) — Philippine government complaint system context
+- [my311.ph](https://my311.ph/) — local Philippine 311 implementation patterns
+- [OpenGov 311 Request Management](https://opengov.com/products/government-app-library/311-request-management/) — department routing and tracking features
+- [Citizenserve 311 Request Tracking](https://www.citizenserve.com/request-tracking-software/311-request-tracking/) — public lookup and tracking number patterns
+- [GOGov Mass Citizen Notifications](https://www.gogovapps.com/notifications) — government SMS notification patterns
+- [Atlassian Incident Management Lifecycle](https://www.atlassian.com/incident-management) — status lifecycle and resolution note best practices
+- [Invgate Ticketing System Guide](https://blog.invgate.com/ticketing-system) — table stakes feature baseline for 2026
+- [GovPilot Complaint Management](https://www.govpilot.com/blog/complaint-management-software-guide-how-to-improve-citizen-engagement) — why citizen tracking fails without proper software
+- [Navotas CCTV-MES PROJECT.md](.planning/PROJECT.md) — validated requirements for v2.0 milestone
 
 ---
-*Feature research for: Government CCTV Incident Monitoring & Enforcement (Excel-to-Web Replacement)*
-*Researched: 2026-03-07*
+*Feature research for: Government Incident Ticketing & Processing (v2.0 milestone)*
+*Researched: 2026-03-16*
