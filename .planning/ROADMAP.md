@@ -49,11 +49,11 @@
   2. Admin can edit an existing department's details
   3. Admin can activate or deactivate a department (deactivated departments do not appear in assignment dropdowns)
   4. Department list page shows all departments with status, sortable and filterable via DataTable
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 15-01: TBD
-- [ ] 15-02: TBD
+- [ ] 15-01-PLAN.md — Backend: Department model, migration, factory, controller, form requests, routes, and feature tests
+- [ ] 15-02-PLAN.md — Frontend: TypeScript type, Vue page with DataTable/Dialog modals, and sidebar navigation entry
 
 ### Phase 16: Ticket Data Model & Service Layer
 **Goal**: Complete backend data layer for ticketing -- schema, models, services, and pluggable SMS abstraction -- verified by tests before any UI work
@@ -159,7 +159,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 12. Login Page Redesign | v1.0 | 1/1 | Complete | 2026-03-08 |
 | 13. Viewer Role | v1.0 | 2/2 | Complete | 2026-03-08 |
 | 14. Mobile Card View | v1.0 | 2/2 | Complete | 2026-03-08 |
-| 15. Department Admin CRUD | v2.0 | 0/2 | Not started | - |
+| 15. Department Admin CRUD | v2.0 | 0/2 | Planning | - |
 | 16. Ticket Data Model & Service Layer | v2.0 | 0/3 | Not started | - |
 | 17. Incident Form Extension | v2.0 | 0/2 | Not started | - |
 | 18. Ticket Management UI | v2.0 | 0/4 | Not started | - |
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after v2.0 roadmap creation*
+*Last updated: 2026-03-16 after Phase 15 planning*
