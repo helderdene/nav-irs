@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\TicketStatus;
+use App\Models\Department;
+use App\Models\Ticket;
+use App\Models\TicketStatusHistory;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class TicketService
+{
+    public function __construct(
+        protected TrackingNumberService $trackingNumberService,
+    ) {}
+
+    /**
+     * Create a ticket linked to an incident model.
+     */
+    public function create(Model $incident, array $data, User $actor): Ticket
+    {
+        return DB::transaction(function () use ($incident, $data, $actor) {
+            $ticket = Ticket::create([
+                'tracking_number' => $this->trackingNumberService->generate(),
+                'ticketable_type' => $incident->getMorphClass(),
+                'ticketable_id' => $incident->getKey(),
+                'reporter_name' => $data['reporter_name'] ?? null,
+                'reporter_phone' => $data['reporter_phone'] ?? null,
+                'source_type' => $data['source_type'],
+                'status' => TicketStatus::Open,
+                'created_by' => $actor->id,
+            ]);
+
+            TicketStatusHistory::create([
+                'ticket_id' => $ticket->id,
+                'from_status' => null,
+                'to_status' => TicketStatus::Open->value,
+                'note' => 'Ticket created',
+                'changed_by' => $actor->id,
+            ]);
+
+            return $ticket;
+        });
+    }
+
+    /**
+     * Transition a ticket to a new status with validation.
+     *
+     * @throws ValidationException
+     */
+    public function transition(Ticket $ticket, TicketStatus $newStatus, User $actor, ?string $note = null): Ticket
+    {
+        if (! $ticket->status->canTransitionTo($newStatus)) {
+            throw ValidationException::withMessages([
+                'status' => "Cannot transition from {$ticket->status->value} to {$newStatus->value}.",
+            ]);
+        }
+
+        if ($newStatus === TicketStatus::Resolved && empty($note)) {
+            throw ValidationException::withMessages([
+                'note' => 'Resolution notes are required when resolving a ticket.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($ticket, $newStatus, $actor, $note) {
+            $oldStatus = $ticket->status;
+
+            $updateData = ['status' => $newStatus];
+
+            match ($newStatus) {
+                TicketStatus::Assigned => $updateData['assigned_at'] = now(),
+                TicketStatus::Resolved => $updateData += ['resolved_at' => now(), 'resolution_notes' => $note],
+                TicketStatus::Closed => $updateData['closed_at'] = now(),
+                default => null,
+            };
+
+            $ticket->update($updateData);
+
+            TicketStatusHistory::create([
+                'ticket_id' => $ticket->id,
+                'from_status' => $oldStatus->value,
+                'to_status' => $newStatus->value,
+                'note' => $note,
+                'changed_by' => $actor->id,
+            ]);
+
+            return $ticket->fresh();
+        });
+    }
+
+    /**
+     * Assign a ticket to a department (auto-transitions Open -> Assigned).
+     */
+    public function assignDepartment(Ticket $ticket, Department $department, User $actor): Ticket
+    {
+        $ticket->update(['department_id' => $department->id]);
+
+        if ($ticket->status === TicketStatus::Open) {
+            return $this->transition($ticket, TicketStatus::Assigned, $actor, 'Assigned to '.$department->name);
+        }
+
+        return $ticket->fresh();
+    }
+}

@@ -21,6 +21,13 @@ class TicketStatusHistory extends Model
      */
     public $timestamps = false;
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $model) {
+            $model->created_at ??= now();
+        });
+    }
+
     /**
      * The table associated with the model.
      *
