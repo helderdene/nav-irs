@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -26,7 +27,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
         $this->registerGates();
+    }
+
+    /**
+     * Configure the polymorphic morph map for ticketable models.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'cctv_request' => \App\Models\CctvRequest::class,
+            'violation' => \App\Models\Violation::class,
+            'accident' => \App\Models\Accident::class,
+            'apprehension' => \App\Models\Apprehension::class,
+            'waste_disposal' => \App\Models\WasteDisposal::class,
+            'electrical_incident' => \App\Models\ElectricalIncident::class,
+        ]);
     }
 
     /**
