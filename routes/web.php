@@ -86,6 +86,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('admin/barangays/{barangay}', [Admin\BarangayController::class, 'update'])->name('admin.barangays.update');
         Route::delete('admin/barangays/{barangay}', [Admin\BarangayController::class, 'destroy'])->name('admin.barangays.destroy');
 
+        Route::get('admin/departments', [Admin\DepartmentController::class, 'index'])->name('admin.departments.index');
+        Route::post('admin/departments', [Admin\DepartmentController::class, 'store'])->name('admin.departments.store');
+        Route::put('admin/departments/{department}', [Admin\DepartmentController::class, 'update'])->name('admin.departments.update');
+
         Route::get('admin/audit-log', [Admin\AuditLogController::class, 'index'])->name('admin.audit-log.index');
     });
 });
