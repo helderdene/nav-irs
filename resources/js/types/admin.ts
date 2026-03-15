@@ -29,6 +29,17 @@ export interface AdminBarangay {
     created_at: string;
 }
 
+export interface AdminDepartment {
+    id: number;
+    name: string;
+    abbreviation: string;
+    phone: string | null;
+    head_name: string | null;
+    description: string | null;
+    is_active: boolean;
+    created_at: string;
+}
+
 export interface AuditLogEntry {
     id: number;
     log_name: string;

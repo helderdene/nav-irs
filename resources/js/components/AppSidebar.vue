@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
     AlertTriangle,
+    Building2,
     FileText,
     LayoutGrid,
     MapPin,
@@ -122,6 +123,12 @@ const allSections: NavSection[] = [
                 title: 'Barangays',
                 href: '/admin/barangays',
                 icon: MapPin,
+                permissions: ['admin'],
+            },
+            {
+                title: 'Departments',
+                href: '/admin/departments',
+                icon: Building2,
                 permissions: ['admin'],
             },
             {
