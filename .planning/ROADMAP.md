@@ -65,12 +65,12 @@ Plans:
   3. Every status change is recorded in ticket_status_history with actor, timestamp, and optional note, and logged in the audit trail
   4. SMS sends go through a pluggable driver interface; LogSmsDriver logs messages in development without external dependencies
   5. All behaviors verified by feature tests exercising TicketService directly
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 16-01: TBD
-- [ ] 16-02: TBD
-- [ ] 16-03: TBD
+- [ ] 16-01-PLAN.md — Schema, enums, models, factories, and morph map registration (Wave 1)
+- [ ] 16-02-PLAN.md — TrackingNumberService, TicketService, and feature tests (Wave 2)
+- [ ] 16-03-PLAN.md — SmsDriverInterface, LogSmsDriver, SmsService, config, and feature tests (Wave 2)
 
 ### Phase 17: Incident Form Extension
 **Goal**: Operators can capture reporter information and create a ticket when logging an incident through the unified form
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after Phase 15 planning*
+*Last updated: 2026-03-16 after Phase 16 planning*
