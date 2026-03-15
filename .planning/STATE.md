@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: defining_requirements
+status: ready_to_plan
 stopped_at: null
 last_updated: "2026-03-16T00:00:00.000Z"
-last_activity: 2026-03-16 -- Milestone v2.0 started
+last_activity: 2026-03-16 -- Roadmap created (6 phases, 15 plans)
 progress:
-  total_phases: 0
+  total_phases: 6
   completed_phases: 0
-  total_plans: 0
+  total_plans: 15
   completed_plans: 0
   percent: 0
 ---
@@ -20,15 +20,15 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-03-16)
 
-**Core value:** CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than Excel, with enforced data consistency and automated document numbering. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v2.0 Incident Ticketing & Processing
+**Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
+**Current focus:** Phase 15 - Department Admin CRUD
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-16 — Milestone v2.0 started
+Phase: 15 of 20 (Department Admin CRUD) -- first phase of v2.0
+Plan: 0 of 2 in current phase
+Status: Ready to plan
+Last activity: 2026-03-16 -- Roadmap created for v2.0 (6 phases, 15 plans)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -38,6 +38,11 @@ Progress: [░░░░░░░░░░] 0%
 - Total plans completed: 33
 - Average duration: 7min
 - Total execution time: ~3.9 hours
+
+**v2.0:**
+- Total plans completed: 0
+- Average duration: --
+- Total execution time: --
 
 ## Accumulated Context
 
@@ -50,10 +55,10 @@ Recent decisions affecting current work:
 - [v2.0]: Public portal is track-only (no public submission)
 - [v2.0]: Operator manually assigns tickets to departments
 - [v2.0]: Department/responder list is CRUD-managed by admin
-- [v2.0]: Ticket lifecycle: Open → Assigned → In Progress → Resolved → Closed
-- [v2.0]: Responder provides resolution notes only (no photos/structured)
+- [v2.0]: Ticket lifecycle: Open -> Assigned -> In Progress -> Resolved -> Closed
 - [v2.0]: SMS notifications via pluggable driver (provider TBD)
-- [v2.0]: Tracking number auto-generated per ticket for public lookup
+- [v2.0]: Tracking number uses non-sequential random token (not DocumentNumberService pattern)
+- [v2.0]: Polymorphic ticket model (ticketable morph, not nullable FKs)
 
 ### Pending Todos
 
@@ -61,14 +66,15 @@ None yet.
 
 ### Roadmap Evolution
 
-(New milestone — no roadmap changes yet)
+- 2026-03-16: v2.0 roadmap created -- 6 phases (15-20), 15 plans, 17 requirements mapped
 
 ### Blockers/Concerns
 
-None yet.
+- SMS provider selection is TBD -- does not block phases 15-19 (LogSmsDriver unblocks), but Phase 20 cannot start without a provider choice
+- Enforcer ticket visibility scope (all tickets vs only assigned) -- clarify before Phase 18 planning
 
 ## Session Continuity
 
 Last session: 2026-03-16
-Stopped at: Milestone v2.0 initialization
+Stopped at: Roadmap created for v2.0
 Resume file: None

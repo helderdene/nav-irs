@@ -78,29 +78,29 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TKTC-01 | — | Pending |
-| TKTC-02 | — | Pending |
-| TKTC-03 | — | Pending |
-| TKTC-04 | — | Pending |
-| ASGN-01 | — | Pending |
-| ASGN-02 | — | Pending |
-| ASGN-03 | — | Pending |
-| ASGN-04 | — | Pending |
-| ASGN-05 | — | Pending |
-| TKUI-01 | — | Pending |
-| TKUI-02 | — | Pending |
-| TKUI-03 | — | Pending |
-| TKUI-04 | — | Pending |
-| PRTL-01 | — | Pending |
-| PRTL-02 | — | Pending |
-| NOTF-01 | — | Pending |
-| NOTF-02 | — | Pending |
+| TKTC-01 | Phase 17 | Pending |
+| TKTC-02 | Phase 16 | Pending |
+| TKTC-03 | Phase 16 | Pending |
+| TKTC-04 | Phase 16 | Pending |
+| ASGN-01 | Phase 15 | Pending |
+| ASGN-02 | Phase 18 | Pending |
+| ASGN-03 | Phase 18 | Pending |
+| ASGN-04 | Phase 18 | Pending |
+| ASGN-05 | Phase 18 | Pending |
+| TKUI-01 | Phase 18 | Pending |
+| TKUI-02 | Phase 18 | Pending |
+| TKUI-03 | Phase 18 | Pending |
+| TKUI-04 | Phase 18 | Pending |
+| PRTL-01 | Phase 19 | Pending |
+| PRTL-02 | Phase 19 | Pending |
+| NOTF-01 | Phase 20 | Pending |
+| NOTF-02 | Phase 16 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 17 total
-- Mapped to phases: 0
-- Unmapped: 17 ⚠️
+- Mapped to phases: 17
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-16 after initial definition*
+*Last updated: 2026-03-16 after roadmap creation (traceability populated)*
