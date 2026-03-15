@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: completed
-stopped_at: Phase 16 context gathered
-last_updated: "2026-03-15T19:47:45.081Z"
-last_activity: 2026-03-16 -- Completed 15-02 Department admin frontend
+status: in_progress
+stopped_at: Completed 16-01-PLAN.md
+last_updated: "2026-03-15T20:13:37Z"
+last_activity: 2026-03-16 -- Completed 16-01 Ticket data model
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_plans: 3
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 15 Complete - Ready for Phase 16 (Ticket Models & Schema)
+**Current focus:** Phase 16 - Ticket Data Model & Service Layer (Plan 01 complete, 02-03 remaining)
 
 ## Current Position
 
-Phase: 15 of 20 (Department Admin CRUD) -- first phase of v2.0
-Plan: 2 of 2 in current phase (COMPLETE)
-Status: Phase 15 Complete
-Last activity: 2026-03-16 -- Completed 15-02 Department admin frontend
+Phase: 16 of 20 (Ticket Data Model & Service Layer)
+Plan: 1 of 3 in current phase
+Status: In Progress
+Last activity: 2026-03-16 -- Completed 16-01 Ticket data model
 
-Progress: [██████████] 100%
+Progress: [███-------] 33%
 
 ## Performance Metrics
 
@@ -40,14 +40,15 @@ Progress: [██████████] 100%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: 4min
-- Total execution time: 8min
+- Total execution time: 12min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 15 | 01 | 5min | 1 | 9 |
 | 15 | 02 | 3min | 2 | 3 |
+| 16 | 01 | 4min | 2 | 12 |
 
 ## Accumulated Context
 
@@ -66,6 +67,7 @@ Recent decisions affecting current work:
 - [v2.0]: Polymorphic ticket model (ticketable morph, not nullable FKs)
 - [15-01]: Department CRUD has no destroy route -- deactivate only via is_active toggle
 - [Phase 15]: No delete button for departments -- deactivate only via is_active toggle
+- [16-01]: Expanded enforceMorphMap to all 13 models (not just incident models) to support Spatie activity log morph columns
 
 ### Pending Todos
 
@@ -82,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T19:47:45.078Z
-Stopped at: Phase 16 context gathered
-Resume file: .planning/phases/16-ticket-data-model-service-layer/16-CONTEXT.md
+Last session: 2026-03-15T20:13:37Z
+Stopped at: Completed 16-01-PLAN.md
+Resume file: .planning/phases/16-ticket-data-model-service-layer/16-01-SUMMARY.md

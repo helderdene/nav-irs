@@ -10,9 +10,9 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 ### Ticket Core
 
 - [ ] **TKTC-01**: Operator can capture reporter info (name, phone, source type) when creating an incident
-- [ ] **TKTC-02**: System generates a unique tracking number when an incident becomes a ticket
-- [ ] **TKTC-03**: Ticket progresses through lifecycle: Open → Assigned → In Progress → Resolved → Closed
-- [ ] **TKTC-04**: All ticket status changes are logged in the audit trail with user, timestamp, and notes
+- [x] **TKTC-02**: System generates a unique tracking number when an incident becomes a ticket
+- [x] **TKTC-03**: Ticket progresses through lifecycle: Open → Assigned → In Progress → Resolved → Closed
+- [x] **TKTC-04**: All ticket status changes are logged in the audit trail with user, timestamp, and notes
 
 ### Assignment & Resolution
 
@@ -37,7 +37,7 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 ### Notifications
 
 - [ ] **NOTF-01**: Operator can send SMS to reporter from ticket detail page (manual trigger)
-- [ ] **NOTF-02**: SMS system uses pluggable driver interface (NullDriver for dev, real provider swapped at deploy)
+- [x] **NOTF-02**: SMS system uses pluggable driver interface (NullDriver for dev, real provider swapped at deploy)
 
 ## Future Requirements
 
@@ -79,9 +79,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TKTC-01 | Phase 17 | Pending |
-| TKTC-02 | Phase 16 | Pending |
-| TKTC-03 | Phase 16 | Pending |
-| TKTC-04 | Phase 16 | Pending |
+| TKTC-02 | Phase 16 | Complete |
+| TKTC-03 | Phase 16 | Complete |
+| TKTC-04 | Phase 16 | Complete |
 | ASGN-01 | Phase 15 | Complete |
 | ASGN-02 | Phase 18 | Pending |
 | ASGN-03 | Phase 18 | Pending |
@@ -94,7 +94,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRTL-01 | Phase 19 | Pending |
 | PRTL-02 | Phase 19 | Pending |
 | NOTF-01 | Phase 20 | Pending |
-| NOTF-02 | Phase 16 | Pending |
+| NOTF-02 | Phase 16 | Complete |
 
 **Coverage:**
 - v2.0 requirements: 17 total

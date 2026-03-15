@@ -160,7 +160,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 13. Viewer Role | v1.0 | 2/2 | Complete | 2026-03-08 |
 | 14. Mobile Card View | v1.0 | 2/2 | Complete | 2026-03-08 |
 | 15. Department Admin CRUD | 2/2 | Complete    | 2026-03-15 | - |
-| 16. Ticket Data Model & Service Layer | v2.0 | 0/3 | Not started | - |
+| 16. Ticket Data Model & Service Layer | 1/3 | In Progress|  | - |
 | 17. Incident Form Extension | v2.0 | 0/2 | Not started | - |
 | 18. Ticket Management UI | v2.0 | 0/4 | Not started | - |
 | 19. Public Tracking Portal | v2.0 | 0/2 | Not started | - |
