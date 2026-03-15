@@ -2,11 +2,11 @@
 
 ## What This Is
 
-A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It covers 7 monitoring categories — footage requests, traffic violations (with/without OVR), vehicular accidents, formal apprehensions, illegal waste disposal, and electrical incidents — with 4-role access control, automated document numbering, photo evidence management, analytics dashboards, styled report exports, and mobile card views for field enforcers. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI matching the approved HTML prototype.
+A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It covers 7 monitoring categories — footage requests, traffic violations (with/without OVR), vehicular accidents, formal apprehensions, illegal waste disposal, and electrical incidents — with 4-role access control, automated document numbering, photo evidence management, analytics dashboards, styled report exports, and mobile card views for field enforcers. v2.0 adds incident ticketing and processing: reports from CCTV, public, responders, and barangay personnel become trackable tickets assigned to departments, with status lifecycle, SMS notifications, and a public tracking portal. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI matching the approved HTML prototype.
 
 ## Core Value
 
-CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than the current Excel workflow, with enforced data consistency and automated document numbering.
+CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than the current Excel workflow, with enforced data consistency and automated document numbering. Incident reports become actionable tickets that are tracked from report to resolution.
 
 ## Requirements
 
@@ -40,7 +40,14 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 
 ### Active
 
-(No active requirements — next milestone not yet planned)
+- [ ] Incident ticketing system — extend incident form with reporter info, source type, and ticket creation
+- [ ] Department/responder CRUD — admin-managed list of assignable departments
+- [ ] Ticket assignment — operator manually assigns tickets to departments/responders
+- [ ] Ticket lifecycle — Open → Assigned → In Progress → Resolved → Closed status flow
+- [ ] Responder resolution — assigned personnel update status and add resolution notes
+- [ ] SMS notifications — operator notifies reporter via SMS (pluggable driver, provider TBD)
+- [ ] Public tracking portal — unauthenticated page where reporter enters tracking number to check status
+- [ ] Tracking number generation — auto-generated unique tracking number per ticket
 
 ### Out of Scope
 
@@ -55,7 +62,7 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 
 ## Context
 
-- **Current state:** v1.0 shipped. 54,895 LOC (22,506 PHP / 17,870 Vue / 14,519 TypeScript). 14 phases, 33 plans, 200 commits. Full CCTV-MES system operational with all 7 modules, dashboard, reports, admin tools, and mobile card views.
+- **Current state:** v1.0 shipped (2026-03-08). 54,895 LOC. Full CCTV-MES system operational with all 7 modules, dashboard, reports, admin tools, and mobile card views. v2.0 focus: incident ticketing & processing module.
 - **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users on mobile), LGU Administrative Officials (viewers), City IT Department (maintainers).
 - **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS v4, TanStack Table, Chart.js, PhpSpreadsheet, DomPDF, spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary.
 - **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.4+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
@@ -85,5 +92,18 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 | Viewer role added post-planning | LGU officials need monitoring access without write permissions | ✓ Good — deny-first policy pattern |
 | Mobile card views for enforcers | Table rows unusable on 375px screens; cards show key fields | ✓ Good — DataTable #card slot reusable |
 
+## Current Milestone: v2.0 Incident Ticketing & Processing
+
+**Goal:** Add incident ticketing and processing so reports from any source (CCTV, public, responders, barangay) become trackable tickets assigned to departments, with lifecycle management, SMS notifications, and a public tracking portal.
+
+**Target features:**
+- Extend unified incident form with reporter info and ticket creation
+- Department/responder CRUD for assignment targets
+- Operator-driven ticket assignment
+- Ticket status lifecycle (Open → Assigned → In Progress → Resolved → Closed)
+- Responder resolution with notes
+- SMS notifications to reporters (pluggable driver)
+- Public tracking portal (tracking number lookup, no auth required)
+
 ---
-*Last updated: 2026-03-08 after v1.0 milestone*
+*Last updated: 2026-03-16 after v2.0 milestone initialization*
