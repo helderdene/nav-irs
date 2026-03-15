@@ -1,0 +1,106 @@
+# Requirements: CCTV-MES v2.0 Incident Ticketing & Processing
+
+**Defined:** 2026-03-16
+**Core Value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
+
+## v2.0 Requirements
+
+Requirements for v2.0 milestone. Each maps to roadmap phases.
+
+### Ticket Core
+
+- [ ] **TKTC-01**: Operator can capture reporter info (name, phone, source type) when creating an incident
+- [ ] **TKTC-02**: System generates a unique tracking number when an incident becomes a ticket
+- [ ] **TKTC-03**: Ticket progresses through lifecycle: Open → Assigned → In Progress → Resolved → Closed
+- [ ] **TKTC-04**: All ticket status changes are logged in the audit trail with user, timestamp, and notes
+
+### Assignment & Resolution
+
+- [ ] **ASGN-01**: Admin can create, edit, activate/deactivate departments via CRUD interface
+- [ ] **ASGN-02**: Operator can assign a ticket to a department from dropdown
+- [ ] **ASGN-03**: Assigned responder can update ticket status to In Progress
+- [ ] **ASGN-04**: Assigned responder can resolve a ticket with required resolution notes
+- [ ] **ASGN-05**: Admin can view department performance (tickets assigned/resolved, avg resolution time)
+
+### Ticket UI
+
+- [ ] **TKUI-01**: Operator can view ticket list with filtering by status, department, date range, and incident type
+- [ ] **TKUI-02**: Operator can view ticket detail page with full info and status change timeline
+- [ ] **TKUI-03**: Operator can export filtered ticket list to Excel
+- [ ] **TKUI-04**: Dashboard shows ticket summary widget (open/assigned/in-progress counts, avg resolution time)
+
+### Public Portal
+
+- [ ] **PRTL-01**: Reporter can check ticket status on public page by entering tracking number (no login required)
+- [ ] **PRTL-02**: Public portal shows only safe info (incident type, date, status, last updated) — no PII or internal data
+
+### Notifications
+
+- [ ] **NOTF-01**: Operator can send SMS to reporter from ticket detail page (manual trigger)
+- [ ] **NOTF-02**: SMS system uses pluggable driver interface (NullDriver for dev, real provider swapped at deploy)
+
+## Future Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Analytics
+
+- **ANLY-01**: Source type breakdown in dashboard (CCTV vs public vs responder vs barangay)
+
+### Automation
+
+- **AUTO-01**: Auto-triggered SMS on status transitions (after manual SMS proves useful)
+- **AUTO-02**: Department routing rules for auto-assignment (if ticket volume justifies)
+
+### Public Intake
+
+- **PINT-01**: Public complaint submission form (if Division Head opens a public intake channel)
+
+### SLA
+
+- **SLA-01**: Ticket age alerting (flag overdue tickets based on configurable thresholds)
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Citizen account creation | Anonymous tracking via number is sufficient; registration adds friction for one-time reporters |
+| Automatic SMS on every status change | SMS floods, no consent mechanism, per-message cost — operator-triggered is safer |
+| Auto-assignment routing rules | 14-operator single-division context; manual assignment is faster and more accountable |
+| Canned response templates | Government records require specific documentation, not boilerplate |
+| Real-time WebSocket push | Responders in low-connectivity areas; SMS + polling sufficient |
+| Multi-department assignment | Complicates lifecycle (who resolves?); single primary dept with internal notes |
+| Public complaint submission | No workflow to triage anonymous reports; intake stays operator-driven |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TKTC-01 | — | Pending |
+| TKTC-02 | — | Pending |
+| TKTC-03 | — | Pending |
+| TKTC-04 | — | Pending |
+| ASGN-01 | — | Pending |
+| ASGN-02 | — | Pending |
+| ASGN-03 | — | Pending |
+| ASGN-04 | — | Pending |
+| ASGN-05 | — | Pending |
+| TKUI-01 | — | Pending |
+| TKUI-02 | — | Pending |
+| TKUI-03 | — | Pending |
+| TKUI-04 | — | Pending |
+| PRTL-01 | — | Pending |
+| PRTL-02 | — | Pending |
+| NOTF-01 | — | Pending |
+| NOTF-02 | — | Pending |
+
+**Coverage:**
+- v2.0 requirements: 17 total
+- Mapped to phases: 0
+- Unmapped: 17 ⚠️
+
+---
+*Requirements defined: 2026-03-16*
+*Last updated: 2026-03-16 after initial definition*
