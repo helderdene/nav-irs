@@ -35,7 +35,7 @@
 - [x] **Phase 16: Ticket Data Model & Service Layer** - Schema, models, services, and SMS driver abstraction for the entire ticketing backend (completed 2026-03-15)
 - [x] **Phase 17: Incident Form Extension** - Reporter info capture and ticket creation integrated into the unified incident form (completed 2026-03-16)
 - [x] **Phase 18: Ticket Management UI** - Operator ticket queue, assignment workflow, responder resolution, exports, and dashboard widget (completed 2026-03-16)
-- [ ] **Phase 19: Public Tracking Portal** - Unauthenticated tracking number lookup with curated safe fields
+- [x] **Phase 19: Public Tracking Portal** - Unauthenticated tracking number lookup with curated safe fields (completed 2026-03-16)
 - [ ] **Phase 20: SMS Notifications** - Operator-triggered SMS to reporters with real provider driver
 
 ## Phase Details
@@ -120,8 +120,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 19-01-PLAN.md — Backend: TrackController, TrackTicketRequest, rate limiter, routes, and feature tests (Wave 1)
-- [ ] 19-02-PLAN.md — Frontend: GuestLayout, Track.vue page with form/result states, Login.vue tracking link (Wave 2)
+- [x] 19-01-PLAN.md — Backend: TrackController, TrackTicketRequest, rate limiter, routes, and feature tests (Wave 1)
+- [x] 19-02-PLAN.md — Frontend: GuestLayout, Track.vue page with form/result states, Login.vue tracking link (Wave 2)
 
 ### Phase 20: SMS Notifications
 **Goal**: Operators can send SMS notifications to reporters from the ticket detail page using a real provider
@@ -163,7 +163,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 16. Ticket Data Model & Service Layer | 3/3 | Complete    | 2026-03-15 | - |
 | 17. Incident Form Extension | 2/2 | Complete    | 2026-03-16 | - |
 | 18. Ticket Management UI | 4/4 | Complete    | 2026-03-16 | - |
-| 19. Public Tracking Portal | 1/2 | In Progress|  | - |
+| 19. Public Tracking Portal | 2/2 | Complete | 2026-03-16 | - |
 | 20. SMS Notifications | v2.0 | 0/2 | Not started | - |
 
 ---
