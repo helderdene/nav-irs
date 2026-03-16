@@ -2,21 +2,16 @@
 
 namespace App\Services;
 
-use App\Contracts\SmsDriverInterface;
+use App\Jobs\SendSmsJob;
 use App\Models\SmsLog;
 use App\Models\Ticket;
-use App\Sms\SmsResult;
 
 class SmsService
 {
-    public function __construct(
-        protected SmsDriverInterface $driver,
-    ) {}
-
     /**
-     * Send an SMS message for a ticket, tracking the send in sms_logs.
+     * Queue an SMS message for a ticket, tracking it in sms_logs.
      */
-    public function send(Ticket $ticket, string $phone, string $message): SmsResult
+    public function send(Ticket $ticket, string $phone, string $message): SmsLog
     {
         $log = SmsLog::create([
             'ticket_id' => $ticket->id,
@@ -25,29 +20,8 @@ class SmsService
             'status' => 'queued',
         ]);
 
-        try {
-            $result = $this->driver->send($phone, $message);
+        SendSmsJob::dispatch($log->id);
 
-            if ($result->success) {
-                $log->update([
-                    'status' => 'sent',
-                    'sent_at' => now(),
-                ]);
-            } else {
-                $log->update([
-                    'status' => 'failed',
-                    'error_message' => $result->errorMessage,
-                ]);
-            }
-
-            return $result;
-        } catch (\Throwable $e) {
-            $log->update([
-                'status' => 'failed',
-                'error_message' => $e->getMessage(),
-            ]);
-
-            return new SmsResult(success: false, errorMessage: $e->getMessage());
-        }
+        return $log;
     }
 }

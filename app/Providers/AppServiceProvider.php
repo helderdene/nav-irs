@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Contracts\SmsDriverInterface;
 use App\Models\User;
 use App\Sms\LogSmsDriver;
+use App\Sms\SemaphoreSmsDriver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
 
             return match ($driver) {
                 'log' => new LogSmsDriver,
+                'semaphore' => new SemaphoreSmsDriver,
                 default => throw new \InvalidArgumentException("Unsupported SMS driver: {$driver}"),
             };
         });
