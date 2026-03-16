@@ -185,7 +185,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 - Incident type and department: `text-sm text-muted-foreground`
 - Card tap navigates to detail page (not action menu — detail page has all actions)
 
-**Empty state:** DataTable built-in empty state: Inbox icon + "No records found"
+**Empty state:** Custom empty slot: Inbox icon + heading "No tickets found" + body "Try adjusting your filters or check back later."
 
 **Enforcer without department:**
 - When `$user->department_id` is null, show an Alert component (existing `ui/alert`) above the DataTable:
@@ -265,7 +265,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 - Title: "Resolve Ticket"
 - Description: "Provide resolution details for this ticket."
 - FormTextarea for resolution notes (required, label "Resolution Notes")
-- Footer: Cancel (outline) + "Resolve Ticket" (default) buttons
+- Footer: "Go Back" (outline) + "Resolve Ticket" (default) buttons
 - "Resolve Ticket" button disabled when textarea is empty
 
 **Close Ticket Confirmation:**
@@ -340,14 +340,13 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 
 Add "Tickets" item to the `allSections` array in AppSidebar.vue:
 
-**Position:** New section between "Overview" and "Monitoring", OR as a second item in "Overview" section. Decision: add to "Overview" section as second item after "Dashboard".
+**Position:** Top-level sidebar item — its own section between "Overview" and "Monitoring" per CONTEXT.md locked decision.
 
 ```typescript
 {
-    label: 'Overview',
+    label: 'Ticketing',
     items: [
-        { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-        { title: 'Tickets', href: '/tickets', icon: Ticket },  // NEW
+        { title: 'Tickets', href: '/tickets', icon: Ticket },
     ],
 },
 ```
@@ -364,8 +363,8 @@ Add "Tickets" item to the `allSections` array in AppSidebar.vue:
 |---------|------|
 | Primary CTA (list page) | "Export List" (button in header actions) |
 | Primary CTA (detail page) | "Assign Department" (department assignment button) |
-| Empty state heading | (uses DataTable built-in) "No records found" |
-| Empty state body | (Inbox icon above text — no additional body copy) |
+| Empty state heading | "No tickets found" |
+| Empty state body | "Try adjusting your filters or check back later." |
 | Enforcer no-department heading | "No Department Assigned" |
 | Enforcer no-department body | "You are not assigned to a department yet. Contact your administrator to get started." |
 | Error state (form validation) | Server-side 422 validation errors displayed via form field `:error` bindings |
