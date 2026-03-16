@@ -9,7 +9,7 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 
 ### Ticket Core
 
-- [ ] **TKTC-01**: Operator can capture reporter info (name, phone, source type) when creating an incident
+- [x] **TKTC-01**: Operator can capture reporter info (name, phone, source type) when creating an incident
 - [x] **TKTC-02**: System generates a unique tracking number when an incident becomes a ticket
 - [x] **TKTC-03**: Ticket progresses through lifecycle: Open → Assigned → In Progress → Resolved → Closed
 - [x] **TKTC-04**: All ticket status changes are logged in the audit trail with user, timestamp, and notes
@@ -78,7 +78,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TKTC-01 | Phase 17 | Pending |
+| TKTC-01 | Phase 17 | Complete |
 | TKTC-02 | Phase 16 | Complete |
 | TKTC-03 | Phase 16 | Complete |
 | TKTC-04 | Phase 16 | Complete |
