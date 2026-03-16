@@ -1,5 +1,14 @@
 # Milestones
 
+## v2.0 Incident Ticketing & Processing (Shipped: 2026-03-16)
+
+**Phases completed:** 6 phases, 15 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v1.0 MVP (Shipped: 2026-03-08)
 
 **Phases completed:** 14 phases, 33 plans, 3 tasks

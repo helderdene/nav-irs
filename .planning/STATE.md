@@ -4,7 +4,7 @@ milestone: v2.0
 milestone_name: Incident Ticketing & Processing
 status: completed
 stopped_at: Completed 20-02 SMS frontend UI -- v2.0 milestone complete
-last_updated: "2026-03-16T17:35:13.688Z"
+last_updated: "2026-03-16T17:44:32.445Z"
 last_activity: 2026-03-17 -- Completed 20-02 SMS frontend UI (v2.0 milestone complete)
 progress:
   total_phases: 6
@@ -18,10 +18,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-16)
+See: .planning/PROJECT.md (updated 2026-03-17)
 
-**Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** v2.0 milestone complete -- all 6 phases, 15 plans, 17 requirements delivered
+**Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
+**Current focus:** v2.0 shipped. Planning next milestone.
 
 ## Current Position
 

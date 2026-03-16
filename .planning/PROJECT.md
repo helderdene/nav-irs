@@ -37,34 +37,39 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - ✓ Fortify authentication with 2FA, email verification, password confirmation — v1.0
 - ✓ Tailwind CSS + shadcn-vue component library — v1.0
 - ✓ Wayfinder for TypeScript route generation — v1.0
+- ✓ Incident ticketing system — extend incident form with reporter info, source type, and ticket creation — v2.0
+- ✓ Department/responder CRUD — admin-managed list of assignable departments — v2.0
+- ✓ Ticket assignment — operator manually assigns tickets to departments — v2.0
+- ✓ Ticket lifecycle — Open → Assigned → In Progress → Resolved → Closed status flow — v2.0
+- ✓ Responder resolution — assigned personnel update status and add resolution notes — v2.0
+- ✓ SMS notifications — operator notifies reporter via SMS (Semaphore provider, queued sends) — v2.0
+- ✓ Public tracking portal — unauthenticated page at /track for tracking number lookup — v2.0
+- ✓ Tracking number generation — auto-generated unique NVT-XXXXXX per ticket — v2.0
 
 ### Active
 
-- [ ] Incident ticketing system — extend incident form with reporter info, source type, and ticket creation
-- [ ] Department/responder CRUD — admin-managed list of assignable departments
-- [ ] Ticket assignment — operator manually assigns tickets to departments/responders
-- [ ] Ticket lifecycle — Open → Assigned → In Progress → Resolved → Closed status flow
-- [ ] Responder resolution — assigned personnel update status and add resolution notes
-- [ ] SMS notifications — operator notifies reporter via SMS (pluggable driver, provider TBD)
-- [ ] Public tracking portal — unauthenticated page where reporter enters tracking number to check status
-- [ ] Tracking number generation — auto-generated unique tracking number per ticket
+(None — next milestone requirements TBD)
 
 ### Out of Scope
 
 - Data migration from existing Excel spreadsheets — deferred to post-launch phase
-- Real-time notifications / WebSocket push — polling sufficient for v1
+- Real-time notifications / WebSocket push — polling sufficient for current scale
 - External API integrations (PNP, LTO, MMDA) — no public APIs available
 - Mobile native app — responsive web with card views sufficient
 - Video footage storage/playback — system tracks metadata only, not video files
-- Cross-module search — deferred to v2
-- PWA manifest — deferred to v2
+- Cross-module search — potential future enhancement
+- PWA manifest — potential future enhancement
 - Draft save/restore via localStorage — nice-to-have UX deferred
+- Auto-triggered SMS on status transitions — manual send proves useful first
+- Auto-assignment routing rules — manual assignment faster at 14-operator scale
+- Public complaint submission form — intake stays operator-driven
+- Citizen account creation — anonymous tracking via number sufficient
 
 ## Context
 
-- **Current state:** v1.0 shipped (2026-03-08). 54,895 LOC. Full CCTV-MES system operational with all 7 modules, dashboard, reports, admin tools, and mobile card views. v2.0 focus: incident ticketing & processing module.
-- **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users on mobile), LGU Administrative Officials (viewers), City IT Department (maintainers).
-- **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS v4, TanStack Table, Chart.js, PhpSpreadsheet, DomPDF, spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary.
+- **Current state:** v2.0 shipped (2026-03-17). ~48,000 LOC (25K PHP, 21K Vue, 2K TypeScript). Full CCTV-MES system with all 7 modules + incident ticketing & processing. 20 phases completed across 2 milestones.
+- **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users on mobile), LGU Administrative Officials (viewers), City IT Department (maintainers), Reporters (public tracking portal).
+- **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS v4, TanStack Table, Chart.js, PhpSpreadsheet, DomPDF, spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary, Semaphore SMS API.
 - **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.4+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
 
 ## Constraints
@@ -75,6 +80,7 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - **Devices:** Desktop-first for control center operators, mobile card views for field enforcers
 - **Data integrity:** All form inputs validated via Laravel FormRequest classes; photos non-deletable after submission; audit trail on all CRUD operations
 - **Security:** Session-based auth, CSRF protection, server-side authorization via policies, no client-side role enforcement
+- **SMS:** Semaphore priority messages, operator-triggered only, pluggable driver pattern
 
 ## Key Decisions
 
@@ -91,19 +97,15 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 | DomPDF for PDF reports | Free, Laravel-native, sufficient for styled government reports | ✓ Good — 8 report types working |
 | Viewer role added post-planning | LGU officials need monitoring access without write permissions | ✓ Good — deny-first policy pattern |
 | Mobile card views for enforcers | Table rows unusable on 375px screens; cards show key fields | ✓ Good — DataTable #card slot reusable |
-
-## Current Milestone: v2.0 Incident Ticketing & Processing
-
-**Goal:** Add incident ticketing and processing so reports from any source (CCTV, public, responders, barangay) become trackable tickets assigned to departments, with lifecycle management, SMS notifications, and a public tracking portal.
-
-**Target features:**
-- Extend unified incident form with reporter info and ticket creation
-- Department/responder CRUD for assignment targets
-- Operator-driven ticket assignment
-- Ticket status lifecycle (Open → Assigned → In Progress → Resolved → Closed)
-- Responder resolution with notes
-- SMS notifications to reporters (pluggable driver)
-- Public tracking portal (tracking number lookup, no auth required)
+| Polymorphic ticket model | ticketable morph instead of nullable FKs — cleaner, extensible | ✓ Good — works for all 7 types |
+| Non-sequential tracking numbers | NVT-XXXXXX random token prevents guessing; not DocumentNumberService pattern | ✓ Good — secure for public portal |
+| Deactivate-only departments | No delete route — prevents orphaned FK references in tickets | ✓ Good — safe data integrity |
+| Forward-only ticket lifecycle | No reopen/unassign — government accountability requires clear audit trail | ✓ Good — prevents status gaming |
+| Pluggable SMS driver | SmsDriverInterface + config-driven binding — swap providers without code change | ✓ Good — LogSmsDriver for dev, Semaphore for prod |
+| Semaphore priority messages | Philippine-focused, faster delivery for government notifications | ✓ Good — appropriate for context |
+| Queued SMS sends | Non-blocking via Laravel jobs, 3 retries with backoff | ✓ Good — operator not blocked by API latency |
+| Public portal matches login design | Dark branded aesthetic consistent across public-facing pages | ✓ Good — professional government identity |
+| Rate-limited tracking lookup | 10/min per IP + generic error messages prevent enumeration | ✓ Good — defense-in-depth |
 
 ---
-*Last updated: 2026-03-16 after v2.0 milestone initialization*
+*Last updated: 2026-03-17 after v2.0 milestone completion*
