@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
-import { router, useForm } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import { store } from '@/actions/App/Http/Controllers/IncidentController';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
@@ -26,9 +26,17 @@ type Props = {
     docNumbers: Record<string, string>;
     allowedTypes: string[];
     caseTypes: string[];
+    enforcerNames: string[];
+    sourceTypeOptions: { value: string; label: string }[];
 };
 
 const props = defineProps<Props>();
+
+const page = usePage();
+const authUser = computed(() => page.props.auth as { user: { name: string }; roles: string[] });
+const isEnforcer = computed(() => authUser.value.roles.includes('enforcer'));
+const isAdmin = computed(() => authUser.value.roles.includes('admin'));
+const enforcerNames = computed(() => props.enforcerNames);
 
 const currentStep = ref(1);
 const selectedType = ref<string | null>(null);
@@ -65,6 +73,9 @@ const form = useForm<IncidentFormData>({
     photo_before: null,
     photo_after: null,
     photo_ovr: null,
+    source_type: null,
+    reporter_name: null,
+    reporter_phone: null,
 });
 
 const typeConfig: Record<string, TypeConfigEntry> = {
@@ -121,7 +132,7 @@ function clearTypeFields(): void {
     form.violation_type = null;
     form.vehicle_type = null;
     form.plate_number = null;
-    form.ctpmo_name = null;
+    form.ctpmo_name = isEnforcer.value ? authUser.value.user.name : null;
     form.ovr_number = null;
     form.action_taken = null;
     form.outcome = null;
@@ -134,6 +145,9 @@ function clearTypeFields(): void {
     form.photo_before = null;
     form.photo_after = null;
     form.photo_ovr = null;
+    form.source_type = null;
+    form.reporter_name = null;
+    form.reporter_phone = null;
 }
 
 function validateStep(step: number): Record<string, string> {
@@ -297,6 +311,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     :operators="operators"
                     :barangays="barangays"
                     :errors="{ ...stepErrors, ...form.errors }"
+                    :is-enforcer="isEnforcer"
+                    :source-type-options="sourceTypeOptions"
                 />
                 <div class="mt-6 flex justify-end gap-3">
                     <Button variant="outline" type="button" @click="prevStep">Back</Button>
@@ -307,10 +323,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             <!-- Step 3: Type-Specific Fields -->
             <div v-else-if="currentStep === 3" :key="3">
                 <RequestFields v-if="selectedType === 'request'" :form="form" :case-types="caseTypes" :errors="{ ...stepErrors, ...form.errors }" />
-                <ViolationOvrFields v-else-if="selectedType === 'vio-ovr'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
+                <ViolationOvrFields v-else-if="selectedType === 'vio-ovr'" :form="form" :errors="{ ...stepErrors, ...form.errors }" :is-admin="isAdmin" :enforcer-names="enforcerNames" />
                 <ViolationNoOvrFields v-else-if="selectedType === 'vio-no-ovr'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
                 <AccidentFields v-else-if="selectedType === 'accident'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
-                <ApprehensionFields v-else-if="selectedType === 'apprehension'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
+                <ApprehensionFields v-else-if="selectedType === 'apprehension'" :form="form" :errors="{ ...stepErrors, ...form.errors }" :is-admin="isAdmin" :enforcer-names="enforcerNames" />
                 <WasteFields v-else-if="selectedType === 'waste'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
                 <ElectricalFields v-else-if="selectedType === 'electrical'" :form="form" :errors="{ ...stepErrors, ...form.errors }" />
                 <div class="mt-6 flex justify-end gap-3">
@@ -337,6 +353,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     :selected-type="selectedType"
                     :type-config="currentConfig"
                     :photo-slots="photoSlots"
+                    :is-enforcer="isEnforcer"
+                    :source-type-options="sourceTypeOptions"
                     @edit="goToStep"
                 />
                 <div class="mt-6 flex justify-end gap-3">

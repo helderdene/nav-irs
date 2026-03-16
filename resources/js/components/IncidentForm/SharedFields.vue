@@ -12,6 +12,8 @@ type Props = {
     operators: { id: number; name: string; team: string }[];
     barangays: { id: number; name: string }[];
     errors?: Record<string, string>;
+    isEnforcer: boolean;
+    sourceTypeOptions: { value: string; label: string }[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -113,5 +115,41 @@ const barangayOptions = props.barangays.map((b) => ({
             :error="errors?.notes"
             @update:model-value="form.notes = $event"
         />
+
+        <!-- Reporter Information (role-gated: operators/admins only) -->
+        <div v-if="!isEnforcer" class="mt-6 border-t pt-4">
+            <h4 class="mb-3 text-sm font-medium text-muted-foreground">
+                Reporter Information (Optional)
+            </h4>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <FormSelect
+                    id="source_type"
+                    label="Source Type"
+                    placeholder="Select source"
+                    :options="sourceTypeOptions"
+                    :model-value="form.source_type ?? undefined"
+                    :error="errors?.source_type"
+                    @update:model-value="form.source_type = $event"
+                />
+                <FormField
+                    id="reporter_name"
+                    label="Reporter Name"
+                    placeholder="Full name"
+                    maxlength="100"
+                    :model-value="form.reporter_name ?? ''"
+                    :error="errors?.reporter_name"
+                    @update:model-value="form.reporter_name = $event"
+                />
+                <FormField
+                    id="reporter_phone"
+                    label="Reporter Phone"
+                    placeholder="09XXXXXXXXX"
+                    maxlength="20"
+                    :model-value="form.reporter_phone ?? ''"
+                    :error="errors?.reporter_phone"
+                    @update:model-value="form.reporter_phone = $event"
+                />
+            </div>
+        </div>
     </div>
 </template>

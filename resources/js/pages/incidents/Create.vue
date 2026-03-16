@@ -10,6 +10,8 @@ const props = defineProps<{
     docNumbers: Record<string, string>;
     allowedTypes: string[];
     caseTypes: string[];
+    enforcerNames: string[];
+    sourceTypeOptions: { value: string; label: string }[];
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Log Incident', href: '/incidents/create' }];

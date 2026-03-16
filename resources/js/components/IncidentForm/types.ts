@@ -28,6 +28,9 @@ export type IncidentFormData = {
     photo_before: File | null;
     photo_after: File | null;
     photo_ovr: File | null;
+    source_type: string | null;
+    reporter_name: string | null;
+    reporter_phone: string | null;
 };
 
 export type TypeConfigEntry = {
