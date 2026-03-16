@@ -6,6 +6,7 @@ use App\Models\Accident;
 use App\Models\Apprehension;
 use App\Models\CctvRequest;
 use App\Models\ElectricalIncident;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Violation;
 use App\Models\WasteDisposal;
@@ -32,12 +33,15 @@ class IncidentService
 
     public function __construct(
         protected DocumentNumberService $documentNumberService,
+        protected TicketService $ticketService,
     ) {}
 
     /**
      * Store an incident record by routing to the correct model.
+     *
+     * @return array{0: Model, 1: Ticket|null}
      */
-    public function store(array $data, User $user): Model
+    public function store(array $data, User $user): array
     {
         $type = $data['incident_type'];
         $cfg = $this->typeMap[$type];
@@ -45,13 +49,22 @@ class IncidentService
 
         $payload = $this->mapPayload($type, $data, $user);
 
-        return DB::transaction(function () use ($modelClass, $payload, $type, $data) {
+        return DB::transaction(function () use ($modelClass, $payload, $type, $data, $user) {
             /** @var Model $record */
             $record = $modelClass::create($payload);
 
             $this->handlePhotos($record, $type, $data);
 
-            return $record;
+            $ticket = null;
+            if (! empty($data['source_type'])) {
+                $ticket = $this->ticketService->create($record, [
+                    'source_type' => $data['source_type'],
+                    'reporter_name' => $data['reporter_name'] ?? null,
+                    'reporter_phone' => $data['reporter_phone'] ?? null,
+                ], $user);
+            }
+
+            return [$record, $ticket];
         });
     }
 

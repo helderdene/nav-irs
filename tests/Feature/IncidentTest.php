@@ -382,7 +382,7 @@ test('POST /incidents with source_type creates a ticket linked to the incident',
 
     expect($ticket)->not->toBeNull()
         ->and($ticket->ticketable_id)->toBe($record->id)
-        ->and($ticket->ticketable_type)->toBe('cctv-request')
+        ->and($ticket->ticketable_type)->toBe('cctv_request')
         ->and($ticket->source_type->value)->toBe('cctv')
         ->and($ticket->reporter_name)->toBe('Juan Dela Cruz')
         ->and($ticket->reporter_phone)->toBe('09171234567')

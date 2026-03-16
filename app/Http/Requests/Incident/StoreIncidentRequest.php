@@ -44,6 +44,9 @@ class StoreIncidentRequest extends FormRequest
             'photo_after' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'photo_ovr' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'photo_scene' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'source_type' => ['nullable', 'string', 'in:cctv,public,responder,barangay', 'required_with:reporter_name,reporter_phone'],
+            'reporter_name' => ['nullable', 'string', 'max:100'],
+            'reporter_phone' => ['nullable', 'string', 'max:20'],
         ];
     }
 
