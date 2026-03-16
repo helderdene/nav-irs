@@ -117,11 +117,11 @@ Plans:
   2. Public portal displays only safe fields: incident type, date reported, current status, and last updated timestamp
   3. No PII (reporter name, phone), internal data (assigned department, resolution notes), or operational details are exposed
   4. Page works in an incognito browser with no active session
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 19-01: TBD
-- [ ] 19-02: TBD
+- [ ] 19-01-PLAN.md — Backend: TrackController, TrackTicketRequest, rate limiter, routes, and feature tests (Wave 1)
+- [ ] 19-02-PLAN.md — Frontend: GuestLayout, Track.vue page with form/result states, Login.vue tracking link (Wave 2)
 
 ### Phase 20: SMS Notifications
 **Goal**: Operators can send SMS notifications to reporters from the ticket detail page using a real provider
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after Phase 18 planning*
+*Last updated: 2026-03-16 after Phase 19 planning*
