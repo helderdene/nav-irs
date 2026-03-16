@@ -36,6 +36,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
     'update:sorting': [SortingState];
+    'row-click': [TData];
 }>();
 
 const table = useVueTable({
@@ -207,7 +208,8 @@ function onSortSelectChange(event: Event) {
                         v-for="row in table.getRowModel().rows"
                         :id="(row.original as Record<string, unknown>)?.id ? `row-${(row.original as Record<string, unknown>).id}` : undefined"
                         :key="row.id"
-                        class="transition-colors hover:bg-muted/50"
+                        :class="['transition-colors hover:bg-muted/50', $attrs.onRowClick ? 'cursor-pointer' : '']"
+                        @click="emit('row-click', row.original)"
                     >
                         <TableCell
                             v-for="cell in row.getVisibleCells()"
