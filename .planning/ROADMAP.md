@@ -132,11 +132,11 @@ Plans:
   2. SMS is queued and sent via the configured provider driver (not blocking the HTTP request)
   3. SMS send history is visible in the ticket detail page and logged in sms_logs
   4. Failed SMS sends are caught and logged without affecting ticket operations
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 20-01: TBD
-- [ ] 20-02: TBD
+- [ ] 20-01-PLAN.md — Backend: SemaphoreSmsDriver, SendSmsJob, SmsService async refactor, sendSms controller endpoint, route, Form Request, and tests (Wave 1)
+- [ ] 20-02-PLAN.md — Frontend: SmsHistoryCard component, StatusBadge SMS variants, Show.vue Send SMS button + confirmation dialog + history card (Wave 2)
 
 ## Progress
 
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after Phase 19 planning*
+*Last updated: 2026-03-17 after Phase 20 planning*
