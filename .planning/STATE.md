@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: completed
-stopped_at: Phase 20 plans verified
-last_updated: "2026-03-16T16:41:39.771Z"
-last_activity: 2026-03-16 -- Completed 19-02 public tracking frontend
+status: in-progress
+stopped_at: Completed 20-01 SMS backend infrastructure
+last_updated: "2026-03-16T17:13:01Z"
+last_activity: 2026-03-16 -- Completed 20-01 SMS backend infrastructure
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 15
-  completed_plans: 13
-  percent: 100
+  completed_plans: 14
+  percent: 93
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 19 - Public Tracking Portal (2 of 2 plans complete)
+**Current focus:** Phase 20 - SMS Notifications (1 of 2 plans complete)
 
 ## Current Position
 
-Phase: 19 of 20 (Public Tracking Portal)
-Plan: 2 of 2 in current phase
-Status: Phase Complete
-Last activity: 2026-03-16 -- Completed 19-02 public tracking frontend
+Phase: 20 of 20 (SMS Notifications)
+Plan: 1 of 2 in current phase
+Status: In Progress
+Last activity: 2026-03-16 -- Completed 20-01 SMS backend infrastructure
 
-Progress: [██████████] 100%
+Progress: [█████████░] 93%
 
 ## Performance Metrics
 
@@ -40,9 +40,9 @@ Progress: [██████████] 100%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 13
+- Total plans completed: 14
 - Average duration: 4min
-- Total execution time: 55min
+- Total execution time: 60min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -59,6 +59,7 @@ Progress: [██████████] 100%
 | 18 | 04 | 8min | 2 | 13 |
 | 19 | 01 | 5min | 1 | 6 |
 | 19 | 02 | 5min | 2 | 3 |
+| 20 | 01 | 5min | 2 | 14 |
 
 ## Accumulated Context
 
@@ -98,6 +99,9 @@ Recent decisions affecting current work:
 - [19-01]: Created stub Track.vue to unblock backend tests; full frontend in 19-02
 - [19-02]: Fixed StatusBadge import from named to default to match project convention
 - [19-02]: GuestLayout is a minimal div+slot shell with no auth state or navigation
+- [20-01]: SmsService refactored from sync driver call to async SendSmsJob::dispatch -- job resolves driver from container
+- [20-01]: SendSmsJob constructor takes smsLogId (int) not full model for queue serialization safety
+- [20-01]: SMS message template composed server-side in controller, not configurable by user
 
 ### Pending Todos
 
@@ -109,11 +113,11 @@ None yet.
 
 ### Blockers/Concerns
 
-- SMS provider selection is TBD -- does not block phases 15-19 (LogSmsDriver unblocks), but Phase 20 cannot start without a provider choice
+- SMS provider selection is TBD -- RESOLVED in 20-01: Semaphore selected as SMS provider, SemaphoreSmsDriver implemented
 - Enforcer ticket visibility scope -- RESOLVED in 18-01: enforcers see only their department's tickets via department_id scoping
 
 ## Session Continuity
 
-Last session: 2026-03-16T16:41:39.743Z
-Stopped at: Phase 20 plans verified
-Resume file: .planning/phases/20-sms-notifications/20-01-PLAN.md
+Last session: 2026-03-16T17:13:01Z
+Stopped at: Completed 20-01 SMS backend infrastructure
+Resume file: .planning/phases/20-sms-notifications/20-02-PLAN.md

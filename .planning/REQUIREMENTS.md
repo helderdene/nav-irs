@@ -36,7 +36,7 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 
 ### Notifications
 
-- [ ] **NOTF-01**: Operator can send SMS to reporter from ticket detail page (manual trigger)
+- [x] **NOTF-01**: Operator can send SMS to reporter from ticket detail page (manual trigger)
 - [x] **NOTF-02**: SMS system uses pluggable driver interface (NullDriver for dev, real provider swapped at deploy)
 
 ## Future Requirements
@@ -93,7 +93,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TKUI-04 | Phase 18 | Complete |
 | PRTL-01 | Phase 19 | Complete |
 | PRTL-02 | Phase 19 | Complete |
-| NOTF-01 | Phase 20 | Pending |
+| NOTF-01 | Phase 20 | Complete |
 | NOTF-02 | Phase 16 | Complete |
 
 **Coverage:**

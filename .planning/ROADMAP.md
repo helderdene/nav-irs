@@ -164,7 +164,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 17. Incident Form Extension | 2/2 | Complete    | 2026-03-16 | - |
 | 18. Ticket Management UI | 4/4 | Complete    | 2026-03-16 | - |
 | 19. Public Tracking Portal | 2/2 | Complete    | 2026-03-16 | - |
-| 20. SMS Notifications | v2.0 | 0/2 | Not started | - |
+| 20. SMS Notifications | 1/2 | In Progress|  | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
