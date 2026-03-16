@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Download } from 'lucide-vue-next';
+import { AlertTriangle, Download } from 'lucide-vue-next';
 import { computed, h, ref } from 'vue';
 
 import {
@@ -12,7 +12,6 @@ import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
 import FilterBar from '@/components/FilterBar.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useTableFilters } from '@/composables/useTableFilters';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -224,13 +223,23 @@ const sortOptions = [
 
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
             <!-- Enforcer no-department alert -->
-            <Alert v-if="enforcerNoDepartment" variant="default">
-                <AlertTitle>No Department Assigned</AlertTitle>
-                <AlertDescription>
+            <div
+                v-if="enforcerNoDepartment"
+                class="flex flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-6 py-10 text-center"
+            >
+                <div
+                    class="mb-3 flex size-12 items-center justify-center rounded-full bg-amber-100"
+                >
+                    <AlertTriangle class="size-6 text-amber-600" />
+                </div>
+                <h3 class="text-base font-semibold text-amber-900">
+                    No Department Assigned
+                </h3>
+                <p class="mt-1 max-w-md text-sm text-amber-700">
                     You are not assigned to a department yet. Contact your
                     administrator to get started.
-                </AlertDescription>
-            </Alert>
+                </p>
+            </div>
 
             <FilterBar
                 :filters="filterConfigs"
