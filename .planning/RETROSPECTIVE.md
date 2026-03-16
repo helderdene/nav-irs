@@ -52,21 +52,80 @@
 
 ---
 
+## Milestone: v2.0 — Incident Ticketing & Processing
+
+**Shipped:** 2026-03-17
+**Phases:** 6 | **Plans:** 15 | **Commits:** 47
+
+### What Was Built
+- Department admin CRUD with activate/deactivate pattern (no delete)
+- Ticket data model with polymorphic morph, forward-only lifecycle state machine, NVT-XXXXXX tracking numbers
+- Pluggable SMS abstraction (SmsDriverInterface + LogSmsDriver + SemaphoreSmsDriver)
+- Incident form extended with reporter info capture and conditional ticket creation
+- Full ticket management UI — queue with 6 filters, detail page with timeline, assignment workflow, responder resolution, Excel export
+- Dashboard ticket metrics (summary cards + department performance table)
+- Public tracking portal at /track — unauthenticated, rate-limited, dark branded design, safe-fields-only
+- SMS notifications — Semaphore priority messages, queued sends with 3x retry, send history on ticket detail
+
+### What Worked
+- Phase 16 backend-first approach (models, services, drivers, tests) gave all subsequent phases a solid foundation
+- Pluggable SMS driver pattern from Phase 16 made Phase 20 straightforward — just add SemaphoreSmsDriver
+- Reusing existing components (DataTable, FilterBar, StatusBadge, ConfirmDialog) kept frontend phases lean
+- TicketTimeline designed for reuse in Phase 18 — considered for Phase 19 (decided against for PII safety)
+- TDD approach caught wiring issues early (e.g., StatusBadge import convention)
+- Public tracking portal reused Login.vue design pattern — consistent branded public pages
+
+### What Was Inefficient
+- Phase 18 VERIFICATION.md recorded a timeline prop wiring gap that was actually fixed during Phase 20 execution — stale verification artifact
+- INCIDENT_TYPE_LABELS constant duplicated in TicketController and TrackController — should be a shared constant or method
+- Nyquist VALIDATION.md files drafted for all 6 phases but none formally finalized
+- one_liner field in SUMMARY.md frontmatter not populated (extraction returned N/A for all summaries)
+
+### Patterns Established
+- Polymorphic ticketable morph for linking tickets to any of 7 incident types
+- Forward-only state machine enum (TicketStatus with transitionsTo() method)
+- Pluggable driver pattern: Interface → config-driven match → AppServiceProvider binding
+- GuestLayout for public pages (no sidebar/auth) alongside AppLayout for authenticated pages
+- Static prefix + input pattern for formatted code entry (NVT- + 6 chars)
+- Rate limiting with generic error messages for defense-in-depth on public endpoints
+- Queued job with ShouldQueue + tries/backoff for external API calls
+- Enforcer department scoping: query-level filtering (whereRaw('1=0') guard for null department_id)
+
+### Key Lessons
+1. Backend-first phases (data model → services → tests) before any UI work creates a rock-solid foundation
+2. Pluggable driver patterns pay off quickly — Phase 20 was trivial because Phase 16 abstracted the SMS interface
+3. Public-facing pages need defense-in-depth: rate limiting + generic errors + safe-field-only responses
+4. Reusing component design patterns (Login.vue → Track.vue dark branded aesthetic) is faster than designing from scratch
+5. Forward-only state machines are simpler to reason about and audit for government accountability
+
+### Cost Observations
+- Model mix: opus for execution, sonnet for verification/checking
+- Total execution time: ~55 minutes for 15 plans
+- Average plan duration: ~4 minutes (faster than v1.0's ~7 minutes)
+- Notable: v2.0 was 2x faster per plan than v1.0 — established patterns and reusable components accelerated execution
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
 
-| Milestone | Commits | Phases | Key Change |
-|-----------|---------|--------|------------|
-| v1.0 | 200 | 14 | Initial build — established all patterns |
+| Milestone | Commits | Phases | Plans | Avg Plan Duration | Key Change |
+|-----------|---------|--------|-------|-------------------|------------|
+| v1.0 | 200 | 14 | 33 | ~7 min | Initial build — established all patterns |
+| v2.0 | 47 | 6 | 15 | ~4 min | Extension — reused patterns, 2x faster per plan |
 
 ### Cumulative Quality
 
-| Milestone | LOC | Files | Zero-Dep Additions |
-|-----------|-----|-------|-------------------|
-| v1.0 | 54,895 | 663 | Full system from scratch |
+| Milestone | LOC | PHP | Vue | TypeScript |
+|-----------|-----|-----|-----|------------|
+| v1.0 | 54,895 | — | — | — |
+| v2.0 | ~48,064 | 25,314 | 20,931 | 1,819 |
 
 ### Top Lessons (Verified Across Milestones)
 
-1. Shared components before module work eliminates duplication
-2. Human verification checkpoints are worth the pause — they catch real issues
+1. Shared components before module work eliminates duplication (v1.0 Phase 3 → v2.0 reuse)
+2. Human verification checkpoints are worth the pause — they catch real issues (v1.0, v2.0)
+3. Backend-first phases create solid foundations that accelerate all subsequent UI work (v2.0 Phase 16)
+4. Pluggable abstractions (driver patterns) make future extensions trivial (v2.0 SMS)
+5. Reusing established design patterns is faster than designing from scratch (v2.0 Track.vue from Login.vue)
