@@ -54,6 +54,7 @@ Progress: [████████..] 82%
 | 17 | 01 | 4min | 2 | 5 |
 | 17 | 02 | 3min | 2 | 5 |
 | 18 | 01 | 8min | 2 | 12 |
+| 18 | 02 | 3min | 2 | 3 |
 | 18 | 03 | 2min | 2 | 2 |
 
 ## Accumulated Context
@@ -83,6 +84,8 @@ Recent decisions affecting current work:
 - [17-02]: sourceTypeLabel computed resolves enum value to human-readable label for review display
 - [18-01]: Enforcer with null department_id sees empty ticket list with enforcerNoDepartment flag (whereRaw('1=0') guard)
 - [18-01]: Stub Vue pages created for tickets/Index and tickets/Show to unblock backend tests
+- [18-02]: Added row-click event to DataTable component for reusable row navigation pattern
+- [18-02]: Used Wayfinder exportMethod() for export URL generation; DataTable built-in empty state used instead of custom #empty slot
 - [18-03]: Used Wayfinder route functions (ticketAssign, ticketTransition) for type-safe form submissions
 - [18-03]: TicketTimeline is a standalone reusable component for potential reuse in public tracking portal (Phase 19)
 
