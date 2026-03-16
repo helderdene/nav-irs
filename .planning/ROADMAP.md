@@ -81,11 +81,11 @@ Plans:
   2. When reporter info is provided, submitting the form creates a ticket linked to the incident with status Open
   3. Tracking number is displayed in the success flash message after submission
   4. Incident creation still works without reporter info (ticket is not created when reporter fields are empty)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 17-01: TBD
-- [ ] 17-02: TBD
+- [ ] 17-01-PLAN.md — Backend: TicketSourceType label, validation rules, IncidentService ticket integration, controller update, and feature tests
+- [ ] 17-02-PLAN.md — Frontend: IncidentFormData type extension, SharedFields reporter section, FormReview reporter card, prop wiring
 
 ### Phase 18: Ticket Management UI
 **Goal**: Operators can manage the full ticket lifecycle -- view queue, assign to departments, track status, resolve with notes, export, and see ticket metrics on the dashboard
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after Phase 16 planning*
+*Last updated: 2026-03-16 after Phase 17 planning*
