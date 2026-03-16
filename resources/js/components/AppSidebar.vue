@@ -10,6 +10,7 @@ import {
     Plus,
     ScrollText,
     Shield,
+    Ticket,
     Trash2,
     UserCog,
     Users,
@@ -44,6 +45,10 @@ const allSections: NavSection[] = [
     {
         label: 'Overview',
         items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: 'Ticketing',
+        items: [{ title: 'Tickets', href: '/tickets', icon: Ticket }],
     },
     {
         label: 'Monitoring',
