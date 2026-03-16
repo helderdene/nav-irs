@@ -41,7 +41,7 @@ Declared values (must be multiples of 4):
 | 2xl | 48px | Major section breaks (not used in this phase) |
 | 3xl | 64px | Page-level spacing (not used in this phase) |
 
-Exceptions: Touch target minimum 44px for mobile card action menus (existing pattern from cctv-requests card slot).
+Exceptions: Touch target minimum 48px (`min-h-12`) for mobile card action menus (existing pattern from cctv-requests card slot).
 
 Source: Default 8-point grid. Existing codebase uses `gap-4`, `p-4`, `space-y-6`, `gap-3` consistently.
 
@@ -53,13 +53,13 @@ Source: Default 8-point grid. Existing codebase uses `gap-4`, `p-4`, `space-y-6`
 |------|------|--------|-------------|----------------|
 | Body | 13px | 400 (regular) | 1.5 | `text-[13px]` |
 | Label | 11px | 600 (semibold) | 1.4 | `text-[11px] font-semibold` |
-| Heading | 14px | 700 (bold) | 1.3 | `text-sm font-semibold` or `text-base font-bold` |
-| Display | 30px | 700 (bold) | 1.2 | `text-3xl font-bold` |
+| Heading | 14px | 600 (semibold) | 1.3 | `text-sm font-semibold` or `text-base font-semibold` |
+| Display | 30px | 600 (semibold) | 1.2 | `text-3xl font-semibold` |
 
 Notes:
 - Body 13px matches existing DataTable cell text: `text-[13px]`
 - Label 11px matches existing table header text: `text-[11px] font-semibold tracking-[0.07em] uppercase`
-- Display 30px (text-3xl) matches SummaryCards metric numbers: `text-3xl font-bold`
+- Display 30px (text-3xl) matches SummaryCards metric numbers: `text-3xl font-semibold`
 - Mono font (IBM Plex Mono) used for tracking numbers and StatusBadge labels: `font-mono text-[11px] font-semibold`
 
 Source: Existing DataTable.vue, FilterBar.vue, SummaryCards.vue, StatusBadge.vue
@@ -76,8 +76,8 @@ Source: Existing DataTable.vue, FilterBar.vue, SummaryCards.vue, StatusBadge.vue
 | Destructive | `hsl(0 84.2% 60.2%)` / `var(--destructive)` | Close ticket confirmation button only |
 
 Accent reserved for:
-- "Assign" button on ticket detail page (primary CTA)
-- "Export" button in list page header
+- "Assign Department" button on ticket detail page (primary CTA)
+- "Export List" button in list page header
 - Active sidebar item highlight
 - Focus ring on form inputs (`focus:border-cctv-blue2`)
 
@@ -144,7 +144,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 
 **Header area:**
 - Page title via `<Head title="Tickets" />`
-- Export button in `#actions` slot: `<Button variant="outline" size="sm">` with `<Download />` icon, label "Export"
+- Export button in `#actions` slot: `<Button variant="outline" size="sm">` with `<Download />` icon, label "Export List"
 
 **FilterBar configuration:**
 | Filter | Type | Key | Placeholder |
@@ -230,7 +230,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 
 **Ticket Info Card:**
 - Container: `rounded-xl border bg-white p-6`
-- Header row: Tracking number (`font-mono text-lg font-bold`) + StatusBadge inline
+- Header row: Tracking number (`font-mono text-lg font-semibold`) + StatusBadge inline
 - Detail grid: `grid grid-cols-2 gap-x-6 gap-y-4 text-sm` (matches cctv-request view modal pattern)
 - Each detail field: label in `text-muted-foreground` (text-xs), value in `font-medium` (text-sm)
 - Fields: Incident Type (as link to module record), Department, Reporter Name, Reporter Phone (only if `canSeePhone` is true), Source Type, Date Created, Date Updated
@@ -243,7 +243,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 **Assignment section (inside Actions Card):**
 - Only visible when ticket is `open` status AND user is admin/operator
 - Department dropdown: `<FormSelect>` with active departments
-- "Assign" button: `<Button>` (default variant), full width
+- "Assign Department" button: `<Button>` (default variant), full width
 - After assignment, section changes to show assigned department name as read-only text
 
 **Status transition buttons (inside Actions Card):**
@@ -253,11 +253,11 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 | Current Status | Button | Variant | Visible To | Action |
 |---------------|--------|---------|------------|--------|
 | assigned | "Start Progress" | default | operator, admin, enforcer | Transition to in_progress |
-| in_progress | "Resolve" | default | operator, admin, enforcer | Opens resolution notes modal |
+| in_progress | "Resolve Ticket" | default | operator, admin, enforcer | Opens resolution notes modal |
 | resolved | "Close Ticket" | outline | operator, admin | Opens ConfirmDialog |
 
 - Viewers see no buttons (read-only)
-- Enforcers see "Start Progress" and "Resolve" only
+- Enforcers see "Start Progress" and "Resolve Ticket" only
 - No button shown for `open` status (assignment is the action) or `closed` status (terminal)
 
 **Resolution Notes Modal:**
@@ -265,8 +265,8 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 - Title: "Resolve Ticket"
 - Description: "Provide resolution details for this ticket."
 - FormTextarea for resolution notes (required, label "Resolution Notes")
-- Footer: Cancel (outline) + "Resolve" (default) buttons
-- "Resolve" button disabled when textarea is empty
+- Footer: Cancel (outline) + "Resolve Ticket" (default) buttons
+- "Resolve Ticket" button disabled when textarea is empty
 
 **Close Ticket Confirmation:**
 - Uses existing ConfirmDialog component
@@ -312,7 +312,7 @@ Source: Existing StatusBadge.vue CVA variants, extended for ticket lifecycle sta
 | In Progress | `Loader` | `bg-amber-100` | `text-amber-600` | `{count}` | "In Progress" |
 | Avg Resolution | `Clock` | `bg-green-100` | `text-green-600` | `{hours}h` | "Avg Resolution" |
 
-- Value: `text-3xl font-bold text-foreground`
+- Value: `text-3xl font-semibold text-foreground`
 - Label: `text-sm text-muted-foreground`
 - Icon container: `flex size-10 items-center justify-center rounded-full`
 
@@ -362,8 +362,8 @@ Add "Tickets" item to the `allSections` array in AppSidebar.vue:
 
 | Element | Copy |
 |---------|------|
-| Primary CTA (list page) | "Export" (button in header actions) |
-| Primary CTA (detail page) | "Assign" (department assignment button) |
+| Primary CTA (list page) | "Export List" (button in header actions) |
+| Primary CTA (detail page) | "Assign Department" (department assignment button) |
 | Empty state heading | (uses DataTable built-in) "No records found" |
 | Empty state body | (Inbox icon above text — no additional body copy) |
 | Enforcer no-department heading | "No Department Assigned" |
@@ -372,7 +372,7 @@ Add "Tickets" item to the `allSections` array in AppSidebar.vue:
 | Resolution modal title | "Resolve Ticket" |
 | Resolution modal description | "Provide resolution details for this ticket." |
 | Resolution modal field label | "Resolution Notes" |
-| Resolution modal CTA | "Resolve" |
+| Resolution modal CTA | "Resolve Ticket" |
 | Close confirmation title | "Close Ticket" |
 | Close confirmation body | "Are you sure you want to close this ticket? Closed tickets cannot be reopened." |
 | Close confirmation CTA | "Close Ticket" |
@@ -391,21 +391,21 @@ Add "Tickets" item to the `allSections` array in AppSidebar.vue:
 
 ### Assignment Flow
 1. Operator selects department from dropdown
-2. Clicks "Assign" button
+2. Clicks "Assign Department" button
 3. Button shows loading state (`:disabled="form.processing"`)
 4. On success: page reloads via Inertia, flash message shows "Ticket assigned to {department}."
 5. On error: 422 validation error displayed on the form field
 
 ### Status Transition Flow
 1. User clicks status action button (e.g., "Start Progress")
-2. For "Resolve": modal opens with textarea; user enters notes and clicks "Resolve"
+2. For "Resolve Ticket": modal opens with textarea; user enters notes and clicks "Resolve Ticket"
 3. For "Close Ticket": ConfirmDialog opens; user confirms
 4. For "Start Progress": direct PATCH request with loading state on button
 5. On success: page reloads, flash message, timeline updates with new entry
 6. On error: 422 error displayed (e.g., invalid transition attempted)
 
 ### Export Flow
-1. Operator clicks "Export" button in page header
+1. Operator clicks "Export List" button in page header
 2. Browser initiates download of `.xlsx` file with current filter state as query params
 3. No page navigation occurs (`window.location.href = exportUrl`)
 
