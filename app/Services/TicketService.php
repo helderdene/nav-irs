@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\CctvRequestResult;
 use App\Enums\CctvRequestStatus;
 use App\Enums\TicketStatus;
 use App\Enums\ViolationOutcome;
@@ -113,11 +112,10 @@ class TicketService
         $timestamp = now()->format('M d, Y g:i A');
         $noteEntry = "[Ticket {$ticket->tracking_number}] Status changed to {$statusLabel} by {$actor->name} on {$timestamp}.";
 
-        // Update status/outcome/result fields for models that have one (only on Resolved)
+        // Update status/outcome fields for models that have one (only on Resolved)
         if ($newStatus === TicketStatus::Resolved) {
             if ($incident instanceof CctvRequest) {
                 $incident->status = CctvRequestStatus::Closed;
-                $incident->result = CctvRequestResult::Positive;
             } elseif ($incident instanceof Violation) {
                 $incident->outcome = ViolationOutcome::Resolved;
             }

@@ -291,7 +291,7 @@ test('resolving a ticket updates linked Violation outcome to Resolved and append
 });
 
 test('resolving a ticket updates linked CctvRequest status to closed and appends to remarks', function () {
-    $cctvRequest = CctvRequest::factory()->create(['status' => CctvRequestStatus::Approved, 'remarks' => null]);
+    $cctvRequest = CctvRequest::factory()->create(['status' => CctvRequestStatus::Approved, 'result' => CctvRequestResult::Pending, 'remarks' => null]);
     $ticket = Ticket::factory()->inProgress()->create([
         'ticketable_type' => 'cctv_request',
         'ticketable_id' => $cctvRequest->id,
@@ -304,7 +304,7 @@ test('resolving a ticket updates linked CctvRequest status to closed and appends
 
     $cctvRequest->refresh();
     expect($cctvRequest->status)->toBe(CctvRequestStatus::Closed);
-    expect($cctvRequest->result)->toBe(CctvRequestResult::Positive);
+    expect($cctvRequest->result)->toBe(CctvRequestResult::Pending); // result not auto-set — operator updates manually
     expect($cctvRequest->remarks)->toContain("Ticket {$ticket->tracking_number}");
     expect($cctvRequest->remarks)->toContain('Resolved');
 });
