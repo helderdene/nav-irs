@@ -162,7 +162,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 15. Department Admin CRUD | 2/2 | Complete    | 2026-03-15 | - |
 | 16. Ticket Data Model & Service Layer | 3/3 | Complete    | 2026-03-15 | - |
 | 17. Incident Form Extension | 2/2 | Complete    | 2026-03-16 | - |
-| 18. Ticket Management UI | v2.0 | 0/4 | Not started | - |
+| 18. Ticket Management UI | 1/4 | In Progress|  | - |
 | 19. Public Tracking Portal | v2.0 | 0/2 | Not started | - |
 | 20. SMS Notifications | v2.0 | 0/2 | Not started | - |
 

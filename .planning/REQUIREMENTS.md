@@ -17,16 +17,16 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 ### Assignment & Resolution
 
 - [x] **ASGN-01**: Admin can create, edit, activate/deactivate departments via CRUD interface
-- [ ] **ASGN-02**: Operator can assign a ticket to a department from dropdown
-- [ ] **ASGN-03**: Assigned responder can update ticket status to In Progress
-- [ ] **ASGN-04**: Assigned responder can resolve a ticket with required resolution notes
+- [x] **ASGN-02**: Operator can assign a ticket to a department from dropdown
+- [x] **ASGN-03**: Assigned responder can update ticket status to In Progress
+- [x] **ASGN-04**: Assigned responder can resolve a ticket with required resolution notes
 - [ ] **ASGN-05**: Admin can view department performance (tickets assigned/resolved, avg resolution time)
 
 ### Ticket UI
 
-- [ ] **TKUI-01**: Operator can view ticket list with filtering by status, department, date range, and incident type
-- [ ] **TKUI-02**: Operator can view ticket detail page with full info and status change timeline
-- [ ] **TKUI-03**: Operator can export filtered ticket list to Excel
+- [x] **TKUI-01**: Operator can view ticket list with filtering by status, department, date range, and incident type
+- [x] **TKUI-02**: Operator can view ticket detail page with full info and status change timeline
+- [x] **TKUI-03**: Operator can export filtered ticket list to Excel
 - [ ] **TKUI-04**: Dashboard shows ticket summary widget (open/assigned/in-progress counts, avg resolution time)
 
 ### Public Portal
@@ -83,13 +83,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TKTC-03 | Phase 16 | Complete |
 | TKTC-04 | Phase 16 | Complete |
 | ASGN-01 | Phase 15 | Complete |
-| ASGN-02 | Phase 18 | Pending |
-| ASGN-03 | Phase 18 | Pending |
-| ASGN-04 | Phase 18 | Pending |
+| ASGN-02 | Phase 18 | Complete |
+| ASGN-03 | Phase 18 | Complete |
+| ASGN-04 | Phase 18 | Complete |
 | ASGN-05 | Phase 18 | Pending |
-| TKUI-01 | Phase 18 | Pending |
-| TKUI-02 | Phase 18 | Pending |
-| TKUI-03 | Phase 18 | Pending |
+| TKUI-01 | Phase 18 | Complete |
+| TKUI-02 | Phase 18 | Complete |
+| TKUI-03 | Phase 18 | Complete |
 | TKUI-04 | Phase 18 | Pending |
 | PRTL-01 | Phase 19 | Pending |
 | PRTL-02 | Phase 19 | Pending |

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: completed
-stopped_at: Phase 18 UI-SPEC approved
-last_updated: "2026-03-16T11:42:05.662Z"
-last_activity: 2026-03-16 -- Completed 17-02 frontend reporter fields and review card
+status: in-progress
+stopped_at: Completed 18-01-PLAN.md
+last_updated: "2026-03-16T12:05:23.000Z"
+last_activity: 2026-03-16 -- Completed 18-01 backend API, types, StatusBadge variants
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_plans: 11
+  completed_plans: 8
+  percent: 73
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 17 - Incident Form Extension (2 of 2 plans complete)
+**Current focus:** Phase 18 - Ticket Management UI (1 of 4 plans complete)
 
 ## Current Position
 
-Phase: 17 of 20 (Incident Form Extension)
-Plan: 2 of 2 in current phase
-Status: Phase Complete
-Last activity: 2026-03-16 -- Completed 17-02 frontend reporter fields and review card
+Phase: 18 of 20 (Ticket Management UI)
+Plan: 1 of 4 in current phase
+Status: In Progress
+Last activity: 2026-03-16 -- Completed 18-01 backend API, types, StatusBadge variants
 
-Progress: [██████████] 100%
+Progress: [███████...] 73%
 
 ## Performance Metrics
 
@@ -40,9 +40,9 @@ Progress: [██████████] 100%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4min
-- Total execution time: 27min
+- Total execution time: 35min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -53,6 +53,7 @@ Progress: [██████████] 100%
 | 16 | 03 | 4min | 2 | 7 |
 | 17 | 01 | 4min | 2 | 5 |
 | 17 | 02 | 3min | 2 | 5 |
+| 18 | 01 | 8min | 2 | 12 |
 
 ## Accumulated Context
 
@@ -79,6 +80,8 @@ Recent decisions affecting current work:
 - [17-01]: TicketSourceType morph type is cctv_request (underscore) matching enforceMorphMap
 - [17-02]: Reporter fields placed after Notes in SharedFields with border-t divider, role-gated via isEnforcer
 - [17-02]: sourceTypeLabel computed resolves enum value to human-readable label for review display
+- [18-01]: Enforcer with null department_id sees empty ticket list with enforcerNoDepartment flag (whereRaw('1=0') guard)
+- [18-01]: Stub Vue pages created for tickets/Index and tickets/Show to unblock backend tests
 
 ### Pending Todos
 
@@ -91,10 +94,10 @@ None yet.
 ### Blockers/Concerns
 
 - SMS provider selection is TBD -- does not block phases 15-19 (LogSmsDriver unblocks), but Phase 20 cannot start without a provider choice
-- Enforcer ticket visibility scope (all tickets vs only assigned) -- clarify before Phase 18 planning
+- Enforcer ticket visibility scope -- RESOLVED in 18-01: enforcers see only their department's tickets via department_id scoping
 
 ## Session Continuity
 
-Last session: 2026-03-16T11:42:05.650Z
-Stopped at: Phase 18 UI-SPEC approved
-Resume file: .planning/phases/18-ticket-management-ui/18-UI-SPEC.md
+Last session: 2026-03-16T12:05:23.000Z
+Stopped at: Completed 18-01-PLAN.md
+Resume file: .planning/phases/18-ticket-management-ui/18-02-PLAN.md
