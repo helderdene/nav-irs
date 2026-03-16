@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\CctvRequestStatus;
 use App\Enums\TicketStatus;
+use App\Enums\ViolationOutcome;
+use App\Models\CctvRequest;
 use App\Models\Department;
 use App\Models\Ticket;
 use App\Models\TicketStatusHistory;
 use App\Models\User;
+use App\Models\Violation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -87,8 +91,44 @@ class TicketService
                 'changed_by' => $actor->id,
             ]);
 
+            $this->syncIncidentStatus($ticket, $newStatus, $actor);
+
             return $ticket->fresh();
         });
+    }
+
+    /**
+     * Sync ticket status change to the linked incident record.
+     */
+    private function syncIncidentStatus(Ticket $ticket, TicketStatus $newStatus, User $actor): void
+    {
+        $incident = $ticket->ticketable;
+
+        if (! $incident) {
+            return;
+        }
+
+        $statusLabel = ucwords(str_replace('_', ' ', $newStatus->value));
+        $timestamp = now()->format('M d, Y g:i A');
+        $noteEntry = "[Ticket {$ticket->tracking_number}] Status changed to {$statusLabel} by {$actor->name} on {$timestamp}.";
+
+        // Update status/outcome field for models that have one (only on Resolved)
+        if ($newStatus === TicketStatus::Resolved) {
+            if ($incident instanceof CctvRequest) {
+                $incident->status = CctvRequestStatus::Closed;
+            } elseif ($incident instanceof Violation) {
+                $incident->outcome = ViolationOutcome::Resolved;
+            }
+        }
+
+        // Append note to the incident's notes/remarks field
+        $notesField = $incident instanceof CctvRequest ? 'remarks' : 'notes';
+        $existing = $incident->{$notesField};
+        $incident->{$notesField} = $existing
+            ? $existing."\n".$noteEntry
+            : $noteEntry;
+
+        $incident->save();
     }
 
     /**
