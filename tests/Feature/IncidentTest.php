@@ -6,6 +6,7 @@ use App\Models\Barangay;
 use App\Models\CctvRequest;
 use App\Models\ElectricalIncident;
 use App\Models\Operator;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Violation;
 use App\Models\WasteDisposal;
@@ -354,4 +355,136 @@ test('after save redirects to correct module route with highlight flash', functi
     $response->assertRedirect(route('cctv-requests.index'))
         ->assertSessionHas('highlight')
         ->assertSessionHas('success');
+});
+
+// -- Ticket creation via reporter fields --
+
+test('POST /incidents with source_type creates a ticket linked to the incident', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+        'source_type' => 'cctv',
+        'reporter_name' => 'Juan Dela Cruz',
+        'reporter_phone' => '09171234567',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('incidents.store'), $data)
+        ->assertRedirect(route('cctv-requests.index'));
+
+    $record = CctvRequest::query()->first();
+    $ticket = Ticket::query()->first();
+
+    expect($ticket)->not->toBeNull()
+        ->and($ticket->ticketable_id)->toBe($record->id)
+        ->and($ticket->ticketable_type)->toBe('cctv-request')
+        ->and($ticket->source_type->value)->toBe('cctv')
+        ->and($ticket->reporter_name)->toBe('Juan Dela Cruz')
+        ->and($ticket->reporter_phone)->toBe('09171234567')
+        ->and($ticket->tracking_number)->toStartWith('NVT-');
+});
+
+test('POST /incidents without source_type creates no ticket', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('incidents.store'), $data)
+        ->assertRedirect(route('cctv-requests.index'));
+
+    expect(Ticket::query()->count())->toBe(0);
+});
+
+test('flash message includes tracking number when ticket is created', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+        'source_type' => 'public',
+    ]);
+
+    $response = $this->actingAs($user)
+        ->post(route('incidents.store'), $data);
+
+    $response->assertSessionHas('success', fn ($value) => str_contains($value, 'Ticket NVT-'));
+});
+
+test('flash message unchanged when no ticket is created', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+    ]);
+
+    $response = $this->actingAs($user)
+        ->post(route('incidents.store'), $data);
+
+    $response->assertSessionHas('success', 'Incident logged successfully.');
+});
+
+test('validation requires source_type when reporter_name is filled', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+        'reporter_name' => 'Juan Dela Cruz',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('incidents.store'), $data)
+        ->assertSessionHasErrors(['source_type']);
+});
+
+test('validation requires source_type when reporter_phone is filled', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $data = validIncidentData([
+        'incident_type' => 'request',
+        'operator_id' => $this->operator->id,
+        'barangay_id' => $this->barangay->id,
+        'case_type' => 'Theft',
+        'reporter_phone' => '09171234567',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('incidents.store'), $data)
+        ->assertSessionHasErrors(['source_type']);
+});
+
+test('GET /incidents/create returns sourceTypeOptions prop with 4 options', function () {
+    $user = User::factory()->create();
+    $user->assignRole('operator');
+
+    $this->actingAs($user)
+        ->get(route('incidents.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('incidents/Create')
+            ->has('sourceTypeOptions', 4)
+        );
 });
