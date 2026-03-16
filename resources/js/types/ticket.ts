@@ -21,6 +21,16 @@ export interface TimelineEntry {
     created_at: string;
 }
 
+export interface SmsLogEntry {
+    id: number;
+    status: 'queued' | 'sent' | 'failed';
+    message: string;
+    phone: string;
+    error_message: string | null;
+    sent_at: string | null;
+    created_at: string;
+}
+
 export interface TicketDetail extends TicketData {
     resolution_notes: string | null;
     assigned_at: string | null;

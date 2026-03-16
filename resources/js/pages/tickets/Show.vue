@@ -5,10 +5,12 @@ import { computed, ref } from 'vue';
 import {
     assign as ticketAssign,
     index as ticketsIndex,
+    sendSms as ticketSendSms,
     transition as ticketTransition,
 } from '@/actions/App/Http/Controllers/TicketController';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FormSelect from '@/components/FormSelect.vue';
+import SmsHistoryCard from '@/components/SmsHistoryCard.vue';
 import FormTextarea from '@/components/FormTextarea.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import TicketTimeline from '@/components/TicketTimeline.vue';
@@ -23,13 +25,16 @@ import {
 } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import type { TicketDetail } from '@/types/ticket';
+import type { SmsLogEntry, TicketDetail } from '@/types/ticket';
 
 interface TicketShowProps {
     ticket: TicketDetail;
     canSeePhone: boolean;
     canAssign: boolean;
     canTransition: boolean;
+    canSendSms: boolean;
+    smsLogs: SmsLogEntry[];
+    smsMessagePreview: string;
     currentUserRole: string;
     departments: { id: number; name: string }[];
 }
@@ -52,6 +57,9 @@ const transitionForm = useForm({
 
 const showResolveModal = ref(false);
 const showCloseDialog = ref(false);
+const showSmsDialog = ref(false);
+
+const smsForm = useForm({});
 
 const isOpen = computed(() => props.ticket.status === 'open');
 const isAssigned = computed(() => props.ticket.status === 'assigned');
@@ -98,6 +106,15 @@ function submitResolve(): void {
 
 function handleClose(): void {
     submitTransition('closed');
+}
+
+function submitSendSms(): void {
+    smsForm.post(ticketSendSms(props.ticket.id).url, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showSmsDialog.value = false;
+        },
+    });
 }
 
 function formatDate(d: string): string {
@@ -242,21 +259,18 @@ function sourceTypeLabel(value: string | null): string {
 
                     <!-- Status History Timeline -->
                     <TicketTimeline :entries="ticket.timeline" />
+
+                    <!-- SMS History -->
+                    <SmsHistoryCard v-if="canSendSms" :logs="smsLogs" />
                 </div>
 
                 <!-- RIGHT COLUMN: Actions Card -->
-                <div
-                    v-if="canAssign || canTransition"
-                    class="space-y-6"
-                >
+                <div v-if="canAssign || canTransition" class="space-y-6">
                     <div class="space-y-4 rounded-xl border bg-white p-6">
                         <h2 class="text-sm font-semibold">Actions</h2>
 
                         <!-- Assignment section: only when open AND canAssign -->
-                        <div
-                            v-if="isOpen && canAssign"
-                            class="space-y-3"
-                        >
+                        <div v-if="isOpen && canAssign" class="space-y-3">
                             <FormSelect
                                 id="assign-department"
                                 v-model="assignForm.department_id"
@@ -294,9 +308,7 @@ function sourceTypeLabel(value: string | null): string {
                         <div v-if="canTransition" class="space-y-2">
                             <!-- Start Progress: visible for assigned status -->
                             <Button
-                                v-if="
-                                    isAssigned && (canAssign || isEnforcer)
-                                "
+                                v-if="isAssigned && (canAssign || isEnforcer)"
                                 class="w-full"
                                 :disabled="transitionForm.processing"
                                 @click="handleStartProgress"
@@ -306,10 +318,7 @@ function sourceTypeLabel(value: string | null): string {
 
                             <!-- Resolve: visible for in_progress status -->
                             <Button
-                                v-if="
-                                    isInProgress &&
-                                    (canAssign || isEnforcer)
-                                "
+                                v-if="isInProgress && (canAssign || isEnforcer)"
                                 class="w-full"
                                 :disabled="transitionForm.processing"
                                 @click="openResolveModal"
@@ -327,6 +336,24 @@ function sourceTypeLabel(value: string | null): string {
                             >
                                 Close Ticket
                             </Button>
+                        </div>
+
+                        <!-- SMS Section -->
+                        <div v-if="canSendSms" class="border-t pt-4">
+                            <Button
+                                v-if="ticket.reporter_phone"
+                                class="w-full"
+                                :disabled="smsForm.processing"
+                                @click="showSmsDialog = true"
+                            >
+                                Send SMS Update
+                            </Button>
+                            <p
+                                v-else
+                                class="text-sm text-muted-foreground"
+                            >
+                                No phone number available for SMS
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -382,5 +409,39 @@ function sourceTypeLabel(value: string | null): string {
             @update:open="showCloseDialog = $event"
             @confirm="handleClose"
         />
+
+        <!-- SMS Send Confirmation Dialog -->
+        <Dialog v-model:open="showSmsDialog">
+            <DialogContent class="max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Send SMS Update</DialogTitle>
+                    <DialogDescription>
+                        Review the message before sending.
+                    </DialogDescription>
+                </DialogHeader>
+                <div class="rounded-lg bg-muted p-4 text-sm">
+                    <div class="font-mono font-medium">
+                        To: {{ ticket.reporter_phone }}
+                    </div>
+                    <div class="mt-2 whitespace-pre-line">
+                        {{ smsMessagePreview }}
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button
+                        variant="outline"
+                        @click="showSmsDialog = false"
+                    >
+                        Don't Send
+                    </Button>
+                    <Button
+                        :disabled="smsForm.processing"
+                        @click="submitSendSms"
+                    >
+                        Send SMS
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>
