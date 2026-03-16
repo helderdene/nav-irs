@@ -47,10 +47,19 @@ const breadcrumbs: BreadcrumbItem[] = [
                 :barangays="barangays"
             />
 
-            <!-- Ticket Summary Cards -->
-            <TicketSummaryCards :summary="ticketSummary" />
+            <!-- Ticketing Section -->
+            <div class="space-y-4 rounded-xl border bg-muted/20 p-4">
+                <h2 class="text-sm font-semibold text-muted-foreground">
+                    Ticketing
+                </h2>
+                <TicketSummaryCards :summary="ticketSummary" />
+                <DepartmentPerformance
+                    v-if="departmentPerformance.length > 0"
+                    :data="departmentPerformance"
+                />
+            </div>
 
-            <!-- Row 1: Summary Cards -->
+            <!-- Row 1: Module Summary Cards -->
             <SummaryCards :module-counts="dashboardCounts" />
 
             <!-- Row 2: 70/30 grid -->
@@ -78,11 +87,6 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <ActivityFeed :data="recentActivity" />
             </div>
 
-            <!-- Department Performance (admin/operator only) -->
-            <DepartmentPerformance
-                v-if="departmentPerformance.length > 0"
-                :data="departmentPerformance"
-            />
         </div>
     </AppLayout>
 </template>
