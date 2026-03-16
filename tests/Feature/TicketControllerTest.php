@@ -6,6 +6,7 @@ use App\Enums\TicketStatus;
 use App\Enums\ViolationOutcome;
 use App\Models\CctvRequest;
 use App\Models\Department;
+use App\Models\SmsLog;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Violation;
@@ -121,6 +122,33 @@ test('viewer GET /tickets/{ticket} receives canSeePhone=false', function () {
     $response->assertInertia(fn ($page) => $page
         ->where('canSeePhone', false)
         ->where('canTransition', false)
+    );
+});
+
+test('operator GET /tickets/{ticket} includes canSendSms, smsLogs, and smsMessagePreview props', function () {
+    $ticket = Ticket::factory()->withReporter()->create();
+    SmsLog::factory()->create(['ticket_id' => $ticket->id]);
+
+    $response = $this->actingAs($this->operator)->get("/tickets/{$ticket->id}");
+
+    $response->assertSuccessful();
+    $response->assertInertia(fn ($page) => $page
+        ->where('canSendSms', true)
+        ->has('smsLogs', 1)
+        ->has('smsMessagePreview')
+    );
+});
+
+test('viewer GET /tickets/{ticket} has canSendSms=false and empty smsLogs', function () {
+    $ticket = Ticket::factory()->withReporter()->create();
+    SmsLog::factory()->create(['ticket_id' => $ticket->id]);
+
+    $response = $this->actingAs($this->viewer)->get("/tickets/{$ticket->id}");
+
+    $response->assertSuccessful();
+    $response->assertInertia(fn ($page) => $page
+        ->where('canSendSms', false)
+        ->has('smsLogs', 0)
     );
 });
 
