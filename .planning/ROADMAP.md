@@ -34,7 +34,7 @@
 - [x] **Phase 15: Department Admin CRUD** - Admin manages assignable departments before tickets can reference them (completed 2026-03-15)
 - [x] **Phase 16: Ticket Data Model & Service Layer** - Schema, models, services, and SMS driver abstraction for the entire ticketing backend (completed 2026-03-15)
 - [x] **Phase 17: Incident Form Extension** - Reporter info capture and ticket creation integrated into the unified incident form (completed 2026-03-16)
-- [ ] **Phase 18: Ticket Management UI** - Operator ticket queue, assignment workflow, responder resolution, exports, and dashboard widget
+- [x] **Phase 18: Ticket Management UI** - Operator ticket queue, assignment workflow, responder resolution, exports, and dashboard widget (completed 2026-03-16)
 - [ ] **Phase 19: Public Tracking Portal** - Unauthenticated tracking number lookup with curated safe fields
 - [ ] **Phase 20: SMS Notifications** - Operator-triggered SMS to reporters with real provider driver
 
@@ -162,7 +162,7 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 15. Department Admin CRUD | 2/2 | Complete    | 2026-03-15 | - |
 | 16. Ticket Data Model & Service Layer | 3/3 | Complete    | 2026-03-15 | - |
 | 17. Incident Form Extension | 2/2 | Complete    | 2026-03-16 | - |
-| 18. Ticket Management UI | 3/4 | In Progress|  | - |
+| 18. Ticket Management UI | 4/4 | Complete   | 2026-03-16 | - |
 | 19. Public Tracking Portal | v2.0 | 0/2 | Not started | - |
 | 20. SMS Notifications | v2.0 | 0/2 | Not started | - |
 

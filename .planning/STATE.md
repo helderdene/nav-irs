@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
 status: executing
-stopped_at: Completed 18-03-PLAN.md
-last_updated: "2026-03-16T12:11:20.000Z"
-last_activity: 2026-03-16 -- Completed 18-03 ticket detail page with timeline, assignment, lifecycle controls
+stopped_at: Completed 18-04-PLAN.md
+last_updated: "2026-03-16T12:16:01.000Z"
+last_activity: 2026-03-16 -- Completed 18-04 dashboard ticket metrics and user department assignment
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 11
-  completed_plans: 9
-  percent: 82
+  completed_plans: 10
+  percent: 86
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-16)
 ## Current Position
 
 Phase: 18 of 20 (Ticket Management UI)
-Plan: 3 of 4 in current phase
-Status: In Progress
-Last activity: 2026-03-16 -- Completed 18-03 ticket detail page with timeline, assignment, lifecycle controls
+Plan: 4 of 4 in current phase (COMPLETE)
+Status: Phase Complete
+Last activity: 2026-03-16 -- Completed 18-04 dashboard ticket metrics and user department assignment
 
-Progress: [████████..] 82%
+Progress: [█████████.] 86%
 
 ## Performance Metrics
 
@@ -40,9 +40,9 @@ Progress: [████████..] 82%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 4min
-- Total execution time: 37min
+- Total execution time: 45min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -56,6 +56,7 @@ Progress: [████████..] 82%
 | 18 | 01 | 8min | 2 | 12 |
 | 18 | 02 | 3min | 2 | 3 |
 | 18 | 03 | 2min | 2 | 2 |
+| 18 | 04 | 8min | 2 | 13 |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Recent decisions affecting current work:
 - [18-02]: Used Wayfinder exportMethod() for export URL generation; DataTable built-in empty state used instead of custom #empty slot
 - [18-03]: Used Wayfinder route functions (ticketAssign, ticketTransition) for type-safe form submissions
 - [18-03]: TicketTimeline is a standalone reusable component for potential reuse in public tracking portal (Phase 19)
+- [18-04]: Used PHP-level diffInMinutes for avg resolution hours instead of SQL TIMESTAMPDIFF for SQLite test compatibility
+- [18-04]: Department performance table placed after Row 4 with v-if guard on non-empty data
 
 ### Pending Todos
 
@@ -104,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T12:11:20.000Z
-Stopped at: Completed 18-03-PLAN.md
-Resume file: .planning/phases/18-ticket-management-ui/18-04-PLAN.md
+Last session: 2026-03-16T12:16:01.000Z
+Stopped at: Completed 18-04-PLAN.md (Phase 18 complete)
+Resume file: .planning/phases/19-public-tracking-portal/19-01-PLAN.md
