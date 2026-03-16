@@ -39,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
     Route::patch('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
     Route::patch('tickets/{ticket}/transition', [TicketController::class, 'transition'])->name('tickets.transition');
+    Route::post('tickets/{ticket}/send-sms', [TicketController::class, 'sendSms'])->name('tickets.send-sms');
 
     Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
     Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');

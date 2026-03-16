@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Enums\TicketStatus;
 use App\Exports\TicketExport;
 use App\Http\Requests\Ticket\AssignTicketRequest;
+use App\Http\Requests\Ticket\SendSmsRequest;
 use App\Http\Requests\Ticket\TransitionTicketRequest;
 use App\Models\Department;
 use App\Models\Ticket;
+use App\Services\SmsService;
 use App\Services\TicketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +118,30 @@ class TicketController extends Controller
         $ticket->load(['statusHistory.changedBy', 'department', 'ticketable', 'creator']);
 
         $canSeePhone = $user->hasAnyRole(['admin', 'operator']);
+        $canSendSms = $user->hasAnyRole(['admin', 'operator']);
+
+        $smsLogs = [];
+        if ($canSendSms) {
+            $smsLogs = $ticket->smsLogs()
+                ->select(['id', 'ticket_id', 'status', 'message', 'phone', 'error_message', 'sent_at', 'created_at'])
+                ->latest()
+                ->get()
+                ->map(fn ($log) => [
+                    'id' => $log->id,
+                    'status' => $log->status,
+                    'message' => $log->message,
+                    'phone' => $log->phone,
+                    'error_message' => $log->error_message,
+                    'sent_at' => $log->sent_at?->toISOString(),
+                    'created_at' => $log->created_at?->toISOString(),
+                ]);
+        }
+
+        $smsMessagePreview = '';
+        if ($canSendSms && $ticket->reporter_phone) {
+            $statusLabel = ucwords(str_replace('_', ' ', $ticket->status->value));
+            $smsMessagePreview = "Your report {$ticket->tracking_number} has been updated to: {$statusLabel}. Track your report at: cctv.navotas.gov.ph/track — Navotas CCTV Division";
+        }
 
         $timeline = $ticket->statusHistory
             ->sortBy('created_at')
@@ -162,6 +188,9 @@ class TicketController extends Controller
             'canSeePhone' => $canSeePhone,
             'canAssign' => $user->hasAnyRole(['admin', 'operator']),
             'canTransition' => ! $user->hasRole('viewer'),
+            'canSendSms' => $canSendSms,
+            'smsLogs' => $smsLogs,
+            'smsMessagePreview' => $smsMessagePreview,
             'currentUserRole' => $user->roles->first()?->name,
             'departments' => Department::query()->where('is_active', true)->select(['id', 'name'])->orderBy('name')->get(),
         ]);
@@ -185,6 +214,20 @@ class TicketController extends Controller
         $label = ucwords(str_replace('_', ' ', $newStatus->value));
 
         return back()->with('success', "Ticket status updated to {$label}.");
+    }
+
+    public function sendSms(SendSmsRequest $request, Ticket $ticket, SmsService $smsService): RedirectResponse
+    {
+        if (! $ticket->reporter_phone) {
+            return back()->with('error', 'No reporter phone number available.');
+        }
+
+        $status = ucwords(str_replace('_', ' ', $ticket->status->value));
+        $message = "Your report {$ticket->tracking_number} has been updated to: {$status}. Track your report at: cctv.navotas.gov.ph/track — Navotas CCTV Division";
+
+        $smsService->send($ticket, $ticket->reporter_phone, $message);
+
+        return back()->with('success', 'SMS notification queued');
     }
 
     public function export(Request $request): BinaryFileResponse
