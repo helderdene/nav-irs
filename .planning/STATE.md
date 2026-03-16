@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
 status: in-progress
-stopped_at: Completed 17-01-PLAN.md
-last_updated: "2026-03-16T09:46:33Z"
-last_activity: 2026-03-16 -- Completed 17-01 backend reporter fields and ticket integration
+stopped_at: Completed 17-02-PLAN.md
+last_updated: "2026-03-16T09:54:20Z"
+last_activity: 2026-03-16 -- Completed 17-02 frontend reporter fields and review card
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 17 - Incident Form Extension (1 of 2 plans complete)
+**Current focus:** Phase 17 - Incident Form Extension (2 of 2 plans complete)
 
 ## Current Position
 
 Phase: 17 of 20 (Incident Form Extension)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-03-16 -- Completed 17-01 backend reporter fields and ticket integration
+Plan: 2 of 2 in current phase
+Status: Phase Complete
+Last activity: 2026-03-16 -- Completed 17-02 frontend reporter fields and review card
 
-Progress: [████████░░] 86%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,9 +40,9 @@ Progress: [████████░░] 86%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 4min
-- Total execution time: 24min
+- Total execution time: 27min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -52,6 +52,7 @@ Progress: [████████░░] 86%
 | 16 | 02 | 4min | 2 | 5 |
 | 16 | 03 | 4min | 2 | 7 |
 | 17 | 01 | 4min | 2 | 5 |
+| 17 | 02 | 3min | 2 | 5 |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Recent decisions affecting current work:
 - [16-03]: SmsService catches Throwable (not just Exception) to handle all driver failures gracefully
 - [17-01]: IncidentService::store() returns array [$record, $ticket] instead of Model to support optional ticket in single transaction
 - [17-01]: TicketSourceType morph type is cctv_request (underscore) matching enforceMorphMap
+- [17-02]: Reporter fields placed after Notes in SharedFields with border-t divider, role-gated via isEnforcer
+- [17-02]: sourceTypeLabel computed resolves enum value to human-readable label for review display
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T09:46:33Z
-Stopped at: Completed 17-01-PLAN.md
-Resume file: .planning/phases/17-incident-form-extension/17-02-PLAN.md
+Last session: 2026-03-16T09:54:20Z
+Stopped at: Completed 17-02-PLAN.md (Phase 17 complete)
+Resume file: .planning/phases/18-ticket-management/ (next phase)
