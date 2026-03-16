@@ -161,6 +161,7 @@ class DashboardController extends Controller
             'departmentPerformance' => $user->hasAnyRole(['admin', 'operator'])
                 ? $service->getTicketsByDepartment($filters)
                 : [],
+            'unresolvedTickets' => $service->getUnresolvedTickets($filters),
         ]);
     }
 }

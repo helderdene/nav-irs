@@ -6,6 +6,7 @@ import BarangayTable from '@/components/dashboard/BarangayTable.vue';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.vue';
 import DepartmentPerformance from '@/components/dashboard/DepartmentPerformance.vue';
+import UnresolvedTickets from '@/components/dashboard/UnresolvedTickets.vue';
 import MonthlyRequestsChart from '@/components/dashboard/MonthlyRequestsChart.vue';
 import OperatorTable from '@/components/dashboard/OperatorTable.vue';
 import ResultBreakdownChart from '@/components/dashboard/ResultBreakdownChart.vue';
@@ -58,6 +59,9 @@ const breadcrumbs: BreadcrumbItem[] = [
                     :data="departmentPerformance"
                 />
             </div>
+
+            <!-- Needs Resolution -->
+            <UnresolvedTickets :data="unresolvedTickets" />
 
             <!-- Row 1: Module Summary Cards -->
             <SummaryCards :module-counts="dashboardCounts" />

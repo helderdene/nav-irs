@@ -417,6 +417,44 @@ class DashboardService
     }
 
     /**
+     * Get unresolved tickets (open, assigned, in_progress) sorted oldest first.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return Collection<int, array{id: int, tracking_number: string, status: string, incident_type_label: string, department_name: string|null, created_at: string, age_days: int}>
+     */
+    public function getUnresolvedTickets(array $filters): Collection
+    {
+        $incidentTypeLabels = [
+            'cctv_request' => 'CCTV Request',
+            'violation' => 'Violation',
+            'accident' => 'Accident',
+            'apprehension' => 'Apprehension',
+            'waste_disposal' => 'Waste Disposal',
+            'electrical_incident' => 'Electrical Incident',
+        ];
+
+        return Ticket::query()
+            ->with('department:id,name')
+            ->whereIn('status', [TicketStatus::Open, TicketStatus::Assigned, TicketStatus::InProgress])
+            ->whereYear('created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
+            )
+            ->oldest('created_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (Ticket $t) => [
+                'id' => $t->id,
+                'tracking_number' => $t->tracking_number,
+                'status' => $t->status->value,
+                'incident_type_label' => $incidentTypeLabels[$t->ticketable_type] ?? ucwords(str_replace('_', ' ', $t->ticketable_type)),
+                'department_name' => $t->department?->name,
+                'created_at' => $t->created_at?->toDateString(),
+                'age_days' => $t->created_at ? (int) $t->created_at->diffInDays(now()) : 0,
+            ]);
+    }
+
+    /**
      * Apply year, month, and barangay filters to a ticket query.
      *
      * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters

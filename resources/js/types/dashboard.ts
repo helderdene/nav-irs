@@ -67,6 +67,16 @@ export interface FilterOption {
     name: string;
 }
 
+export interface UnresolvedTicketRow {
+    id: number;
+    tracking_number: string;
+    status: string;
+    incident_type_label: string;
+    department_name: string | null;
+    created_at: string;
+    age_days: number;
+}
+
 export interface DashboardProps {
     greeting: string;
     userName: string;
@@ -84,4 +94,5 @@ export interface DashboardProps {
     recentActivity: ActivityItem[];
     ticketSummary: import('@/types/ticket').TicketSummary;
     departmentPerformance: import('@/types/ticket').DepartmentPerformanceRow[];
+    unresolvedTickets: UnresolvedTicketRow[];
 }
