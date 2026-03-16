@@ -100,13 +100,13 @@ Plans:
   6. Dashboard shows a ticket summary widget with open/assigned/in-progress counts and average resolution time
   7. Admin can view department performance metrics (tickets assigned, resolved, average resolution time)
   8. Reporter phone number is hidden from Enforcer and Viewer roles in all ticket views
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 18-01: TBD
-- [ ] 18-02: TBD
-- [ ] 18-03: TBD
-- [ ] 18-04: TBD
+- [ ] 18-01-PLAN.md — Backend: TicketController (index/show/assign/transition/export), FormRequests, TicketExport, routes, User department_id migration, TypeScript types, StatusBadge variants, and feature tests (Wave 1)
+- [ ] 18-02-PLAN.md — Frontend: Ticket list page (Index.vue) with DataTable, FilterBar, export, mobile cards, sidebar nav (Wave 2)
+- [ ] 18-03-PLAN.md — Frontend: Ticket detail page (Show.vue) with TicketTimeline, assignment, lifecycle controls, resolution modal (Wave 2)
+- [ ] 18-04-PLAN.md — Dashboard: TicketSummaryCards, DepartmentPerformance, DashboardService methods, user management department field (Wave 2)
 
 ### Phase 19: Public Tracking Portal
 **Goal**: Reporters can check their ticket status on a public page without logging in
@@ -168,4 +168,4 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-16 after Phase 17 planning*
+*Last updated: 2026-03-16 after Phase 18 planning*
