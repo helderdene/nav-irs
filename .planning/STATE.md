@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: complete
+status: completed
 stopped_at: Completed 20-02 SMS frontend UI -- v2.0 milestone complete
-last_updated: "2026-03-17T00:00:00Z"
+last_updated: "2026-03-16T17:35:13.688Z"
 last_activity: 2026-03-17 -- Completed 20-02 SMS frontend UI (v2.0 milestone complete)
 progress:
   total_phases: 6
