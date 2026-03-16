@@ -29,6 +29,7 @@ class User extends Authenticatable
         'email',
         'password',
         'operator_id',
+        'department_id',
         'is_active',
         'last_login_at',
     ];
@@ -67,6 +68,14 @@ class User extends Authenticatable
     public function operator(): BelongsTo
     {
         return $this->belongsTo(Operator::class);
+    }
+
+    /**
+     * Get the department that the user belongs to.
+     */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**

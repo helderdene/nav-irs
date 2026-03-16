@@ -9,6 +9,7 @@ use App\Http\Controllers\ElectricalIncidentController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TestPhotoUploadController;
+use App\Http\Controllers\TicketController;
 use App\Http\Controllers\ViolationController;
 use App\Http\Controllers\WasteDisposalController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
         Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
     });
+
+    Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('tickets/export', [TicketController::class, 'export'])->name('tickets.export');
+    Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::patch('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
+    Route::patch('tickets/{ticket}/transition', [TicketController::class, 'transition'])->name('tickets.transition');
 
     Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
     Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');
