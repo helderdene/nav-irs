@@ -73,19 +73,23 @@ test('public ticket response does NOT contain PII or internal data', function ()
     $response->assertInertia(fn ($page) => $page
         ->component('Track')
         ->has('ticket', fn ($ticket) => $ticket
-            ->missing('reporter_name')
-            ->missing('reporter_phone')
-            ->missing('department')
-            ->missing('department_id')
-            ->missing('resolution_notes')
-            ->missing('created_by')
-            ->missing('creator')
-            ->missing('ticketable_id')
-            ->missing('source_type')
-            ->missing('timeline')
-            ->missing('assigned_at')
-            ->missing('resolved_at')
-            ->missing('closed_at')
+            ->hasAll(['tracking_number', 'status', 'incident_type_label', 'created_at', 'updated_at'])
+            ->missingAll([
+                'reporter_name',
+                'reporter_phone',
+                'department',
+                'department_id',
+                'resolution_notes',
+                'created_by',
+                'creator',
+                'ticketable_id',
+                'source_type',
+                'timeline',
+                'assigned_at',
+                'resolved_at',
+                'closed_at',
+            ])
+            ->count(5)
         )
     );
 });

@@ -10,6 +10,7 @@ use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TestPhotoUploadController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TrackController;
 use App\Http\Controllers\ViolationController;
 use App\Http\Controllers\WasteDisposalController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,11 @@ Route::get('/', function () {
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 })->name('home');
+
+Route::get('track', [TrackController::class, 'show'])->name('track.show');
+Route::post('track', [TrackController::class, 'lookup'])
+    ->name('track.lookup')
+    ->middleware('throttle:track-lookup');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
