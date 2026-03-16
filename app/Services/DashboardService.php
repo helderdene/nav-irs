@@ -416,24 +416,26 @@ class DashboardService
             ->values();
     }
 
+    private const INCIDENT_TYPE_LABELS = [
+        'cctv_request' => 'CCTV Request',
+        'violation' => 'Violation',
+        'accident' => 'Accident',
+        'apprehension' => 'Apprehension',
+        'waste_disposal' => 'Waste Disposal',
+        'electrical_incident' => 'Electrical Incident',
+    ];
+
     /**
-     * Get unresolved tickets (open, assigned, in_progress) sorted oldest first.
+     * Get items needing resolution: unresolved tickets + unticketd incidents + pending-status incidents.
      *
      * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return Collection<int, array{id: int, tracking_number: string, status: string, incident_type_label: string, department_name: string|null, created_at: string, age_days: int}>
      */
-    public function getUnresolvedTickets(array $filters): Collection
+    public function getNeedsResolution(array $filters): Collection
     {
-        $incidentTypeLabels = [
-            'cctv_request' => 'CCTV Request',
-            'violation' => 'Violation',
-            'accident' => 'Accident',
-            'apprehension' => 'Apprehension',
-            'waste_disposal' => 'Waste Disposal',
-            'electrical_incident' => 'Electrical Incident',
-        ];
+        $items = collect();
 
-        return Ticket::query()
+        // 1. Unresolved tickets
+        $tickets = Ticket::query()
             ->with('department:id,name')
             ->whereIn('status', [TicketStatus::Open, TicketStatus::Assigned, TicketStatus::InProgress])
             ->whereYear('created_at', $filters['year'])
@@ -441,17 +443,122 @@ class DashboardService
             ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
             )
             ->oldest('created_at')
-            ->limit(20)
-            ->get()
-            ->map(fn (Ticket $t) => [
+            ->get();
+
+        $ticketedIncidentIds = $tickets->pluck('ticketable_id', 'ticketable_type')->groupBy(fn ($v, $k) => $k);
+
+        foreach ($tickets as $t) {
+            $items->push([
                 'id' => $t->id,
-                'tracking_number' => $t->tracking_number,
+                'kind' => 'ticket',
+                'reference' => $t->tracking_number,
                 'status' => $t->status->value,
-                'incident_type_label' => $incidentTypeLabels[$t->ticketable_type] ?? ucwords(str_replace('_', ' ', $t->ticketable_type)),
+                'incident_type_label' => self::INCIDENT_TYPE_LABELS[$t->ticketable_type] ?? ucwords(str_replace('_', ' ', $t->ticketable_type)),
                 'department_name' => $t->department?->name,
                 'created_at' => $t->created_at?->toDateString(),
                 'age_days' => $t->created_at ? (int) $t->created_at->diffInDays(now()) : 0,
+                'url' => '/tickets/'.$t->id,
             ]);
+        }
+
+        // Collect all ticketed incident IDs to exclude from incident queries
+        $allTicketedIds = Ticket::query()->pluck('ticketable_id', 'ticketable_type')->groupBy(fn ($v, $k) => $k);
+
+        // 2. Incidents without tickets (not ticketed at all)
+        $incidentModels = [
+            'cctv_request' => [CctvRequest::class, 'request_date'],
+            'violation' => [Violation::class, 'violation_date'],
+            'accident' => [Accident::class, 'accident_date'],
+            'apprehension' => [Apprehension::class, 'apprehension_date'],
+            'waste_disposal' => [WasteDisposal::class, 'incident_date'],
+            'electrical_incident' => [ElectricalIncident::class, 'incident_date'],
+        ];
+
+        foreach ($incidentModels as $morphType => [$modelClass, $dateColumn]) {
+            $ticketedIds = $allTicketedIds->get($morphType)?->values()->all() ?? [];
+
+            $query = $modelClass::query()
+                ->when(count($ticketedIds) > 0, fn (Builder $q) => $q->whereNotIn('id', $ticketedIds))
+                ->whereYear($dateColumn, $filters['year'])
+                ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
+                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+                ->oldest($dateColumn);
+
+            foreach ($query->get() as $incident) {
+                $dateValue = $incident->{$dateColumn};
+                $items->push([
+                    'id' => $incident->id,
+                    'kind' => 'incident',
+                    'reference' => $incident->doc_number,
+                    'status' => 'no_ticket',
+                    'incident_type_label' => self::INCIDENT_TYPE_LABELS[$morphType] ?? $morphType,
+                    'department_name' => null,
+                    'created_at' => $dateValue instanceof \Carbon\Carbon ? $dateValue->toDateString() : $dateValue,
+                    'age_days' => $dateValue instanceof \Carbon\Carbon ? (int) $dateValue->diffInDays(now()) : 0,
+                    'url' => null,
+                ]);
+            }
+        }
+
+        // 3. Incidents with pending status (that DO have tickets but are still pending)
+        // CctvRequests with result=PENDING
+        $pendingCctv = CctvRequest::query()
+            ->whereIn('id', Ticket::where('ticketable_type', 'cctv_request')->pluck('ticketable_id'))
+            ->where('result', \App\Enums\CctvRequestResult::Pending)
+            ->whereYear('request_date', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('request_date', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->oldest('request_date')
+            ->get();
+
+        foreach ($pendingCctv as $incident) {
+            // Skip if already shown as an unresolved ticket
+            if ($tickets->contains(fn ($t) => $t->ticketable_type === 'cctv_request' && $t->ticketable_id === $incident->id)) {
+                continue;
+            }
+
+            $items->push([
+                'id' => $incident->id,
+                'kind' => 'incident',
+                'reference' => $incident->doc_number,
+                'status' => 'pending_result',
+                'incident_type_label' => 'CCTV Request',
+                'department_name' => null,
+                'created_at' => $incident->request_date instanceof \Carbon\Carbon ? $incident->request_date->toDateString() : $incident->request_date,
+                'age_days' => $incident->request_date instanceof \Carbon\Carbon ? (int) $incident->request_date->diffInDays(now()) : 0,
+                'url' => null,
+            ]);
+        }
+
+        // Violations with outcome=Pending or Unresolved
+        $pendingViolations = Violation::query()
+            ->whereIn('id', Ticket::where('ticketable_type', 'violation')->pluck('ticketable_id'))
+            ->whereIn('outcome', [\App\Enums\ViolationOutcome::Pending, \App\Enums\ViolationOutcome::Unresolved])
+            ->whereYear('violation_date', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('violation_date', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->oldest('violation_date')
+            ->get();
+
+        foreach ($pendingViolations as $incident) {
+            if ($tickets->contains(fn ($t) => $t->ticketable_type === 'violation' && $t->ticketable_id === $incident->id)) {
+                continue;
+            }
+
+            $items->push([
+                'id' => $incident->id,
+                'kind' => 'incident',
+                'reference' => $incident->doc_number,
+                'status' => 'pending_result',
+                'incident_type_label' => 'Violation',
+                'department_name' => null,
+                'created_at' => $incident->violation_date instanceof \Carbon\Carbon ? $incident->violation_date->toDateString() : $incident->violation_date,
+                'age_days' => $incident->violation_date instanceof \Carbon\Carbon ? (int) $incident->violation_date->diffInDays(now()) : 0,
+                'url' => null,
+            ]);
+        }
+
+        return $items->sortByDesc('age_days')->values()->take(30);
     }
 
     /**

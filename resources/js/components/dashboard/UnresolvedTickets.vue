@@ -6,7 +6,6 @@ import {
     getSortedRowModel,
     useVueTable,
 } from '@tanstack/vue-table';
-import { router } from '@inertiajs/vue3';
 import {
     ChevronDown,
     ChevronUp,
@@ -15,36 +14,88 @@ import {
 } from 'lucide-vue-next';
 import { h, ref } from 'vue';
 
+import { router } from '@inertiajs/vue3';
+
 import StatusBadge from '@/components/StatusBadge.vue';
-import type { UnresolvedTicketRow } from '@/types/dashboard';
+import type { NeedsResolutionRow } from '@/types/dashboard';
 
 const props = defineProps<{
-    data: UnresolvedTicketRow[];
+    data: NeedsResolutionRow[];
 }>();
 
 const sorting = ref<SortingState>([{ id: 'age_days', desc: true }]);
 
-const columns: ColumnDef<UnresolvedTicketRow>[] = [
+function statusLabel(row: NeedsResolutionRow): string {
+    if (row.status === 'no_ticket') return 'No Ticket';
+    if (row.status === 'pending_result') return 'Pending Result';
+    return row.status;
+}
+
+const columns: ColumnDef<NeedsResolutionRow>[] = [
     {
-        accessorKey: 'tracking_number',
-        header: 'Tracking #',
+        accessorKey: 'reference',
+        header: 'Reference',
         enableSorting: false,
-        cell: ({ row }) =>
-            h(
+        cell: ({ row }) => {
+            const isTicket = row.original.kind === 'ticket';
+            return h(
                 'span',
-                { class: 'font-mono text-xs font-semibold' },
-                row.original.tracking_number,
-            ),
+                {
+                    class: isTicket
+                        ? 'font-mono text-xs font-semibold'
+                        : 'text-xs font-semibold',
+                },
+                row.original.reference,
+            );
+        },
+    },
+    {
+        id: 'kind',
+        header: 'Type',
+        enableSorting: false,
+        cell: ({ row }) => {
+            const isTicket = row.original.kind === 'ticket';
+            return h(
+                'span',
+                {
+                    class: isTicket
+                        ? 'inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700'
+                        : 'inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600',
+                },
+                isTicket ? 'Ticket' : 'Incident',
+            );
+        },
     },
     {
         accessorKey: 'status',
         header: 'Status',
         enableSorting: true,
-        cell: ({ row }) => h(StatusBadge, { status: row.original.status }),
+        cell: ({ row }) => {
+            const status = row.original.status;
+            if (status === 'no_ticket') {
+                return h(
+                    'span',
+                    {
+                        class: 'inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700',
+                    },
+                    'No Ticket',
+                );
+            }
+            if (status === 'pending_result') {
+                return h(
+                    'span',
+                    {
+                        class: 'inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700',
+                    },
+                    'Pending Result',
+                );
+            }
+            return h(StatusBadge, { status });
+        },
     },
     {
         accessorKey: 'incident_type_label',
-        header: 'Type',
+        header: 'Incident',
         enableSorting: false,
     },
     {
@@ -94,6 +145,12 @@ function getSortIcon(columnId: string) {
     if (!sort) return ChevronsUpDown;
     return sort.desc ? ChevronDown : ChevronUp;
 }
+
+function handleRowClick(row: NeedsResolutionRow): void {
+    if (row.url) {
+        router.visit(row.url);
+    }
+}
 </script>
 
 <template>
@@ -114,7 +171,7 @@ function getSortIcon(columnId: string) {
         <div v-if="data.length === 0" class="flex flex-col items-center py-8">
             <Inbox class="size-8 text-muted-foreground/50" />
             <p class="mt-2 text-sm text-muted-foreground">
-                No unresolved tickets
+                All incidents and tickets are resolved
             </p>
         </div>
         <div v-else class="overflow-x-auto">
@@ -161,8 +218,13 @@ function getSortIcon(columnId: string) {
                     <tr
                         v-for="row in table.getRowModel().rows"
                         :key="row.id"
-                        class="cursor-pointer border-b last:border-b-0 even:bg-gray-50 hover:bg-muted/50"
-                        @click="router.visit('/tickets/' + row.original.id)"
+                        :class="[
+                            'border-b last:border-b-0 even:bg-gray-50',
+                            row.original.url
+                                ? 'cursor-pointer hover:bg-muted/50'
+                                : '',
+                        ]"
+                        @click="handleRowClick(row.original)"
                     >
                         <td
                             v-for="cell in row.getVisibleCells()"

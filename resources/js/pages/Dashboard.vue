@@ -61,7 +61,7 @@ const breadcrumbs: BreadcrumbItem[] = [
             </div>
 
             <!-- Needs Resolution -->
-            <UnresolvedTickets :data="unresolvedTickets" />
+            <UnresolvedTickets :data="needsResolution" />
 
             <!-- Row 1: Module Summary Cards -->
             <SummaryCards :module-counts="dashboardCounts" />
