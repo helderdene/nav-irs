@@ -36,7 +36,7 @@
 - [x] **Phase 17: Incident Form Extension** - Reporter info capture and ticket creation integrated into the unified incident form (completed 2026-03-16)
 - [x] **Phase 18: Ticket Management UI** - Operator ticket queue, assignment workflow, responder resolution, exports, and dashboard widget (completed 2026-03-16)
 - [x] **Phase 19: Public Tracking Portal** - Unauthenticated tracking number lookup with curated safe fields (completed 2026-03-16)
-- [ ] **Phase 20: SMS Notifications** - Operator-triggered SMS to reporters with real provider driver
+- [x] **Phase 20: SMS Notifications** - Operator-triggered SMS to reporters with real provider driver (completed 2026-03-17)
 
 ## Phase Details
 
@@ -164,8 +164,8 @@ Phases execute in numeric order: 15 -> 15.x -> 16 -> 16.x -> ... -> 20
 | 17. Incident Form Extension | 2/2 | Complete    | 2026-03-16 | - |
 | 18. Ticket Management UI | 4/4 | Complete    | 2026-03-16 | - |
 | 19. Public Tracking Portal | 2/2 | Complete    | 2026-03-16 | - |
-| 20. SMS Notifications | 1/2 | In Progress|  | - |
+| 20. SMS Notifications | 2/2 | Complete   | 2026-03-17 | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
-*Last updated: 2026-03-17 after Phase 20 planning*
+*Last updated: 2026-03-17 -- v2.0 milestone complete (all 6 phases, 15 plans delivered)*

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Incident Ticketing & Processing
-status: in-progress
-stopped_at: Completed 20-01 SMS backend infrastructure
-last_updated: "2026-03-16T17:13:01Z"
-last_activity: 2026-03-16 -- Completed 20-01 SMS backend infrastructure
+status: complete
+stopped_at: Completed 20-02 SMS frontend UI -- v2.0 milestone complete
+last_updated: "2026-03-17T00:00:00Z"
+last_activity: 2026-03-17 -- Completed 20-02 SMS frontend UI (v2.0 milestone complete)
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 15
-  completed_plans: 14
-  percent: 93
+  completed_plans: 15
+  percent: 100
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
-**Current focus:** Phase 20 - SMS Notifications (1 of 2 plans complete)
+**Current focus:** v2.0 milestone complete -- all 6 phases, 15 plans, 17 requirements delivered
 
 ## Current Position
 
-Phase: 20 of 20 (SMS Notifications)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-03-16 -- Completed 20-01 SMS backend infrastructure
+Phase: 20 of 20 (SMS Notifications) -- COMPLETE
+Plan: 2 of 2 in current phase -- COMPLETE
+Status: Complete
+Last activity: 2026-03-17 -- Completed 20-02 SMS frontend UI (v2.0 milestone complete)
 
-Progress: [█████████░] 93%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,9 +40,9 @@ Progress: [█████████░] 93%
 - Total execution time: ~3.9 hours
 
 **v2.0:**
-- Total plans completed: 14
+- Total plans completed: 15
 - Average duration: 4min
-- Total execution time: 60min
+- Total execution time: 63min
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -60,6 +60,7 @@ Progress: [█████████░] 93%
 | 19 | 01 | 5min | 1 | 6 |
 | 19 | 02 | 5min | 2 | 3 |
 | 20 | 01 | 5min | 2 | 14 |
+| 20 | 02 | 3min | 2 | 4 |
 
 ## Accumulated Context
 
@@ -102,6 +103,7 @@ Recent decisions affecting current work:
 - [20-01]: SmsService refactored from sync driver call to async SendSmsJob::dispatch -- job resolves driver from container
 - [20-01]: SendSmsJob constructor takes smsLogId (int) not full model for queue serialization safety
 - [20-01]: SMS message template composed server-side in controller, not configurable by user
+- [20-02]: Used custom Dialog composition instead of ConfirmDialog for SMS send -- needed message preview block with phone and template display
 
 ### Pending Todos
 
@@ -118,6 +120,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T17:13:01Z
-Stopped at: Completed 20-01 SMS backend infrastructure
-Resume file: .planning/phases/20-sms-notifications/20-02-PLAN.md
+Last session: 2026-03-17T00:00:00Z
+Stopped at: Completed 20-02 SMS frontend UI -- v2.0 milestone complete
+Resume file: None -- v2.0 milestone complete
