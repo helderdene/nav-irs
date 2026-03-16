@@ -82,4 +82,6 @@ export interface DashboardProps {
     barangayBreakdown: BarangayRow[];
     operatorPerformance: OperatorRow[];
     recentActivity: ActivityItem[];
+    ticketSummary: import('@/types/ticket').TicketSummary;
+    departmentPerformance: import('@/types/ticket').DepartmentPerformanceRow[];
 }

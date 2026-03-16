@@ -49,6 +49,7 @@ interface UserPageProps {
     };
     roles: string[];
     operators: { id: number; name: string }[];
+    departments: { id: number; name: string }[];
 }
 
 const props = defineProps<UserPageProps>();
@@ -137,6 +138,12 @@ const columns: ColumnDef<AdminUser, unknown>[] = [
         cell: ({ row }) => row.original.operator?.name ?? '--',
     },
     {
+        id: 'department',
+        header: 'Department',
+        enableSorting: false,
+        cell: ({ row }) => row.original.department?.name ?? '--',
+    },
+    {
         accessorKey: 'is_active',
         header: 'Status',
         enableSorting: true,
@@ -212,6 +219,7 @@ const createForm = useForm({
     password_confirmation: '',
     role: '',
     operator_id: '',
+    department_id: '',
 });
 
 const editForm = useForm({
@@ -222,6 +230,7 @@ const editForm = useForm({
     password_confirmation: '',
     role: '',
     operator_id: '',
+    department_id: '',
     is_active: true,
 });
 
@@ -250,6 +259,7 @@ function openEditModal(user: AdminUser): void {
     editForm.password_confirmation = '';
     editForm.role = user.roles[0]?.name ?? '';
     editForm.operator_id = user.operator_id?.toString() ?? '';
+    editForm.department_id = user.department_id?.toString() ?? '';
     editForm.is_active = user.is_active;
     editForm.clearErrors();
     showEditModal.value = true;
@@ -295,6 +305,13 @@ const operatorOptions = computed(() =>
     props.operators.map((o) => ({
         value: o.id.toString(),
         label: o.name,
+    })),
+);
+
+const departmentOptions = computed(() =>
+    props.departments.map((d) => ({
+        value: d.id.toString(),
+        label: d.name,
     })),
 );
 </script>
@@ -407,6 +424,14 @@ const operatorOptions = computed(() =>
                             :options="operatorOptions"
                             placeholder="No operator link"
                         />
+                        <FormSelect
+                            id="create-department"
+                            v-model="createForm.department_id"
+                            label="Department"
+                            :error="createForm.errors.department_id"
+                            :options="departmentOptions"
+                            placeholder="No department"
+                        />
                     </div>
                     <DialogFooter>
                         <Button
@@ -500,13 +525,20 @@ const operatorOptions = computed(() =>
                             :options="operatorOptions"
                             placeholder="No operator link"
                         />
+                        <FormSelect
+                            id="edit-department"
+                            v-model="editForm.department_id"
+                            label="Department"
+                            :error="editForm.errors.department_id"
+                            :options="departmentOptions"
+                            placeholder="No department"
+                        />
                     </div>
                     <div class="flex items-center gap-2">
                         <Checkbox
                             id="edit-is-active"
-                            :checked="editForm.is_active"
+                            v-model="editForm.is_active"
                             :disabled="selectedUser.id === authUserId"
-                            @update:checked="editForm.is_active = !!$event"
                         />
                         <Label
                             for="edit-is-active"

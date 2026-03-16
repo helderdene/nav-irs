@@ -6,6 +6,8 @@ export interface AdminUser {
     is_active: boolean;
     operator_id: number | null;
     operator?: { id: number; name: string } | null;
+    department_id: number | null;
+    department?: { id: number; name: string } | null;
     roles: { name: string }[];
     created_at: string;
 }

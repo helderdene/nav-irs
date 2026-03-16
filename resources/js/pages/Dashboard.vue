@@ -5,10 +5,12 @@ import ActivityFeed from '@/components/dashboard/ActivityFeed.vue';
 import BarangayTable from '@/components/dashboard/BarangayTable.vue';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.vue';
+import DepartmentPerformance from '@/components/dashboard/DepartmentPerformance.vue';
 import MonthlyRequestsChart from '@/components/dashboard/MonthlyRequestsChart.vue';
 import OperatorTable from '@/components/dashboard/OperatorTable.vue';
 import ResultBreakdownChart from '@/components/dashboard/ResultBreakdownChart.vue';
 import SummaryCards from '@/components/dashboard/SummaryCards.vue';
+import TicketSummaryCards from '@/components/dashboard/TicketSummaryCards.vue';
 import TopCaseTypesChart from '@/components/dashboard/TopCaseTypesChart.vue';
 import ViolationsByTypeChart from '@/components/dashboard/ViolationsByTypeChart.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -45,6 +47,9 @@ const breadcrumbs: BreadcrumbItem[] = [
                 :barangays="barangays"
             />
 
+            <!-- Ticket Summary Cards -->
+            <TicketSummaryCards :summary="ticketSummary" />
+
             <!-- Row 1: Summary Cards -->
             <SummaryCards :module-counts="dashboardCounts" />
 
@@ -72,6 +77,12 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <BarangayTable :data="barangayBreakdown" />
                 <ActivityFeed :data="recentActivity" />
             </div>
+
+            <!-- Department Performance (admin/operator only) -->
+            <DepartmentPerformance
+                v-if="departmentPerformance.length > 0"
+                :data="departmentPerformance"
+            />
         </div>
     </AppLayout>
 </template>
