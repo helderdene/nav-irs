@@ -31,8 +31,8 @@ Requirements for v2.0 milestone. Each maps to roadmap phases.
 
 ### Public Portal
 
-- [ ] **PRTL-01**: Reporter can check ticket status on public page by entering tracking number (no login required)
-- [ ] **PRTL-02**: Public portal shows only safe info (incident type, date, status, last updated) — no PII or internal data
+- [x] **PRTL-01**: Reporter can check ticket status on public page by entering tracking number (no login required)
+- [x] **PRTL-02**: Public portal shows only safe info (incident type, date, status, last updated) — no PII or internal data
 
 ### Notifications
 
@@ -91,8 +91,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TKUI-02 | Phase 18 | Complete |
 | TKUI-03 | Phase 18 | Complete |
 | TKUI-04 | Phase 18 | Complete |
-| PRTL-01 | Phase 19 | Pending |
-| PRTL-02 | Phase 19 | Pending |
+| PRTL-01 | Phase 19 | Complete |
+| PRTL-02 | Phase 19 | Complete |
 | NOTF-01 | Phase 20 | Pending |
 | NOTF-02 | Phase 16 | Complete |
 
