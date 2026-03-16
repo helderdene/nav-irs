@@ -558,7 +558,7 @@ class DashboardService
             ]);
         }
 
-        return $items->sortByDesc('age_days')->values()->take(30);
+        return $items->sortByDesc('age_days')->values();
     }
 
     /**

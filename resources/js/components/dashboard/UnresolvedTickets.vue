@@ -1,18 +1,25 @@
 <script setup lang="ts">
-import type { ColumnDef, SortingState } from '@tanstack/vue-table';
+import type {
+    ColumnDef,
+    PaginationState,
+    SortingState,
+} from '@tanstack/vue-table';
 import {
     FlexRender,
     getCoreRowModel,
+    getPaginationRowModel,
     getSortedRowModel,
     useVueTable,
 } from '@tanstack/vue-table';
 import {
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     ChevronUp,
     ChevronsUpDown,
     Inbox,
 } from 'lucide-vue-next';
-import { h, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { router } from '@inertiajs/vue3';
 
@@ -24,6 +31,7 @@ const props = defineProps<{
 }>();
 
 const sorting = ref<SortingState>([{ id: 'age_days', desc: true }]);
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 });
 
 function statusLabel(row: NeedsResolutionRow): string {
     if (row.status === 'no_ticket') return 'No Ticket';
@@ -129,15 +137,31 @@ const table = useVueTable({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
     state: {
         get sorting() {
             return sorting.value;
+        },
+        get pagination() {
+            return pagination.value;
         },
     },
     onSortingChange: (updater) => {
         sorting.value =
             typeof updater === 'function' ? updater(sorting.value) : updater;
     },
+    onPaginationChange: (updater) => {
+        pagination.value =
+            typeof updater === 'function'
+                ? updater(pagination.value)
+                : updater;
+    },
+});
+
+const pageInfo = computed(() => {
+    const page = pagination.value.pageIndex + 1;
+    const total = table.getPageCount();
+    return `${page} of ${total}`;
 });
 
 function getSortIcon(columnId: string) {
@@ -239,6 +263,30 @@ function handleRowClick(row: NeedsResolutionRow): void {
                     </tr>
                 </tbody>
             </table>
+            <div
+                v-if="table.getPageCount() > 1"
+                class="flex items-center justify-between border-t px-4 py-2"
+            >
+                <span class="text-xs text-muted-foreground">
+                    Page {{ pageInfo }}
+                </span>
+                <div class="flex items-center gap-1">
+                    <button
+                        class="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                        :disabled="!table.getCanPreviousPage()"
+                        @click="table.previousPage()"
+                    >
+                        <ChevronLeft class="size-4" />
+                    </button>
+                    <button
+                        class="inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                        :disabled="!table.getCanNextPage()"
+                        @click="table.nextPage()"
+                    >
+                        <ChevronRight class="size-4" />
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </template>
