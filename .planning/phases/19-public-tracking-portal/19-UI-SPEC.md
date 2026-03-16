@@ -48,13 +48,16 @@ Exceptions: Touch target on Track button is 44px height (py-3 on the gradient bu
 
 All text on this page uses white/light text on dark background, matching Login.vue.
 
+**Declared weights:** 400 (normal) and 700 (bold). No other weights are introduced by this phase.
+
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Display | 24px (text-2xl) | 700 (font-bold) | 1.2 | "CCTV-MES" title |
 | Body | 14px (text-sm) | 400 (font-normal) | 1.5 | Result field values, footer text |
-| Label | 12px (text-xs) | 500 (font-medium) | 1.5 | Input label ("Tracking Number"), result field labels ("Status", "Incident Type", etc.) |
-| Mono-subtitle | 12px (text-xs) | 400 | 1.5 | "NAVOTAS CITY MONITORING SYSTEM" subtitle, tracking number display (font-mono) |
-| Badge | 11px (text-[11px]) | 600 (font-semibold) | 1.0 | StatusBadge text (font-mono, uppercase) |
+| Label | 12px (text-xs) | 400 (font-normal) | 1.5 | Input label ("Tracking Number"), result field labels ("Status", "Incident Type", etc.) |
+| Mono-subtitle | 12px (text-xs) | 400 (font-normal) | 1.5 | "NAVOTAS CITY MONITORING SYSTEM" subtitle, tracking number display (font-mono) |
+
+> **Note:** StatusBadge internally uses font-semibold (600) at 11px. This is an implementation detail of the reused `StatusBadge.vue` component and is not part of this phase's declared type scale.
 
 ---
 
