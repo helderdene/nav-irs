@@ -53,7 +53,7 @@ Source: Default 8-point grid. Existing codebase uses `gap-4`, `p-4`, `space-y-6`
 |------|------|--------|-------------|----------------|
 | Body | 13px | 400 (regular) | 1.5 | `text-[13px]` |
 | Label | 11px | 600 (semibold) | 1.4 | `text-[11px] font-semibold` |
-| Heading | 14px | 600 (semibold) | 1.3 | `text-sm font-semibold` or `text-base font-semibold` |
+| Heading | 14px | 600 (semibold) | 1.3 | `text-sm font-semibold` |
 | Display | 30px | 600 (semibold) | 1.2 | `text-3xl font-semibold` |
 
 Notes:
