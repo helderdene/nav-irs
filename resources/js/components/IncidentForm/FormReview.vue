@@ -13,6 +13,8 @@ type Props = {
     selectedType: string | null;
     typeConfig: TypeConfigEntry | null;
     photoSlots: PhotoSlotDef[];
+    isEnforcer: boolean;
+    sourceTypeOptions: { value: string; label: string }[];
 };
 
 const props = defineProps<Props>();
@@ -29,6 +31,11 @@ const operatorName = computed(() => {
 const barangayName = computed(() => {
     const b = props.barangays.find((bg) => String(bg.id) === String(props.form.barangay_id));
     return b ? b.name : '-';
+});
+
+const sourceTypeLabel = computed(() => {
+    const opt = props.sourceTypeOptions.find((o) => o.value === props.form.source_type);
+    return opt ? opt.label : '-';
 });
 
 type ReviewField = { label: string; value: string | null };
@@ -198,6 +205,37 @@ const photoFiles = computed(() => {
                         <dd class="font-medium">{{ form.notes }}</dd>
                     </div>
                 </dl>
+            </CardContent>
+        </Card>
+
+        <!-- Section: Reporter & Ticket -->
+        <Card v-if="!isEnforcer">
+            <CardHeader class="flex flex-row items-center justify-between pb-2">
+                <CardTitle class="text-sm font-semibold">Reporter & Ticket</CardTitle>
+                <Button variant="ghost" size="sm" @click="emit('edit', 2)">
+                    <Pencil class="mr-1 size-3.5" /> Edit
+                </Button>
+            </CardHeader>
+            <CardContent>
+                <template v-if="form.source_type">
+                    <dl class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="text-muted-foreground">Source Type</dt>
+                            <dd class="font-medium">{{ sourceTypeLabel }}</dd>
+                        </div>
+                        <div v-if="form.reporter_name">
+                            <dt class="text-muted-foreground">Reporter Name</dt>
+                            <dd class="font-medium">{{ form.reporter_name }}</dd>
+                        </div>
+                        <div v-if="form.reporter_phone">
+                            <dt class="text-muted-foreground">Reporter Phone</dt>
+                            <dd class="font-medium">{{ form.reporter_phone }}</dd>
+                        </div>
+                    </dl>
+                </template>
+                <p v-else class="text-sm text-muted-foreground">
+                    No reporter -- no ticket will be created
+                </p>
             </CardContent>
         </Card>
 
