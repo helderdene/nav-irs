@@ -30,6 +30,7 @@ class UpdateUserRequest extends FormRequest
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'string', 'in:admin,operator,enforcer,viewer'],
             'operator_id' => ['nullable', 'exists:operators,id'],
+            'department_id' => ['nullable', 'exists:departments,id'],
             'is_active' => ['required', 'boolean'],
         ];
     }

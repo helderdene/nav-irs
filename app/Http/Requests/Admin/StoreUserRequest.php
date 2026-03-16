@@ -28,6 +28,7 @@ class StoreUserRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'string', 'in:admin,operator,enforcer,viewer'],
             'operator_id' => ['nullable', 'exists:operators,id'],
+            'department_id' => ['nullable', 'exists:departments,id'],
         ];
     }
 }

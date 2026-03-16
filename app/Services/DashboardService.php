@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\TicketStatus;
 use App\Models\Accident;
 use App\Models\Apprehension;
 use App\Models\Barangay;
 use App\Models\CctvRequest;
+use App\Models\Department;
 use App\Models\ElectricalIncident;
 use App\Models\Operator;
+use App\Models\Ticket;
 use App\Models\Violation;
 use App\Models\WasteDisposal;
 use Illuminate\Database\Eloquent\Builder;
@@ -331,6 +334,100 @@ class DashboardService
         }
 
         return $years;
+    }
+
+    /**
+     * Get ticket status counts and average resolution time.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @return array{open: int, assigned: int, in_progress: int, avg_resolution_hours: float}
+     */
+    public function getTicketSummary(array $filters): array
+    {
+        $baseQuery = Ticket::query()
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
+            )
+            ->whereYear('created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m));
+
+        $open = (clone $baseQuery)->where('status', TicketStatus::Open)->count();
+        $assigned = (clone $baseQuery)->where('status', TicketStatus::Assigned)->count();
+        $inProgress = (clone $baseQuery)->where('status', TicketStatus::InProgress)->count();
+
+        // DB-agnostic avg resolution time via PHP-level calculation
+        $resolvedTickets = (clone $baseQuery)
+            ->whereNotNull('assigned_at')
+            ->whereNotNull('resolved_at')
+            ->get(['assigned_at', 'resolved_at']);
+
+        $avgHours = $resolvedTickets->count() > 0
+            ? $resolvedTickets->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60)
+            : 0;
+
+        return [
+            'open' => $open,
+            'assigned' => $assigned,
+            'in_progress' => $inProgress,
+            'avg_resolution_hours' => round((float) $avgHours, 1),
+        ];
+    }
+
+    /**
+     * Get department-level ticket metrics.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    public function getTicketsByDepartment(array $filters): Collection
+    {
+        return Department::query()
+            ->where('is_active', true)
+            ->withCount([
+                'tickets as assigned_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters),
+                'tickets as resolved_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters)
+                    ->where(fn (Builder $q) => $q->where('status', TicketStatus::Resolved)
+                        ->orWhere('status', TicketStatus::Closed)),
+            ])
+            ->get()
+            ->map(function (Department $dept) use ($filters) {
+                $resolved = Ticket::query()
+                    ->where('department_id', $dept->id)
+                    ->whereNotNull('assigned_at')
+                    ->whereNotNull('resolved_at')
+                    ->whereYear('created_at', $filters['year'])
+                    ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
+                    ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
+                    )
+                    ->get(['assigned_at', 'resolved_at']);
+
+                $avgHours = $resolved->count() > 0
+                    ? round($resolved->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60), 1)
+                    : null;
+
+                return [
+                    'id' => $dept->id,
+                    'name' => $dept->name,
+                    'assigned_count' => $dept->assigned_count,
+                    'resolved_count' => $dept->resolved_count,
+                    'avg_resolution_hours' => $avgHours,
+                ];
+            })
+            ->filter(fn (array $row) => $row['assigned_count'] > 0 || $row['resolved_count'] > 0)
+            ->sortByDesc('assigned_count')
+            ->values();
+    }
+
+    /**
+     * Apply year, month, and barangay filters to a ticket query.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     */
+    private function applyTicketDateFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->whereYear('tickets.created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('tickets.created_at', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
+            );
     }
 
     /**

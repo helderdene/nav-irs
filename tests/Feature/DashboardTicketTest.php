@@ -103,7 +103,7 @@ test('TKUI-04: ticketSummary includes avg_resolution_hours from resolved tickets
         ->get(route('dashboard'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('ticketSummary.avg_resolution_hours', 3.0)
+            ->where('ticketSummary.avg_resolution_hours', fn ($value) => (float) $value === 3.0)
         );
 });
 

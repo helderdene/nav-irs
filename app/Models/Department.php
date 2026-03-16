@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Models\Activity;
@@ -52,5 +53,13 @@ class Department extends Model
     public function tapActivity(Activity $activity, string $eventName): void
     {
         $activity->properties = $activity->properties->put('ip', request()?->ip());
+    }
+
+    /**
+     * Get the tickets assigned to this department.
+     */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
     }
 }
