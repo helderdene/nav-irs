@@ -179,7 +179,7 @@ Uses existing `ConfirmDialog` component pattern but requires message preview con
 │ │ — Navotas CCTV Division         │ │
 │ └──────────────────────────────────┘ │
 │                                      │
-│            [ Cancel ] [ Send SMS ]   │
+│        [ Don't Send ] [ Send SMS ]   │
 └──────────────────────────────────────┘
 ```
 
@@ -190,8 +190,8 @@ Dialog layout:
 - Message preview: `rounded-lg bg-muted p-4 text-sm` block containing:
   - "To:" line with phone number in `font-mono font-medium`
   - Message body in `mt-2 whitespace-pre-line` (preserves line breaks)
-- `DialogFooter` with Cancel (outline variant) and Send SMS (default variant)
-- Cancel button label: "Cancel"
+- `DialogFooter` with Don't Send (outline variant) and Send SMS (default variant)
+- Cancel button label: "Don't Send"
 - Confirm button label: "Send SMS"
 - Confirm button disabled while processing
 
@@ -208,7 +208,7 @@ Dialog layout:
 | Confirmation dialog title | "Send SMS Update" |
 | Confirmation dialog description | "Review the message before sending." |
 | Confirmation dialog confirm | "Send SMS" |
-| Confirmation dialog cancel | "Cancel" |
+| Confirmation dialog cancel | "Don't Send" |
 | SMS message template | "Your report {tracking_number} has been updated to: {status}. Track your report at: cctv.navotas.gov.ph/track — Navotas CCTV Division" |
 | Success flash | "SMS notification queued" |
 | Error flash (if synchronous failure) | "Failed to queue SMS notification. Please try again." |
