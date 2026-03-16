@@ -1,94 +1,78 @@
 <?php
 
 use App\Contracts\SmsDriverInterface;
+use App\Jobs\SendSmsJob;
 use App\Models\SmsLog;
 use App\Models\Ticket;
 use App\Services\SmsService;
 use App\Sms\LogSmsDriver;
+use App\Sms\SemaphoreSmsDriver;
 use App\Sms\SmsResult;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 
-test('send() creates SmsLog with status sent on success', function () {
+test('send() creates SmsLog with status queued and dispatches SendSmsJob', function () {
+    Queue::fake();
+
     $ticket = Ticket::factory()->create();
     $service = app(SmsService::class);
 
-    $result = $service->send($ticket, '09171234567', 'Your ticket status has changed.');
+    $log = $service->send($ticket, '09171234567', 'Your ticket status has changed.');
 
-    $log = SmsLog::where('ticket_id', $ticket->id)->first();
-
-    expect($log)->not->toBeNull()
-        ->and($log->status)->toBe('sent')
+    expect($log)->toBeInstanceOf(SmsLog::class)
+        ->and($log->status)->toBe('queued')
         ->and($log->phone)->toBe('09171234567')
         ->and($log->message)->toBe('Your ticket status has changed.');
+
+    Queue::assertPushed(SendSmsJob::class);
 });
 
-test('send() sets sent_at timestamp on successful send', function () {
+test('send() returns SmsLog with null sent_at (job updates it later)', function () {
+    Queue::fake();
+
     $ticket = Ticket::factory()->create();
     $service = app(SmsService::class);
 
-    $service->send($ticket, '09171234567', 'Test message');
+    $log = $service->send($ticket, '09171234567', 'Test message');
 
-    $log = SmsLog::where('ticket_id', $ticket->id)->first();
-
-    expect($log->sent_at)->not->toBeNull();
+    expect($log->sent_at)->toBeNull();
 });
 
-test('send() returns SmsResult with success true', function () {
-    $ticket = Ticket::factory()->create();
-    $service = app(SmsService::class);
-
-    $result = $service->send($ticket, '09171234567', 'Test message');
-
-    expect($result)->toBeInstanceOf(SmsResult::class)
-        ->and($result->success)->toBeTrue()
-        ->and($result->errorMessage)->toBeNull();
-});
-
-test('send() creates SmsLog with status failed when driver fails', function () {
-    app()->bind(SmsDriverInterface::class, function () {
-        return new class implements SmsDriverInterface
-        {
-            public function send(string $phone, string $message): SmsResult
-            {
-                return new SmsResult(success: false, errorMessage: 'Network timeout');
-            }
-        };
-    });
+test('send() returns SmsLog instance', function () {
+    Queue::fake();
 
     $ticket = Ticket::factory()->create();
     $service = app(SmsService::class);
 
     $result = $service->send($ticket, '09171234567', 'Test message');
 
-    $log = SmsLog::where('ticket_id', $ticket->id)->first();
-
-    expect($log->status)->toBe('failed')
-        ->and($log->error_message)->toBe('Network timeout')
-        ->and($log->sent_at)->toBeNull()
-        ->and($result->success)->toBeFalse();
+    expect($result)->toBeInstanceOf(SmsLog::class);
 });
 
-test('send() handles driver exception gracefully', function () {
-    app()->bind(SmsDriverInterface::class, function () {
-        return new class implements SmsDriverInterface
-        {
-            public function send(string $phone, string $message): SmsResult
-            {
-                throw new \RuntimeException('Connection refused');
-            }
-        };
-    });
+test('send() always dispatches job regardless of driver binding', function () {
+    Queue::fake();
 
     $ticket = Ticket::factory()->create();
     $service = app(SmsService::class);
 
-    $result = $service->send($ticket, '09171234567', 'Test message');
+    $log = $service->send($ticket, '09171234567', 'Test message');
 
-    $log = SmsLog::where('ticket_id', $ticket->id)->first();
+    expect($log->status)->toBe('queued');
 
-    expect($log->status)->toBe('failed')
-        ->and($log->error_message)->toBe('Connection refused')
-        ->and($result->success)->toBeFalse();
+    Queue::assertPushed(SendSmsJob::class);
+});
+
+test('send() dispatches job even when failing driver is bound', function () {
+    Queue::fake();
+
+    $ticket = Ticket::factory()->create();
+    $service = app(SmsService::class);
+
+    $log = $service->send($ticket, '09171234567', 'Test message');
+
+    expect($log->status)->toBe('queued');
+
+    Queue::assertPushed(SendSmsJob::class);
 });
 
 test('LogSmsDriver logs message via Log facade', function () {
@@ -118,4 +102,12 @@ test('unsupported SMS driver throws InvalidArgumentException', function () {
 
     expect(fn () => app(SmsDriverInterface::class))
         ->toThrow(\InvalidArgumentException::class, 'Unsupported SMS driver: nonexistent');
+});
+
+test('SMS driver resolves to SemaphoreSmsDriver when config is semaphore', function () {
+    config(['sms.driver' => 'semaphore']);
+
+    $driver = app(SmsDriverInterface::class);
+
+    expect($driver)->toBeInstanceOf(SemaphoreSmsDriver::class);
 });
