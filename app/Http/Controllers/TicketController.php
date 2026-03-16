@@ -154,11 +154,11 @@ class TicketController extends Controller
             ] : null,
             'created_at' => $ticket->created_at?->toISOString(),
             'updated_at' => $ticket->updated_at?->toISOString(),
+            'timeline' => $timeline,
         ];
 
         return Inertia::render('tickets/Show', [
             'ticket' => $ticketData,
-            'timeline' => $timeline,
             'canSeePhone' => $canSeePhone,
             'canAssign' => $user->hasAnyRole(['admin', 'operator']),
             'canTransition' => ! $user->hasRole('viewer'),

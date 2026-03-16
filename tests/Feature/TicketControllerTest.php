@@ -83,7 +83,7 @@ test('operator can GET /tickets/{ticket} and receives ticket with timeline and c
     $response->assertInertia(fn ($page) => $page
         ->component('tickets/Show')
         ->has('ticket')
-        ->has('timeline')
+        ->has('ticket.timeline')
         ->where('canSeePhone', true)
         ->where('canAssign', true)
         ->where('canTransition', true)
