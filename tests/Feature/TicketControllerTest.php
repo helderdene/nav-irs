@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CctvRequestResult;
 use App\Enums\CctvRequestStatus;
 use App\Enums\TicketStatus;
 use App\Enums\ViolationOutcome;
@@ -303,6 +304,7 @@ test('resolving a ticket updates linked CctvRequest status to closed and appends
 
     $cctvRequest->refresh();
     expect($cctvRequest->status)->toBe(CctvRequestStatus::Closed);
+    expect($cctvRequest->result)->toBe(CctvRequestResult::Positive);
     expect($cctvRequest->remarks)->toContain("Ticket {$ticket->tracking_number}");
     expect($cctvRequest->remarks)->toContain('Resolved');
 });

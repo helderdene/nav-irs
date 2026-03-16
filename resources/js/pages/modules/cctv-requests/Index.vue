@@ -813,7 +813,7 @@ const sortOptions = [
                     </div>
                     <div v-if="selectedRequest.remarks" class="text-sm">
                         <span class="text-muted-foreground">Remarks</span>
-                        <p class="font-medium">
+                        <p class="whitespace-pre-line font-medium">
                             {{ selectedRequest.remarks }}
                         </p>
                     </div>

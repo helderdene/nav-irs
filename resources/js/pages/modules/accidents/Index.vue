@@ -552,7 +552,7 @@ const sortOptions = [
 
                     <div v-if="selectedRecord.notes" class="text-sm">
                         <span class="text-muted-foreground">Notes</span>
-                        <p class="font-medium">
+                        <p class="whitespace-pre-line font-medium">
                             {{ selectedRecord.notes }}
                         </p>
                     </div>
