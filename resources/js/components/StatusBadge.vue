@@ -30,6 +30,8 @@ const statusBadgeVariants = cva(
                 passenger: 'bg-purple-100 text-purple-700',
                 cleaned: 'bg-green-100 text-green-700',
                 active: 'bg-green-100 text-green-700',
+                assigned: 'bg-purple-100 text-purple-700',
+                in_progress: 'bg-amber-100 text-amber-700',
                 inactive: 'bg-slate-100 text-slate-500',
             },
         },
@@ -52,6 +54,8 @@ const dotColors: Record<string, string> = {
     passenger: 'bg-purple-600',
     cleaned: 'bg-green-600',
     active: 'bg-green-600',
+    assigned: 'bg-purple-600',
+    in_progress: 'bg-amber-600',
     inactive: 'bg-slate-500',
 };
 
