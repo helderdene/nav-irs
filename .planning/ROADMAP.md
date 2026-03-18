@@ -45,7 +45,7 @@
 **Milestone Goal:** Replace the 7 hardcoded incident types with an admin-configurable dynamic system -- categories, types, custom field builder, dynamic forms, and data migration.
 
 - [x] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions (completed 2026-03-18)
-- [ ] **Phase 22: Category & Type Admin** - Admin CRUD pages for incident categories and incident types with role permissions and cloning
+- [ ] **Phase 22: Category & Type Admin** (3 plans) - Admin CRUD pages for incident categories and incident types with role permissions and cloning
 - [ ] **Phase 23: Custom Field Builder** - Visual field builder UI for admin to define, order, and configure custom fields per incident type
 - [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
 - [ ] **Phase 25: Dynamic Listing & Navigation** - Unified incident listing with dynamic columns and database-driven sidebar navigation
@@ -72,13 +72,17 @@ Plans:
 **Goal**: Admin users can fully manage incident categories and types through the web interface
 **Depends on**: Phase 21
 **Requirements**: CAT-01, CAT-02, CAT-03, TYPE-01, TYPE-02, TYPE-03, TYPE-04, TYPE-05
+**Plans:** 3 plans
+Plans:
+- [ ] 22-01-PLAN.md -- Backend controllers, FormRequests, routes, and Pest tests for category and type CRUD
+- [ ] 22-02-PLAN.md -- Shared components: IconPicker, ColorPicker, DynamicIcon, dependency installation
+- [ ] 22-03-PLAN.md -- Frontend tree page with slide-overs, drag-and-drop, toggle, clone, sidebar link
 **Success Criteria** (what must be TRUE):
   1. Admin can create a new category with name, description, icon, and color, and it appears in the category list
   2. Admin can edit any category's details and delete categories that have no types assigned
   3. Admin can drag categories to reorder them, and the new order persists in the sidebar and type selector
   4. Admin can create, edit, deactivate, and reactivate incident types within categories, and deactivated types are hidden from operators but preserve historical records
   5. Admin can configure which roles can see/create each type, and can clone an existing type's field configuration as a starting point for a new type
-**Plans**: TBD
 
 ### Phase 23: Custom Field Builder
 **Goal**: Admin users can visually define and configure the custom fields that appear on each incident type's form
@@ -143,7 +147,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
-| 22. Category & Type Admin | v3.0 | 0/? | Not started | - |
+| 22. Category & Type Admin | v3.0 | 0/3 | Planned | - |
 | 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
@@ -153,4 +157,4 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 21 planning*
+*Last updated: 2026-03-18 after Phase 22 planning*
