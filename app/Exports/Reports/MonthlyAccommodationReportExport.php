@@ -20,11 +20,16 @@ class MonthlyAccommodationReportExport implements FromArray, ShouldAutoSize, Wit
     /** @var array<string, int> */
     private array $moduleCounts;
 
+    /** @var array<string, string> */
+    private array $typeLabels;
+
     public function __construct(
         public int $year,
         public int $month,
     ) {
-        $this->moduleCounts = app(ReportService::class)->getMonthlyModuleCounts($year, $month);
+        $reportService = app(ReportService::class);
+        $this->moduleCounts = $reportService->getMonthlyModuleCounts($year, $month);
+        $this->typeLabels = $reportService->getActiveTypeLabels();
     }
 
     public function startCell(): string
@@ -65,23 +70,18 @@ class MonthlyAccommodationReportExport implements FromArray, ShouldAutoSize, Wit
      */
     public function array(): array
     {
-        $reportService = app(ReportService::class);
         $rows = [];
 
-        foreach ($this->moduleCounts as $key => $count) {
-            if ($key === 'total') {
-                continue;
-            }
-
+        foreach ($this->typeLabels as $slug => $label) {
             $rows[] = [
-                $reportService->getModuleLabel($key),
-                $count,
+                $label,
+                $this->moduleCounts[$slug] ?? 0,
             ];
         }
 
         $rows[] = [
             'TOTAL',
-            $this->moduleCounts['total'],
+            $this->moduleCounts['total'] ?? 0,
         ];
 
         return $rows;
@@ -93,7 +93,7 @@ class MonthlyAccommodationReportExport implements FromArray, ShouldAutoSize, Wit
     public function summaryData(): array
     {
         return [
-            'Grand Total' => $this->moduleCounts['total'],
+            'Grand Total' => $this->moduleCounts['total'] ?? 0,
         ];
     }
 

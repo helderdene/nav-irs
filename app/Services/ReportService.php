@@ -2,43 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\Accident;
-use App\Models\Apprehension;
-use App\Models\CctvRequest;
-use App\Models\ElectricalIncident;
-use App\Models\Violation;
-use App\Models\WasteDisposal;
+use App\Models\Incident;
+use App\Models\IncidentType;
+use Illuminate\Support\Facades\DB;
 
 class ReportService
 {
-    /**
-     * Module definitions: key => [model class, date column].
-     *
-     * @var array<string, array{0: class-string<\Illuminate\Database\Eloquent\Model>, 1: string}>
-     */
-    private const MODULES = [
-        'cctvRequests' => [CctvRequest::class, 'request_date'],
-        'violations' => [Violation::class, 'violation_date'],
-        'apprehensions' => [Apprehension::class, 'apprehension_date'],
-        'accidents' => [Accident::class, 'accident_date'],
-        'wasteDisposals' => [WasteDisposal::class, 'incident_date'],
-        'electricalIncidents' => [ElectricalIncident::class, 'incident_date'],
-    ];
-
-    /**
-     * Human-readable module labels.
-     *
-     * @var array<string, string>
-     */
-    private const MODULE_LABELS = [
-        'cctvRequests' => 'CCTV Requests',
-        'violations' => 'Traffic Violations',
-        'apprehensions' => 'Apprehensions',
-        'accidents' => 'Accidents',
-        'wasteDisposals' => 'Waste Disposal',
-        'electricalIncidents' => 'Electrical Incidents',
-    ];
-
     /**
      * Get module record counts for a specific month/year.
      *
@@ -46,16 +15,21 @@ class ReportService
      */
     public function getMonthlyModuleCounts(int $year, int $month): array
     {
+        $types = IncidentType::query()->active()->ordered()->get();
+
+        $counts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month)
+            ->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
+
         $result = [];
         $total = 0;
 
-        foreach (self::MODULES as $key => [$modelClass, $dateColumn]) {
-            $count = $modelClass::query()
-                ->whereYear($dateColumn, $year)
-                ->whereMonth($dateColumn, $month)
-                ->count();
-
-            $result[$key] = $count;
+        foreach ($types as $type) {
+            $count = (int) $counts->get($type->id, 0);
+            $result[$type->slug] = $count;
             $total += $count;
         }
 
@@ -67,12 +41,21 @@ class ReportService
     /**
      * Get annual module counts broken down by month.
      *
-     * Returns array of 12 monthly rows, each with per-module counts plus totals.
+     * Returns array of 12 monthly rows, each with per-type counts plus totals.
      *
      * @return list<array<string, string|int>>
      */
     public function getAnnualModuleCounts(int $year): array
     {
+        $types = IncidentType::query()->active()->ordered()->get();
+
+        $counts = Incident::query()
+            ->selectRaw($this->monthExpression('date').' as month, incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $year)
+            ->groupBy('month', 'incident_type_id')
+            ->get()
+            ->groupBy('month');
+
         $monthNames = [
             1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
             5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
@@ -81,18 +64,15 @@ class ReportService
 
         $rows = [];
 
-        foreach (range(1, 12) as $month) {
-            $row = ['month' => $monthNames[$month]];
+        foreach (range(1, 12) as $m) {
+            $row = ['month' => $monthNames[$m]];
+            $monthData = $counts->get($m, collect());
             $monthTotal = 0;
 
-            foreach (self::MODULES as $key => [$modelClass, $dateColumn]) {
-                $count = $modelClass::query()
-                    ->whereYear($dateColumn, $year)
-                    ->whereMonth($dateColumn, $month)
-                    ->count();
-
-                $row[$key] = $count;
-                $monthTotal += $count;
+            foreach ($types as $type) {
+                $c = (int) ($monthData->firstWhere('incident_type_id', $type->id)?->count ?? 0);
+                $row[$type->slug] = $c;
+                $monthTotal += $c;
             }
 
             $row['total'] = $monthTotal;
@@ -103,21 +83,26 @@ class ReportService
     }
 
     /**
-     * Get year totals per module plus grand total.
+     * Get year totals per type plus grand total.
      *
      * @return array<string, int>
      */
     public function getAnnualTotals(int $year): array
     {
+        $types = IncidentType::query()->active()->ordered()->get();
+
+        $counts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $year)
+            ->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
+
         $result = [];
         $grandTotal = 0;
 
-        foreach (self::MODULES as $key => [$modelClass, $dateColumn]) {
-            $count = $modelClass::query()
-                ->whereYear($dateColumn, $year)
-                ->count();
-
-            $result[$key] = $count;
+        foreach ($types as $type) {
+            $count = (int) $counts->get($type->id, 0);
+            $result[$type->slug] = $count;
             $grandTotal += $count;
         }
 
@@ -127,20 +112,26 @@ class ReportService
     }
 
     /**
-     * Get human-readable label for a module key.
-     */
-    public function getModuleLabel(string $key): string
-    {
-        return self::MODULE_LABELS[$key] ?? $key;
-    }
-
-    /**
-     * Get all module labels.
+     * Get active type labels keyed by slug.
      *
      * @return array<string, string>
      */
-    public function getModuleLabels(): array
+    public function getActiveTypeLabels(): array
     {
-        return self::MODULE_LABELS;
+        return IncidentType::query()->active()->ordered()
+            ->pluck('name', 'slug')
+            ->all();
+    }
+
+    /**
+     * DB-agnostic month expression.
+     */
+    private function monthExpression(string $column): string
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            return "CAST(strftime('%m', {$column}) AS INTEGER)";
+        }
+
+        return "MONTH({$column})";
     }
 }

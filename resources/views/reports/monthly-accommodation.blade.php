@@ -65,13 +65,11 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($moduleCounts as $key => $count)
-                @if ($key !== 'total')
-                    <tr>
-                        <td>{{ $moduleLabels[$key] ?? $key }}</td>
-                        <td style="text-align: right;">{{ $count }}</td>
-                    </tr>
-                @endif
+            @foreach ($typeLabels as $slug => $label)
+                <tr>
+                    <td>{{ $label }}</td>
+                    <td style="text-align: right;">{{ $moduleCounts[$slug] ?? 0 }}</td>
+                </tr>
             @endforeach
             <tr class="totals-row-table">
                 <td>TOTAL</td>

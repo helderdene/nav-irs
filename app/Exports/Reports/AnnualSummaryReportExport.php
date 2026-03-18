@@ -23,12 +23,16 @@ class AnnualSummaryReportExport implements FromArray, ShouldAutoSize, WithColumn
     /** @var array<string, int> */
     private array $annualTotals;
 
+    /** @var array<string, string> */
+    private array $typeLabels;
+
     public function __construct(
         public int $year,
     ) {
         $reportService = app(ReportService::class);
         $this->annualData = $reportService->getAnnualModuleCounts($year);
         $this->annualTotals = $reportService->getAnnualTotals($year);
+        $this->typeLabels = $reportService->getActiveTypeLabels();
     }
 
     public function startCell(): string
@@ -56,16 +60,9 @@ class AnnualSummaryReportExport implements FromArray, ShouldAutoSize, WithColumn
      */
     public function headings(): array
     {
-        return [
-            'Month',
-            'CCTV Requests',
-            'Violations',
-            'Apprehensions',
-            'Accidents',
-            'Waste Disposal',
-            'Electrical',
-            'Total',
-        ];
+        $typeNames = array_values($this->typeLabels);
+
+        return ['Month', ...$typeNames, 'Total'];
     }
 
     /**
@@ -73,32 +70,29 @@ class AnnualSummaryReportExport implements FromArray, ShouldAutoSize, WithColumn
      */
     public function array(): array
     {
+        $slugs = array_keys($this->typeLabels);
         $rows = [];
 
         foreach ($this->annualData as $monthRow) {
-            $rows[] = [
-                $monthRow['month'],
-                $monthRow['cctvRequests'],
-                $monthRow['violations'],
-                $monthRow['apprehensions'],
-                $monthRow['accidents'],
-                $monthRow['wasteDisposals'],
-                $monthRow['electricalIncidents'],
-                $monthRow['total'],
-            ];
+            $row = [$monthRow['month']];
+
+            foreach ($slugs as $slug) {
+                $row[] = $monthRow[$slug] ?? 0;
+            }
+
+            $row[] = $monthRow['total'];
+            $rows[] = $row;
         }
 
         // Year totals row
-        $rows[] = [
-            'TOTAL',
-            $this->annualTotals['cctvRequests'],
-            $this->annualTotals['violations'],
-            $this->annualTotals['apprehensions'],
-            $this->annualTotals['accidents'],
-            $this->annualTotals['wasteDisposals'],
-            $this->annualTotals['electricalIncidents'],
-            $this->annualTotals['total'],
-        ];
+        $totalsRow = ['TOTAL'];
+
+        foreach ($slugs as $slug) {
+            $totalsRow[] = $this->annualTotals[$slug] ?? 0;
+        }
+
+        $totalsRow[] = $this->annualTotals['total'] ?? 0;
+        $rows[] = $totalsRow;
 
         return $rows;
     }
@@ -108,15 +102,15 @@ class AnnualSummaryReportExport implements FromArray, ShouldAutoSize, WithColumn
      */
     public function summaryData(): array
     {
-        return [
-            'CCTV Requests' => $this->annualTotals['cctvRequests'],
-            'Violations' => $this->annualTotals['violations'],
-            'Apprehensions' => $this->annualTotals['apprehensions'],
-            'Accidents' => $this->annualTotals['accidents'],
-            'Waste Disposal' => $this->annualTotals['wasteDisposals'],
-            'Electrical' => $this->annualTotals['electricalIncidents'],
-            'Grand Total' => $this->annualTotals['total'],
-        ];
+        $summary = [];
+
+        foreach ($this->typeLabels as $slug => $label) {
+            $summary[$label] = $this->annualTotals[$slug] ?? 0;
+        }
+
+        $summary['Grand Total'] = $this->annualTotals['total'] ?? 0;
+
+        return $summary;
     }
 
     /**
@@ -126,13 +120,6 @@ class AnnualSummaryReportExport implements FromArray, ShouldAutoSize, WithColumn
     {
         return [
             'A' => 14,
-            'B' => 16,
-            'C' => 14,
-            'D' => 16,
-            'E' => 12,
-            'F' => 16,
-            'G' => 12,
-            'H' => 10,
         ];
     }
 }

@@ -65,12 +65,9 @@
         <thead>
             <tr>
                 <th>Month</th>
-                <th>CCTV Requests</th>
-                <th>Violations</th>
-                <th>Apprehensions</th>
-                <th>Accidents</th>
-                <th>Waste Disposal</th>
-                <th>Electrical</th>
+                @foreach ($typeLabels as $label)
+                    <th>{{ $label }}</th>
+                @endforeach
                 <th>Total</th>
             </tr>
         </thead>
@@ -78,30 +75,24 @@
             @foreach ($annualData as $row)
                 <tr>
                     <td>{{ $row['month'] }}</td>
-                    <td>{{ $row['cctvRequests'] }}</td>
-                    <td>{{ $row['violations'] }}</td>
-                    <td>{{ $row['apprehensions'] }}</td>
-                    <td>{{ $row['accidents'] }}</td>
-                    <td>{{ $row['wasteDisposals'] }}</td>
-                    <td>{{ $row['electricalIncidents'] }}</td>
+                    @foreach ($typeLabels as $slug => $label)
+                        <td>{{ $row[$slug] ?? 0 }}</td>
+                    @endforeach
                     <td>{{ $row['total'] }}</td>
                 </tr>
             @endforeach
             <tr class="totals-row-table">
                 <td>TOTAL</td>
-                <td>{{ $annualTotals['cctvRequests'] }}</td>
-                <td>{{ $annualTotals['violations'] }}</td>
-                <td>{{ $annualTotals['apprehensions'] }}</td>
-                <td>{{ $annualTotals['accidents'] }}</td>
-                <td>{{ $annualTotals['wasteDisposals'] }}</td>
-                <td>{{ $annualTotals['electricalIncidents'] }}</td>
-                <td>{{ $annualTotals['total'] }}</td>
+                @foreach ($typeLabels as $slug => $label)
+                    <td>{{ $annualTotals[$slug] ?? 0 }}</td>
+                @endforeach
+                <td>{{ $annualTotals['total'] ?? 0 }}</td>
             </tr>
         </tbody>
     </table>
 
     <div class="totals-row">
-        Grand Total: {{ $annualTotals['total'] }} records for {{ $year }}
+        Grand Total: {{ $annualTotals['total'] ?? 0 }} records for {{ $year }}
     </div>
 
     @include('reports._footer', [

@@ -67,13 +67,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('incidents/{incident}', [IncidentListingController::class, 'destroy'])->name('incidents.destroy')->middleware('role:admin');
     Route::middleware(['role:admin|operator|viewer'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/cctv-requests', [ReportController::class, 'cctvRequests'])->name('reports.cctv-requests');
-        Route::get('reports/violations', [ReportController::class, 'violations'])->name('reports.violations');
-        Route::get('reports/apprehensions', [ReportController::class, 'apprehensions'])->name('reports.apprehensions');
-        Route::get('reports/waste-disposal', [ReportController::class, 'wasteDisposal'])->name('reports.waste-disposal');
-        Route::get('reports/electrical-incidents', [ReportController::class, 'electricalIncidents'])->name('reports.electrical-incidents');
         Route::get('reports/monthly-accommodation', [ReportController::class, 'monthlyAccommodation'])->name('reports.monthly-accommodation');
         Route::get('reports/annual-summary', [ReportController::class, 'annualSummary'])->name('reports.annual-summary');
+        Route::get('reports/{incidentType:slug}/export', [ReportController::class, 'export'])->name('reports.type-export');
     });
 
     Route::middleware(['role:admin'])->group(function () {

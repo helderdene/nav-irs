@@ -3,18 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Exports\Reports\AnnualSummaryReportExport;
-use App\Exports\Reports\ApprehensionsReportExport;
-use App\Exports\Reports\CctvRequestsReportExport;
-use App\Exports\Reports\ElectricalIncidentsReportExport;
+use App\Exports\Reports\DynamicIncidentReportExport;
 use App\Exports\Reports\MonthlyAccommodationReportExport;
-use App\Exports\Reports\ViolationsReportExport;
-use App\Exports\Reports\WasteDisposalReportExport;
-use App\Models\Apprehension;
 use App\Models\Barangay;
-use App\Models\CctvRequest;
-use App\Models\ElectricalIncident;
-use App\Models\Violation;
-use App\Models\WasteDisposal;
+use App\Models\Incident;
+use App\Models\IncidentType;
 use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -34,132 +27,61 @@ class ReportController extends Controller
                 ->select(['id', 'name'])
                 ->orderBy('name')
                 ->get(),
-            'caseTypes' => CctvRequest::CASE_TYPES,
-            'violationTypes' => Violation::VIOLATION_TYPES,
+            'incidentTypes' => IncidentType::query()
+                ->active()
+                ->ordered()
+                ->with('category:id,name,color')
+                ->get(['id', 'name', 'slug', 'icon', 'incident_category_id']),
         ]);
     }
 
-    public function cctvRequests(Request $request): BinaryFileResponse|HttpResponse
-    {
-        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'case_type']);
-        $format = $request->input('format', 'excel');
-
-        $this->logReportGeneration('CCTV Requests Summary', $format, $filters, $request);
-
-        $filename = 'CCTV_Requests_Report_'.now()->format('Y-m-d');
-
-        if ($format === 'pdf') {
-            return $this->generatePdf(
-                'reports.cctv-requests',
-                $filters,
-                CctvRequest::class,
-                'request_date',
-                "{$filename}.pdf",
-            );
-        }
-
-        return Excel::download(
-            new CctvRequestsReportExport($filters),
-            "{$filename}.xlsx",
-        );
-    }
-
-    public function violations(Request $request): BinaryFileResponse|HttpResponse
-    {
-        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'violation_type']);
-        $format = $request->input('format', 'excel');
-
-        $this->logReportGeneration('Violations Report', $format, $filters, $request);
-
-        $filename = 'Violations_Report_'.now()->format('Y-m-d');
-
-        if ($format === 'pdf') {
-            return $this->generatePdf(
-                'reports.violations',
-                $filters,
-                Violation::class,
-                'violation_date',
-                "{$filename}.pdf",
-            );
-        }
-
-        return Excel::download(
-            new ViolationsReportExport($filters),
-            "{$filename}.xlsx",
-        );
-    }
-
-    public function apprehensions(Request $request): BinaryFileResponse|HttpResponse
-    {
-        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'violation_type']);
-        $format = $request->input('format', 'excel');
-
-        $this->logReportGeneration('Apprehensions Report', $format, $filters, $request);
-
-        $filename = 'Apprehensions_Report_'.now()->format('Y-m-d');
-
-        if ($format === 'pdf') {
-            return $this->generatePdf(
-                'reports.apprehensions',
-                $filters,
-                Apprehension::class,
-                'apprehension_date',
-                "{$filename}.pdf",
-            );
-        }
-
-        return Excel::download(
-            new ApprehensionsReportExport($filters),
-            "{$filename}.xlsx",
-        );
-    }
-
-    public function wasteDisposal(Request $request): BinaryFileResponse|HttpResponse
-    {
-        $filters = $request->only(['date_from', 'date_to', 'barangay_id', 'cleanup_status']);
-        $format = $request->input('format', 'excel');
-
-        $this->logReportGeneration('Waste Disposal Log', $format, $filters, $request);
-
-        $filename = 'Waste_Disposal_Report_'.now()->format('Y-m-d');
-
-        if ($format === 'pdf') {
-            return $this->generatePdf(
-                'reports.waste-disposal',
-                $filters,
-                WasteDisposal::class,
-                'incident_date',
-                "{$filename}.pdf",
-            );
-        }
-
-        return Excel::download(
-            new WasteDisposalReportExport($filters),
-            "{$filename}.xlsx",
-        );
-    }
-
-    public function electricalIncidents(Request $request): BinaryFileResponse|HttpResponse
+    public function export(Request $request, IncidentType $incidentType): BinaryFileResponse|HttpResponse
     {
         $filters = $request->only(['date_from', 'date_to', 'barangay_id']);
         $format = $request->input('format', 'excel');
 
-        $this->logReportGeneration('Electrical Incidents Report', $format, $filters, $request);
+        $this->logReportGeneration($incidentType->name.' Report', $format, $filters, $request);
 
-        $filename = 'Electrical_Incidents_Report_'.now()->format('Y-m-d');
+        $filename = str_replace(' ', '_', $incidentType->name).'_Report_'.now()->format('Y-m-d');
 
         if ($format === 'pdf') {
-            return $this->generatePdfPortrait(
-                'reports.electrical-incidents',
-                $filters,
-                ElectricalIncident::class,
-                'incident_date',
-                "{$filename}.pdf",
-            );
+            $fields = collect($incidentType->field_schema ?? [])
+                ->filter(fn (array $f) => $f['type'] !== 'photo')
+                ->sortBy('sort_order')
+                ->values()
+                ->all();
+
+            $records = Incident::query()
+                ->where('incident_type_id', $incidentType->id)
+                ->filtered($filters)
+                ->with(['barangay', 'operator'])
+                ->orderBy('date', 'desc')
+                ->get();
+
+            $logoPath = public_path('images/navotas-seal.png');
+            $logoBase64 = file_exists($logoPath)
+                ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
+                : null;
+
+            $dateFrom = $filters['date_from'] ?? null;
+            $dateTo = $filters['date_to'] ?? null;
+            $subtitle = ($dateFrom && $dateTo)
+                ? date('M d, Y', strtotime($dateFrom)).' - '.date('M d, Y', strtotime($dateTo))
+                : 'All Records';
+
+            return Pdf::loadView('reports.dynamic-incident', [
+                'incidentType' => $incidentType,
+                'records' => $records,
+                'fields' => $fields,
+                'logoBase64' => $logoBase64,
+                'subtitle' => $subtitle,
+                'generatedBy' => auth()->user()->name,
+                'generatedAt' => now()->format('F d, Y h:i A'),
+            ])->setPaper('a4', 'landscape')->download("{$filename}.pdf");
         }
 
         return Excel::download(
-            new ElectricalIncidentsReportExport($filters),
+            new DynamicIncidentReportExport($incidentType, $filters),
             "{$filename}.xlsx",
         );
     }
@@ -183,7 +105,7 @@ class ReportController extends Controller
 
             return Pdf::loadView('reports.monthly-accommodation', [
                 'moduleCounts' => $reportService->getMonthlyModuleCounts($year, $month),
-                'moduleLabels' => $reportService->getModuleLabels(),
+                'typeLabels' => $reportService->getActiveTypeLabels(),
                 'logoBase64' => $logoBase64,
                 'subtitle' => "Month of {$monthName} {$year}",
                 'generatedBy' => auth()->user()->name,
@@ -214,6 +136,7 @@ class ReportController extends Controller
 
             return Pdf::loadView('reports.annual-summary', [
                 'year' => $year,
+                'typeLabels' => $reportService->getActiveTypeLabels(),
                 'annualData' => $reportService->getAnnualModuleCounts($year),
                 'annualTotals' => $reportService->getAnnualTotals($year),
                 'logoBase64' => $logoBase64,
@@ -244,50 +167,5 @@ class ReportController extends Controller
                 'ip' => $request->ip(),
             ])
             ->log("Generated {$report} ({$format})");
-    }
-
-    /**
-     * Generate a PDF report from a Blade view.
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $modelClass
-     */
-    private function generatePdf(string $view, array $filters, string $modelClass, string $dateColumn, string $filename, string $orientation = 'landscape'): HttpResponse
-    {
-        $records = $modelClass::query()
-            ->filtered($filters)
-            ->with(['barangay', 'operator'])
-            ->orderBy($dateColumn, 'desc')
-            ->get();
-
-        $logoPath = public_path('images/navotas-seal.png');
-        $logoBase64 = file_exists($logoPath)
-            ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
-            : null;
-
-        $dateFrom = $filters['date_from'] ?? null;
-        $dateTo = $filters['date_to'] ?? null;
-        $subtitle = ($dateFrom && $dateTo)
-            ? date('M d, Y', strtotime($dateFrom)).' - '.date('M d, Y', strtotime($dateTo))
-            : 'All Records';
-
-        return Pdf::loadView($view, [
-            'records' => $records,
-            'logoBase64' => $logoBase64,
-            'subtitle' => $subtitle,
-            'generatedBy' => auth()->user()->name,
-            'generatedAt' => now()->format('F d, Y h:i A'),
-        ])->setPaper('a4', $orientation)->download($filename);
-    }
-
-    /**
-     * Generate a portrait-orientation PDF report from a Blade view.
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $modelClass
-     */
-    private function generatePdfPortrait(string $view, array $filters, string $modelClass, string $dateColumn, string $filename): HttpResponse
-    {
-        return $this->generatePdf($view, $filters, $modelClass, $dateColumn, $filename, 'portrait');
     }
 }
