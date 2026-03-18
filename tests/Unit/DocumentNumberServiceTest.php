@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\IncidentCategory;
+use App\Models\IncidentType;
 use App\Services\DocumentNumberService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -85,4 +87,60 @@ test('sequence pads to 4 digits', function () {
 
     $result1000 = $this->service->generate('cctv_request', $this->testDate);
     expect($result1000)->toBe('030726-1000');
+});
+
+test('generateForType uses type doc_number_module and doc_number_suffix', function () {
+    $type = IncidentType::factory()->create([
+        'doc_number_module' => 'violation',
+        'doc_number_suffix' => '-A',
+    ]);
+
+    $result = $this->service->generateForType($type, $this->testDate);
+
+    expect($result)->toBe('030726-0001-A');
+});
+
+test('generateForType falls back to slug when doc_number_module is null', function () {
+    $type = IncidentType::factory()->create([
+        'slug' => 'custom-type',
+        'doc_number_module' => null,
+        'doc_number_suffix' => '-X',
+    ]);
+
+    $result = $this->service->generateForType($type, $this->testDate);
+
+    expect($result)->toBe('030726-0001-X');
+});
+
+test('generateForType falls back to empty suffix when doc_number_suffix is null', function () {
+    $type = IncidentType::factory()->create([
+        'doc_number_module' => 'test_module',
+        'doc_number_suffix' => null,
+    ]);
+
+    $result = $this->service->generateForType($type, $this->testDate);
+
+    expect($result)->toBe('030726-0001');
+});
+
+test('generateForType with shared module increments same counter', function () {
+    $category = IncidentCategory::factory()->create();
+
+    $typeA = IncidentType::factory()->create([
+        'incident_category_id' => $category->id,
+        'doc_number_module' => 'violation',
+        'doc_number_suffix' => '-A',
+    ]);
+
+    $typeB = IncidentType::factory()->create([
+        'incident_category_id' => $category->id,
+        'doc_number_module' => 'violation',
+        'doc_number_suffix' => '',
+    ]);
+
+    $resultA = $this->service->generateForType($typeA, $this->testDate);
+    $resultB = $this->service->generateForType($typeB, $this->testDate);
+
+    expect($resultA)->toBe('030726-0001-A')
+        ->and($resultB)->toBe('030726-0002');
 });
