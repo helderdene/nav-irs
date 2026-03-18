@@ -49,7 +49,7 @@
 - [x] **Phase 23: Custom Field Builder** (2 plans) - Visual field builder UI for admin to define, order, and configure custom fields per incident type (completed 2026-03-18)
 - [x] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation (completed 2026-03-18)
 - [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
-- [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
+- [ ] **Phase 26: Service Layer Adaptation** (3 plans) - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
 - [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
 
 ## Phase Details
@@ -129,11 +129,15 @@ Plans:
 **Goal**: Dashboard analytics, report exports, and ticketing all work correctly with the unified Incident model and dynamic types
 **Depends on**: Phase 25
 **Requirements**: SVC-01, SVC-02, SVC-03
+**Plans:** 3 plans
+Plans:
+- [ ] 26-01-PLAN.md -- Dashboard backend rewrite (DashboardService, DashboardController, models) + frontend (SummaryCards, charts, filters, enforcer dashboard, types)
+- [ ] 26-02-PLAN.md -- Reports backend (ReportService, ReportController, DynamicIncidentReportExport, Blade templates) + frontend (reports page dynamic cards)
+- [ ] 26-03-PLAN.md -- Ticketing adaptation (TicketService, TicketController, TicketExport) + listing enhancements (status badges, Create Ticket button)
 **Success Criteria** (what must be TRUE):
   1. Dashboard summary cards, charts, and activity feed display correct data from the unified incidents table, filterable by dynamic type
   2. Report exports (Excel and PDF) generate dynamic column headers from each type's field schema and include the correct custom field values
   3. Tickets can be created, assigned, and tracked for any dynamically-created incident type, with the same lifecycle as hardcoded types
-**Plans**: TBD
 
 ### Phase 27: Data Migration & Cleanup
 **Goal**: All historical incident data is migrated to the unified system and old hardcoded code is removed
@@ -160,10 +164,10 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
-| 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
+| 26. Service Layer Adaptation | v3.0 | 0/3 | Planned | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 25 planning*
+*Last updated: 2026-03-18 after Phase 26 planning*
