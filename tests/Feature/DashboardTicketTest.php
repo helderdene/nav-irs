@@ -3,10 +3,12 @@
 use App\Enums\TicketStatus;
 use App\Models\Barangay;
 use App\Models\Department;
+use App\Models\Incident;
+use App\Models\IncidentCategory;
+use App\Models\IncidentType;
 use App\Models\Operator;
 use App\Models\Ticket;
 use App\Models\User;
-use App\Models\Violation;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -21,13 +23,26 @@ beforeEach(function () {
     $this->barangayA = Barangay::factory()->create(['name' => 'Alpha', 'is_active' => true]);
     $this->barangayB = Barangay::factory()->create(['name' => 'Bravo', 'is_active' => true]);
     $this->department = Department::factory()->create(['name' => 'Traffic', 'is_active' => true]);
+
+    $this->category = IncidentCategory::factory()->create([
+        'name' => 'Operations',
+        'color' => 'blue',
+        'sort_order' => 1,
+    ]);
+
+    $this->incidentType = IncidentType::factory()->create([
+        'name' => 'Violation',
+        'icon' => 'AlertTriangle',
+        'incident_category_id' => $this->category->id,
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
 });
 
 test('TKUI-04: dashboard includes ticketSummary with correct status counts', function () {
-    $year = now()->year;
-
-    $violation = Violation::factory()->create([
-        'violation_date' => now(),
+    $incident = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
@@ -35,24 +50,24 @@ test('TKUI-04: dashboard includes ticketSummary with correct status counts', fun
 
     // 2 open tickets
     Ticket::factory()->count(2)->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Open,
         'created_at' => now(),
     ]);
 
     // 1 assigned ticket
     Ticket::factory()->assigned()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'department_id' => $this->department->id,
         'created_at' => now(),
     ]);
 
     // 1 in_progress ticket
     Ticket::factory()->inProgress()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'department_id' => $this->department->id,
         'created_at' => now(),
     ]);
@@ -69,8 +84,9 @@ test('TKUI-04: dashboard includes ticketSummary with correct status counts', fun
 });
 
 test('TKUI-04: ticketSummary includes avg_resolution_hours from resolved tickets', function () {
-    $violation = Violation::factory()->create([
-        'violation_date' => now(),
+    $incident = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
@@ -78,8 +94,8 @@ test('TKUI-04: ticketSummary includes avg_resolution_hours from resolved tickets
 
     // Resolved ticket: assigned 4 hours ago, resolved now -> 4 hours
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Resolved,
         'department_id' => $this->department->id,
         'assigned_at' => now()->subHours(4),
@@ -89,8 +105,8 @@ test('TKUI-04: ticketSummary includes avg_resolution_hours from resolved tickets
 
     // Resolved ticket: assigned 2 hours ago, resolved now -> 2 hours
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Resolved,
         'department_id' => $this->department->id,
         'assigned_at' => now()->subHours(2),
@@ -108,16 +124,17 @@ test('TKUI-04: ticketSummary includes avg_resolution_hours from resolved tickets
 });
 
 test('TKUI-04: ticketSummary returns 0 avg when no resolved tickets exist', function () {
-    $violation = Violation::factory()->create([
-        'violation_date' => now(),
+    $incident = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
     ]);
 
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Open,
         'created_at' => now(),
     ]);
@@ -131,8 +148,9 @@ test('TKUI-04: ticketSummary returns 0 avg when no resolved tickets exist', func
 });
 
 test('TKUI-04: ticketSummary respects year filter', function () {
-    $violation = Violation::factory()->create([
-        'violation_date' => now(),
+    $incident = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
@@ -140,16 +158,16 @@ test('TKUI-04: ticketSummary respects year filter', function () {
 
     // Current year ticket
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Open,
         'created_at' => now(),
     ]);
 
     // Previous year ticket
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Open,
         'created_at' => now()->subYear(),
     ]);
@@ -165,30 +183,32 @@ test('TKUI-04: ticketSummary respects year filter', function () {
 });
 
 test('TKUI-04: ticketSummary respects barangay filter via morph relation', function () {
-    $violationA = Violation::factory()->create([
-        'violation_date' => now(),
+    $incidentA = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
     ]);
 
-    $violationB = Violation::factory()->create([
-        'violation_date' => now(),
+    $incidentB = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayB->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
     ]);
 
     Ticket::factory()->count(2)->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violationA->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incidentA->id,
         'status' => TicketStatus::Open,
         'created_at' => now(),
     ]);
 
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violationB->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incidentB->id,
         'status' => TicketStatus::Open,
         'created_at' => now(),
     ]);
@@ -205,8 +225,9 @@ test('TKUI-04: departmentPerformance returns per-department metrics', function (
     $deptA = $this->department;
     $deptB = Department::factory()->create(['name' => 'Safety', 'is_active' => true]);
 
-    $violation = Violation::factory()->create([
-        'violation_date' => now(),
+    $incident = Incident::factory()->create([
+        'incident_type_id' => $this->incidentType->id,
+        'date' => now(),
         'barangay_id' => $this->barangayA->id,
         'operator_id' => $this->operator->id,
         'created_by' => $this->admin->id,
@@ -214,15 +235,15 @@ test('TKUI-04: departmentPerformance returns per-department metrics', function (
 
     // 2 tickets for deptA (1 assigned, 1 resolved)
     Ticket::factory()->assigned()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'department_id' => $deptA->id,
         'created_at' => now(),
     ]);
 
     Ticket::factory()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'status' => TicketStatus::Resolved,
         'department_id' => $deptA->id,
         'assigned_at' => now()->subHours(3),
@@ -232,8 +253,8 @@ test('TKUI-04: departmentPerformance returns per-department metrics', function (
 
     // 1 ticket for deptB
     Ticket::factory()->assigned()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
         'department_id' => $deptB->id,
         'created_at' => now(),
     ]);

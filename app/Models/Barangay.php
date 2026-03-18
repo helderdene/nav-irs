@@ -82,4 +82,9 @@ class Barangay extends Model
     {
         return $this->hasMany(ElectricalIncident::class);
     }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
 }

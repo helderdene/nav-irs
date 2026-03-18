@@ -71,4 +71,9 @@ class Operator extends Model
     {
         return $this->hasMany(Violation::class);
     }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
 }

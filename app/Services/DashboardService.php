@@ -3,16 +3,12 @@
 namespace App\Services;
 
 use App\Enums\TicketStatus;
-use App\Models\Accident;
-use App\Models\Apprehension;
 use App\Models\Barangay;
-use App\Models\CctvRequest;
 use App\Models\Department;
-use App\Models\ElectricalIncident;
+use App\Models\Incident;
+use App\Models\IncidentType;
 use App\Models\Operator;
 use App\Models\Ticket;
-use App\Models\Violation;
-use App\Models\WasteDisposal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,77 +17,105 @@ use Spatie\Activitylog\Models\Activity;
 class DashboardService
 {
     /**
-     * Apply year, month, and barangay filters to a query.
+     * Apply year, month, barangay, and incident type/category filters to a query on the incidents table.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
      */
-    private function applyDateFilter(Builder $query, string $dateColumn, array $filters): Builder
+    private function applyIncidentFilters(Builder $query, array $filters): Builder
     {
         return $query
-            ->whereYear($dateColumn, $filters['year'])
-            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id));
+            ->whereYear('date', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('date', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['incident_type_id'] ?? null, fn (Builder $q, int $id) => $q->where('incident_type_id', $id))
+            ->when($filters['incident_category_id'] ?? null, fn (Builder $q, int $catId) => $q->whereHas(
+                'incidentType',
+                fn (Builder $q) => $q->where('incident_category_id', $catId)
+            ));
     }
 
     /**
-     * Get module counts with trend comparison.
+     * Get type counts with trend comparison.
      *
-     * Returns array with keys for each module containing count and trend.
+     * Returns array of per-type count objects plus a total row.
      * Trend = current month count - previous month count.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return array<string, array{count: int, trend: int}>
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     * @return list<array{id: int, name: string, icon: string, color: string, count: int, trend: int}>
      */
-    public function getModuleCounts(array $filters): array
+    public function getTypeCounts(array $filters): array
     {
-        $modules = [
-            'cctvRequests' => [CctvRequest::class, 'request_date'],
-            'violations' => [Violation::class, 'violation_date'],
-            'apprehensions' => [Apprehension::class, 'apprehension_date'],
-            'accidents' => [Accident::class, 'accident_date'],
-            'wasteDisposals' => [WasteDisposal::class, 'incident_date'],
-            'electricalIncidents' => [ElectricalIncident::class, 'incident_date'],
-        ];
+        $types = IncidentType::query()->active()->ordered()
+            ->with('category:id,name,icon,color')
+            ->get();
+
+        $currentCounts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('date', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['incident_type_id'] ?? null, fn (Builder $q, int $id) => $q->where('incident_type_id', $id))
+            ->when($filters['incident_category_id'] ?? null, fn (Builder $q, int $catId) => $q->whereHas(
+                'incidentType',
+                fn (Builder $q) => $q->where('incident_category_id', $catId)
+            ))
+            ->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
 
         $currentMonth = $filters['month'] ?? now()->month;
         $previousMonth = $currentMonth === 1 ? 12 : $currentMonth - 1;
         $previousYear = $currentMonth === 1 ? $filters['year'] - 1 : $filters['year'];
 
-        $result = [];
+        $previousCounts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $previousYear)
+            ->whereMonth('date', $previousMonth)
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['incident_type_id'] ?? null, fn (Builder $q, int $id) => $q->where('incident_type_id', $id))
+            ->when($filters['incident_category_id'] ?? null, fn (Builder $q, int $catId) => $q->whereHas(
+                'incidentType',
+                fn (Builder $q) => $q->where('incident_category_id', $catId)
+            ))
+            ->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
+
+        $currentMonthCounts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count')
+            ->whereYear('date', $filters['year'])
+            ->whereMonth('date', $currentMonth)
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['incident_type_id'] ?? null, fn (Builder $q, int $id) => $q->where('incident_type_id', $id))
+            ->when($filters['incident_category_id'] ?? null, fn (Builder $q, int $catId) => $q->whereHas(
+                'incidentType',
+                fn (Builder $q) => $q->where('incident_category_id', $catId)
+            ))
+            ->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
+
         $totalCount = 0;
         $totalTrend = 0;
 
-        foreach ($modules as $key => [$modelClass, $dateColumn]) {
-            $currentCount = $modelClass::query()
-                ->whereYear($dateColumn, $filters['year'])
-                ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
-                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-                ->count();
+        $result = $types->map(function (IncidentType $type) use ($currentCounts, $currentMonthCounts, $previousCounts, &$totalCount, &$totalTrend) {
+            $count = (int) $currentCounts->get($type->id, 0);
+            $trend = (int) $currentMonthCounts->get($type->id, 0) - (int) $previousCounts->get($type->id, 0);
+            $totalCount += $count;
+            $totalTrend += $trend;
 
-            $currentMonthCount = $modelClass::query()
-                ->whereYear($dateColumn, $filters['year'])
-                ->whereMonth($dateColumn, $currentMonth)
-                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-                ->count();
-
-            $previousMonthCount = $modelClass::query()
-                ->whereYear($dateColumn, $previousYear)
-                ->whereMonth($dateColumn, $previousMonth)
-                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-                ->count();
-
-            $trend = $currentMonthCount - $previousMonthCount;
-
-            $result[$key] = [
-                'count' => $currentCount,
+            return [
+                'id' => $type->id,
+                'name' => $type->name,
+                'icon' => $type->icon,
+                'color' => $type->category?->color ?? 'slate',
+                'count' => $count,
                 'trend' => $trend,
             ];
+        })->all();
 
-            $totalCount += $currentCount;
-            $totalTrend += $trend;
-        }
-
-        $result['total'] = [
+        $result[] = [
+            'id' => 0,
+            'name' => 'Total',
+            'icon' => 'BarChart3',
+            'color' => 'slate',
             'count' => $totalCount,
             'trend' => $totalTrend,
         ];
@@ -100,129 +124,127 @@ class DashboardService
     }
 
     /**
-     * Get monthly CCTV request counts for bar chart.
+     * Get monthly incident counts grouped by type for stacked bar chart.
      *
-     * Returns array of 12 values (index 0 = Jan, index 11 = Dec).
-     *
-     * @return list<int>
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     * @return list<array{month: string, counts_by_type: array<int, int>}>
      */
-    public function getMonthlyRequestCounts(int $year, ?int $barangayId): array
+    public function getMonthlyTrend(array $filters): array
     {
-        $monthExpr = $this->monthExpression('request_date');
+        $monthExpr = $this->monthExpression('date');
 
-        $query = CctvRequest::query()
-            ->selectRaw("{$monthExpr} as month, COUNT(*) as count")
-            ->whereYear('request_date', $year)
-            ->when($barangayId, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-            ->groupByRaw($monthExpr)
-            ->pluck('count', 'month');
+        $query = Incident::query()
+            ->selectRaw("{$monthExpr} as month, incident_type_id, COUNT(*) as count")
+            ->whereYear('date', $filters['year'])
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['incident_type_id'] ?? null, fn (Builder $q, int $id) => $q->where('incident_type_id', $id))
+            ->when($filters['incident_category_id'] ?? null, fn (Builder $q, int $catId) => $q->whereHas(
+                'incidentType',
+                fn (Builder $q) => $q->where('incident_category_id', $catId)
+            ))
+            ->groupBy(['month', 'incident_type_id'])
+            ->get();
 
-        return collect(range(1, 12))->map(
-            fn (int $m) => (int) $query->get($m, 0)
-        )->values()->all();
-    }
-
-    /**
-     * Get result breakdown for CCTV requests (POSITIVE/NEGATIVE/PENDING).
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return array{positive: int, negative: int, pending: int}
-     */
-    public function getResultBreakdown(array $filters): array
-    {
-        $query = CctvRequest::query();
-        $this->applyDateFilter($query, 'request_date', $filters);
-
-        $counts = $query
-            ->selectRaw('result, COUNT(*) as count')
-            ->groupBy('result')
-            ->pluck('count', 'result');
-
-        return [
-            'positive' => (int) $counts->get('POSITIVE', 0),
-            'negative' => (int) $counts->get('NEGATIVE', 0),
-            'pending' => (int) $counts->get('PENDING', 0),
+        $monthNames = [
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
         ];
+
+        $grouped = $query->groupBy('month');
+
+        return collect(range(1, 12))->map(function (int $m) use ($grouped, $monthNames) {
+            $monthData = $grouped->get($m, collect());
+            $countsByType = [];
+
+            foreach ($monthData as $row) {
+                $countsByType[(int) $row->incident_type_id] = (int) $row->count;
+            }
+
+            return [
+                'month' => $monthNames[$m],
+                'counts_by_type' => (object) $countsByType,
+            ];
+        })->values()->all();
     }
 
     /**
-     * Get top 10 case types from CCTV requests.
+     * Get incident counts grouped by type for horizontal bar chart.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return list<array{label: string, count: int}>
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     * @return list<array{label: string, count: int, color: string}>
      */
-    public function getTopCaseTypes(array $filters): array
+    public function getIncidentsByType(array $filters): array
     {
-        $query = CctvRequest::query();
-        $this->applyDateFilter($query, 'request_date', $filters);
+        $types = IncidentType::query()->active()->ordered()
+            ->with('category:id,color')
+            ->get();
 
-        return $query
-            ->selectRaw('case_type as label, COUNT(*) as count')
-            ->whereNotNull('case_type')
-            ->groupBy('case_type')
-            ->orderByDesc('count')
-            ->limit(10)
-            ->get()
-            ->map(fn ($row) => ['label' => $row->label, 'count' => (int) $row->count])
-            ->all();
+        $counts = Incident::query()
+            ->selectRaw('incident_type_id, COUNT(*) as count');
+
+        $this->applyIncidentFilters($counts, $filters);
+
+        $counts = $counts->groupBy('incident_type_id')
+            ->pluck('count', 'incident_type_id');
+
+        return $types->map(fn (IncidentType $type) => [
+            'label' => $type->name,
+            'count' => (int) $counts->get($type->id, 0),
+            'color' => $type->category?->color ?? 'slate',
+        ])->all();
     }
 
     /**
-     * Get violations grouped by type.
+     * Get barangay breakdown with total incidents and top-3 type breakdown.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return list<array{label: string, count: int}>
-     */
-    public function getViolationsByType(array $filters): array
-    {
-        $query = Violation::query();
-        $this->applyDateFilter($query, 'violation_date', $filters);
-
-        return $query
-            ->selectRaw('violation_type as label, COUNT(*) as count')
-            ->whereNotNull('violation_type')
-            ->groupBy('violation_type')
-            ->orderByDesc('count')
-            ->get()
-            ->map(fn ($row) => ['label' => $row->label, 'count' => (int) $row->count])
-            ->all();
-    }
-
-    /**
-     * Get barangay breakdown with per-module withCount.
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
      */
     public function getBarangayBreakdown(array $filters): Collection
     {
-        return Barangay::query()
+        $barangays = Barangay::query()
             ->where('is_active', true)
             ->withCount([
-                'cctvRequests' => fn (Builder $q) => $this->applyDateFilter($q, 'request_date', $filters),
-                'violations' => fn (Builder $q) => $this->applyDateFilter($q, 'violation_date', $filters),
-                'accidents' => fn (Builder $q) => $this->applyDateFilter($q, 'accident_date', $filters),
-                'apprehensions' => fn (Builder $q) => $this->applyDateFilter($q, 'apprehension_date', $filters),
-                'wasteDisposals' => fn (Builder $q) => $this->applyDateFilter($q, 'incident_date', $filters),
-                'electricalIncidents' => fn (Builder $q) => $this->applyDateFilter($q, 'incident_date', $filters),
+                'incidents' => fn (Builder $q) => $this->applyIncidentFilters($q, $filters),
             ])
             ->orderBy('name')
-            ->get()
-            ->map(function (Barangay $barangay) {
-                $barangay->total = $barangay->cctv_requests_count
-                    + $barangay->violations_count
-                    + $barangay->accidents_count
-                    + $barangay->apprehensions_count
-                    + $barangay->waste_disposals_count
-                    + $barangay->electrical_incidents_count;
+            ->get();
 
-                return $barangay;
-            });
+        // Get per-barangay, per-type breakdown
+        $breakdownQuery = Incident::query()
+            ->selectRaw('barangay_id, incident_type_id, COUNT(*) as count');
+        $this->applyIncidentFilters($breakdownQuery, $filters);
+        $breakdown = $breakdownQuery
+            ->groupBy(['barangay_id', 'incident_type_id'])
+            ->get()
+            ->groupBy('barangay_id');
+
+        $typeNames = IncidentType::query()->active()->pluck('name', 'id');
+
+        return $barangays->map(function (Barangay $barangay) use ($breakdown, $typeNames) {
+            $typeBreakdown = $breakdown->get($barangay->id, collect())
+                ->sortByDesc('count')
+                ->take(3)
+                ->map(fn ($row) => [
+                    'name' => $typeNames->get($row->incident_type_id, 'Unknown'),
+                    'count' => (int) $row->count,
+                ])
+                ->values()
+                ->all();
+
+            return [
+                'id' => $barangay->id,
+                'name' => $barangay->name,
+                'total' => $barangay->incidents_count,
+                'type_breakdown' => $typeBreakdown,
+            ];
+        });
     }
 
     /**
-     * Get operator performance with request counts and last active.
+     * Get operator performance with incident counts and last active.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
      */
     public function getOperatorPerformance(array $filters): Collection
     {
@@ -235,19 +257,14 @@ class DashboardService
         return Operator::query()
             ->where('is_active', true)
             ->withCount([
-                'cctvRequests' => fn (Builder $q) => $this->applyDateFilter($q, 'request_date', $filters),
-                'violations' => fn (Builder $q) => $this->applyDateFilter($q, 'violation_date', $filters),
+                'incidents' => fn (Builder $q) => $this->applyIncidentFilters($q, $filters),
             ])
             ->get()
             ->map(function (Operator $operator) use ($lastActiveMap) {
-                $total = $operator->cctv_requests_count + $operator->violations_count;
-
                 return [
                     'id' => $operator->id,
                     'name' => $operator->name,
-                    'cctv_requests_count' => $operator->cctv_requests_count,
-                    'violations_count' => $operator->violations_count,
-                    'total' => $total,
+                    'total' => $operator->incidents_count,
                     'last_active' => $lastActiveMap->get($operator->user?->id),
                 ];
             })
@@ -257,36 +274,219 @@ class DashboardService
     }
 
     /**
-     * Get last 20 activity feed items across all modules.
+     * Get last 20 activity feed items from the unified incident log.
      *
-     * Note: Barangay filter is NOT applied to activity feed (would require
-     * complex polymorphic join -- documented simplification in RESEARCH.md).
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
      */
     public function getRecentActivity(array $filters): Collection
     {
-        return Activity::query()
-            ->with('causer')
-            ->whereIn('log_name', [
-                'cctv_request', 'violation', 'apprehension',
-                'accident', 'waste_disposal', 'electrical_incident',
-            ])
+        $activities = Activity::query()
+            ->with(['causer', 'subject'])
+            ->where('log_name', 'incident')
             ->whereYear('created_at', $filters['year'])
             ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
             ->latest()
             ->limit(20)
+            ->get();
+
+        // Pre-load incident types for the activity subjects
+        $incidentIds = $activities->pluck('subject_id')->filter()->unique();
+        $incidentTypes = Incident::query()
+            ->whereIn('id', $incidentIds)
+            ->with('incidentType.category:id,color')
             ->get()
-            ->map(fn (Activity $a) => [
+            ->keyBy('id');
+
+        return $activities->map(function (Activity $a) use ($incidentTypes) {
+            $incident = $incidentTypes->get($a->subject_id);
+            $type = $incident?->incidentType;
+
+            return [
                 'id' => $a->id,
-                'module' => $a->log_name,
                 'event' => $a->event,
                 'description' => $a->description,
                 'causer_name' => $a->causer?->name ?? 'System',
                 'created_at' => $a->created_at->toISOString(),
-                'subject_type' => $a->subject_type,
-                'subject_id' => $a->subject_id,
+                'type_name' => $type?->name ?? 'Unknown',
+                'type_color' => $type?->category?->color ?? 'slate',
+                'type_slug' => $type?->slug ?? '',
+            ];
+        });
+    }
+
+    /**
+     * Get items needing resolution: unresolved tickets + unticketed incidents.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     */
+    public function getNeedsResolution(array $filters): Collection
+    {
+        $items = collect();
+
+        // 1. Unresolved tickets
+        $tickets = Ticket::query()
+            ->with(['department:id,name', 'ticketable.incidentType'])
+            ->whereIn('status', [TicketStatus::Open, TicketStatus::Assigned, TicketStatus::InProgress])
+            ->whereYear('created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph(
+                'ticketable',
+                [Incident::class],
+                fn (Builder $q) => $q->where('barangay_id', $id)
+            ))
+            ->oldest('created_at')
+            ->get();
+
+        foreach ($tickets as $t) {
+            $items->push([
+                'id' => $t->id,
+                'kind' => 'ticket',
+                'reference' => $t->tracking_number,
+                'status' => $t->status->value,
+                'incident_type_label' => $t->ticketable?->incidentType?->name
+                    ?? ucwords(str_replace('_', ' ', $t->ticketable_type)),
+                'department_name' => $t->department?->name,
+                'created_at' => $t->created_at?->toDateString(),
+                'age_days' => $t->created_at ? (int) $t->created_at->diffInDays(now()) : 0,
+                'url' => '/tickets/'.$t->id,
             ]);
+        }
+
+        // 2. Incidents without tickets
+        $allTicketedIds = Ticket::query()
+            ->where('ticketable_type', 'incident')
+            ->pluck('ticketable_id')
+            ->all();
+
+        $incidentsQuery = Incident::query()
+            ->with('incidentType')
+            ->when(count($allTicketedIds) > 0, fn (Builder $q) => $q->whereNotIn('id', $allTicketedIds));
+        $this->applyIncidentFilters($incidentsQuery, $filters);
+        $incidentsQuery->oldest('date');
+
+        foreach ($incidentsQuery->get() as $incident) {
+            $items->push([
+                'id' => $incident->id,
+                'kind' => 'incident',
+                'reference' => $incident->doc_number,
+                'status' => 'no_ticket',
+                'incident_type_label' => $incident->incidentType?->name ?? 'Unknown',
+                'department_name' => null,
+                'created_at' => $incident->date?->toDateString(),
+                'age_days' => $incident->date ? (int) $incident->date->diffInDays(now()) : 0,
+                'url' => null,
+            ]);
+        }
+
+        return $items->sortByDesc('age_days')->values();
+    }
+
+    /**
+     * Get distinct years from the incidents table.
+     *
+     * @return list<int>
+     */
+    public function getAvailableYears(): array
+    {
+        $yearExpr = $this->yearExpression('date');
+
+        $years = Incident::query()
+            ->selectRaw("DISTINCT {$yearExpr} as year")
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn ($y) => (int) $y)
+            ->all();
+
+        if (empty($years)) {
+            return [now()->year];
+        }
+
+        return $years;
+    }
+
+    /**
+     * Get ticket status counts and average resolution time.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     * @return array{open: int, assigned: int, in_progress: int, avg_resolution_hours: float}
+     */
+    public function getTicketSummary(array $filters): array
+    {
+        $baseQuery = Ticket::query()
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph(
+                'ticketable',
+                '*',
+                fn (Builder $q) => $q->where('barangay_id', $id)
+            ))
+            ->whereYear('created_at', $filters['year'])
+            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m));
+
+        $open = (clone $baseQuery)->where('status', TicketStatus::Open)->count();
+        $assigned = (clone $baseQuery)->where('status', TicketStatus::Assigned)->count();
+        $inProgress = (clone $baseQuery)->where('status', TicketStatus::InProgress)->count();
+
+        $resolvedTickets = (clone $baseQuery)
+            ->whereNotNull('assigned_at')
+            ->whereNotNull('resolved_at')
+            ->get(['assigned_at', 'resolved_at']);
+
+        $avgHours = $resolvedTickets->count() > 0
+            ? $resolvedTickets->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60)
+            : 0;
+
+        return [
+            'open' => $open,
+            'assigned' => $assigned,
+            'in_progress' => $inProgress,
+            'avg_resolution_hours' => round((float) $avgHours, 1),
+        ];
+    }
+
+    /**
+     * Get department-level ticket metrics.
+     *
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
+     */
+    public function getTicketsByDepartment(array $filters): Collection
+    {
+        return Department::query()
+            ->where('is_active', true)
+            ->withCount([
+                'tickets as assigned_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters),
+                'tickets as resolved_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters)
+                    ->where(fn (Builder $q) => $q->where('status', TicketStatus::Resolved)
+                        ->orWhere('status', TicketStatus::Closed)),
+            ])
+            ->get()
+            ->map(function (Department $dept) use ($filters) {
+                $resolved = Ticket::query()
+                    ->where('department_id', $dept->id)
+                    ->whereNotNull('assigned_at')
+                    ->whereNotNull('resolved_at')
+                    ->whereYear('created_at', $filters['year'])
+                    ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
+                    ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph(
+                        'ticketable',
+                        '*',
+                        fn (Builder $q) => $q->where('barangay_id', $id)
+                    ))
+                    ->get(['assigned_at', 'resolved_at']);
+
+                $avgHours = $resolved->count() > 0
+                    ? round($resolved->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60), 1)
+                    : null;
+
+                return [
+                    'id' => $dept->id,
+                    'name' => $dept->name,
+                    'assigned_count' => $dept->assigned_count,
+                    'resolved_count' => $dept->resolved_count,
+                    'avg_resolution_hours' => $avgHours,
+                ];
+            })
+            ->filter(fn (array $row) => $row['assigned_count'] > 0 || $row['resolved_count'] > 0)
+            ->sortByDesc('assigned_count')
+            ->values();
     }
 
     /**
@@ -314,280 +514,19 @@ class DashboardService
     }
 
     /**
-     * Get distinct years from a date column in a DB-agnostic way.
-     *
-     * @return list<int>
-     */
-    public function getAvailableYears(): array
-    {
-        $yearExpr = $this->yearExpression('request_date');
-
-        $years = CctvRequest::query()
-            ->selectRaw("DISTINCT {$yearExpr} as year")
-            ->orderByDesc('year')
-            ->pluck('year')
-            ->map(fn ($y) => (int) $y)
-            ->all();
-
-        if (empty($years)) {
-            return [now()->year];
-        }
-
-        return $years;
-    }
-
-    /**
-     * Get ticket status counts and average resolution time.
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     * @return array{open: int, assigned: int, in_progress: int, avg_resolution_hours: float}
-     */
-    public function getTicketSummary(array $filters): array
-    {
-        $baseQuery = Ticket::query()
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
-            )
-            ->whereYear('created_at', $filters['year'])
-            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m));
-
-        $open = (clone $baseQuery)->where('status', TicketStatus::Open)->count();
-        $assigned = (clone $baseQuery)->where('status', TicketStatus::Assigned)->count();
-        $inProgress = (clone $baseQuery)->where('status', TicketStatus::InProgress)->count();
-
-        // DB-agnostic avg resolution time via PHP-level calculation
-        $resolvedTickets = (clone $baseQuery)
-            ->whereNotNull('assigned_at')
-            ->whereNotNull('resolved_at')
-            ->get(['assigned_at', 'resolved_at']);
-
-        $avgHours = $resolvedTickets->count() > 0
-            ? $resolvedTickets->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60)
-            : 0;
-
-        return [
-            'open' => $open,
-            'assigned' => $assigned,
-            'in_progress' => $inProgress,
-            'avg_resolution_hours' => round((float) $avgHours, 1),
-        ];
-    }
-
-    /**
-     * Get department-level ticket metrics.
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     */
-    public function getTicketsByDepartment(array $filters): Collection
-    {
-        return Department::query()
-            ->where('is_active', true)
-            ->withCount([
-                'tickets as assigned_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters),
-                'tickets as resolved_count' => fn (Builder $q) => $this->applyTicketDateFilter($q, $filters)
-                    ->where(fn (Builder $q) => $q->where('status', TicketStatus::Resolved)
-                        ->orWhere('status', TicketStatus::Closed)),
-            ])
-            ->get()
-            ->map(function (Department $dept) use ($filters) {
-                $resolved = Ticket::query()
-                    ->where('department_id', $dept->id)
-                    ->whereNotNull('assigned_at')
-                    ->whereNotNull('resolved_at')
-                    ->whereYear('created_at', $filters['year'])
-                    ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
-                    ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
-                    )
-                    ->get(['assigned_at', 'resolved_at']);
-
-                $avgHours = $resolved->count() > 0
-                    ? round($resolved->avg(fn (Ticket $t) => $t->assigned_at->diffInMinutes($t->resolved_at) / 60), 1)
-                    : null;
-
-                return [
-                    'id' => $dept->id,
-                    'name' => $dept->name,
-                    'assigned_count' => $dept->assigned_count,
-                    'resolved_count' => $dept->resolved_count,
-                    'avg_resolution_hours' => $avgHours,
-                ];
-            })
-            ->filter(fn (array $row) => $row['assigned_count'] > 0 || $row['resolved_count'] > 0)
-            ->sortByDesc('assigned_count')
-            ->values();
-    }
-
-    private const INCIDENT_TYPE_LABELS = [
-        'cctv_request' => 'CCTV Request',
-        'violation' => 'Violation',
-        'accident' => 'Accident',
-        'apprehension' => 'Apprehension',
-        'waste_disposal' => 'Waste Disposal',
-        'electrical_incident' => 'Electrical Incident',
-    ];
-
-    /**
-     * Get items needing resolution: unresolved tickets + unticketd incidents + pending-status incidents.
-     *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
-     */
-    public function getNeedsResolution(array $filters): Collection
-    {
-        $items = collect();
-
-        // 1. Unresolved tickets
-        $tickets = Ticket::query()
-            ->with('department:id,name')
-            ->whereIn('status', [TicketStatus::Open, TicketStatus::Assigned, TicketStatus::InProgress])
-            ->whereYear('created_at', $filters['year'])
-            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('created_at', $m))
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
-            )
-            ->oldest('created_at')
-            ->get();
-
-        $ticketedIncidentIds = $tickets->pluck('ticketable_id', 'ticketable_type')->groupBy(fn ($v, $k) => $k);
-
-        foreach ($tickets as $t) {
-            $items->push([
-                'id' => $t->id,
-                'kind' => 'ticket',
-                'reference' => $t->tracking_number,
-                'status' => $t->status->value,
-                'incident_type_label' => self::INCIDENT_TYPE_LABELS[$t->ticketable_type] ?? ucwords(str_replace('_', ' ', $t->ticketable_type)),
-                'department_name' => $t->department?->name,
-                'created_at' => $t->created_at?->toDateString(),
-                'age_days' => $t->created_at ? (int) $t->created_at->diffInDays(now()) : 0,
-                'url' => '/tickets/'.$t->id,
-            ]);
-        }
-
-        // Collect all ticketed incident IDs to exclude from incident queries
-        $allTicketedIds = Ticket::query()->pluck('ticketable_id', 'ticketable_type')->groupBy(fn ($v, $k) => $k);
-
-        // 2. Incidents without tickets (not ticketed at all)
-        $incidentModels = [
-            'cctv_request' => [CctvRequest::class, 'request_date'],
-            'violation' => [Violation::class, 'violation_date'],
-            'accident' => [Accident::class, 'accident_date'],
-            'apprehension' => [Apprehension::class, 'apprehension_date'],
-            'waste_disposal' => [WasteDisposal::class, 'incident_date'],
-            'electrical_incident' => [ElectricalIncident::class, 'incident_date'],
-        ];
-
-        foreach ($incidentModels as $morphType => [$modelClass, $dateColumn]) {
-            $ticketedIds = $allTicketedIds->get($morphType)?->values()->all() ?? [];
-
-            $query = $modelClass::query()
-                ->when(count($ticketedIds) > 0, fn (Builder $q) => $q->whereNotIn('id', $ticketedIds))
-                ->whereYear($dateColumn, $filters['year'])
-                ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth($dateColumn, $m))
-                ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-                ->oldest($dateColumn);
-
-            foreach ($query->get() as $incident) {
-                $dateValue = $incident->{$dateColumn};
-                $items->push([
-                    'id' => $incident->id,
-                    'kind' => 'incident',
-                    'reference' => $incident->doc_number,
-                    'status' => 'no_ticket',
-                    'incident_type_label' => self::INCIDENT_TYPE_LABELS[$morphType] ?? $morphType,
-                    'department_name' => null,
-                    'created_at' => $dateValue instanceof \Carbon\Carbon ? $dateValue->toDateString() : $dateValue,
-                    'age_days' => $dateValue instanceof \Carbon\Carbon ? (int) $dateValue->diffInDays(now()) : 0,
-                    'url' => null,
-                ]);
-            }
-        }
-
-        // 3. Incidents with pending status (that DO have tickets but are still pending)
-        // CctvRequests with result=PENDING
-        $pendingCctv = CctvRequest::query()
-            ->whereIn('id', Ticket::where('ticketable_type', 'cctv_request')->pluck('ticketable_id'))
-            ->where('result', \App\Enums\CctvRequestResult::Pending)
-            ->whereYear('request_date', $filters['year'])
-            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('request_date', $m))
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-            ->oldest('request_date')
-            ->get();
-
-        foreach ($pendingCctv as $incident) {
-            // Skip if already shown as an unresolved ticket
-            if ($tickets->contains(fn ($t) => $t->ticketable_type === 'cctv_request' && $t->ticketable_id === $incident->id)) {
-                continue;
-            }
-
-            $items->push([
-                'id' => $incident->id,
-                'kind' => 'incident',
-                'reference' => $incident->doc_number,
-                'status' => 'pending_result',
-                'incident_type_label' => 'CCTV Request',
-                'department_name' => null,
-                'created_at' => $incident->request_date instanceof \Carbon\Carbon ? $incident->request_date->toDateString() : $incident->request_date,
-                'age_days' => $incident->request_date instanceof \Carbon\Carbon ? (int) $incident->request_date->diffInDays(now()) : 0,
-                'url' => null,
-            ]);
-        }
-
-        // Violations with outcome=Pending or Unresolved
-        $pendingViolations = Violation::query()
-            ->whereIn('id', Ticket::where('ticketable_type', 'violation')->pluck('ticketable_id'))
-            ->whereIn('outcome', [\App\Enums\ViolationOutcome::Pending, \App\Enums\ViolationOutcome::Unresolved])
-            ->whereYear('violation_date', $filters['year'])
-            ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('violation_date', $m))
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->where('barangay_id', $id))
-            ->oldest('violation_date')
-            ->get();
-
-        foreach ($pendingViolations as $incident) {
-            if ($tickets->contains(fn ($t) => $t->ticketable_type === 'violation' && $t->ticketable_id === $incident->id)) {
-                continue;
-            }
-
-            $items->push([
-                'id' => $incident->id,
-                'kind' => 'incident',
-                'reference' => $incident->doc_number,
-                'status' => 'pending_result',
-                'incident_type_label' => 'Violation',
-                'department_name' => null,
-                'created_at' => $incident->violation_date instanceof \Carbon\Carbon ? $incident->violation_date->toDateString() : $incident->violation_date,
-                'age_days' => $incident->violation_date instanceof \Carbon\Carbon ? (int) $incident->violation_date->diffInDays(now()) : 0,
-                'url' => null,
-            ]);
-        }
-
-        return $items->sortByDesc('age_days')->values();
-    }
-
-    /**
      * Apply year, month, and barangay filters to a ticket query.
      *
-     * @param  array{year: int, month: ?int, barangay_id: ?int}  $filters
+     * @param  array{year: int, month: ?int, barangay_id: ?int, incident_type_id: ?int, incident_category_id: ?int}  $filters
      */
     private function applyTicketDateFilter(Builder $query, array $filters): Builder
     {
         return $query
             ->whereYear('tickets.created_at', $filters['year'])
             ->when($filters['month'] ?? null, fn (Builder $q, int $m) => $q->whereMonth('tickets.created_at', $m))
-            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph('ticketable', '*', fn (Builder $q) => $q->where('barangay_id', $id))
-            );
-    }
-
-    /**
-     * Map log_name to human-readable module display name.
-     */
-    private function mapLogNameToModule(string $logName): string
-    {
-        return match ($logName) {
-            'cctv_request' => 'CCTV Request',
-            'violation' => 'Violation',
-            'apprehension' => 'Apprehension',
-            'accident' => 'Accident',
-            'waste_disposal' => 'Waste Disposal',
-            'electrical_incident' => 'Electrical Incident',
-            default => $logName,
-        };
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, int $id) => $q->whereHasMorph(
+                'ticketable',
+                '*',
+                fn (Builder $q) => $q->where('barangay_id', $id)
+            ));
     }
 }
