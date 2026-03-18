@@ -171,7 +171,7 @@ Single page at `/admin/incident-types`. No DataTable -- custom tree layout.
 +------------------------------------------------------------------+
 ```
 
-**Category header bar:** `rounded-lg` container with `bg-{color}-50` background and `border-l-4 border-{color}-500` left accent. Category icon rendered at 20px (`size-5`). Category name at `text-base font-semibold`. Edit and Delete buttons are ghost icon buttons (`variant="ghost" size="icon"`) with `aria-label="Edit {category name}"` and `aria-label="Delete {category name}"` respectively.
+**Category header bar:** `rounded-lg` container with `bg-{color}-50` background and `border-l-4 border-{color}-500` left accent. Category icon rendered at 20px (`size-5`). Category name at `text-lg font-semibold` (18px Heading role). Edit and Delete buttons are ghost icon buttons (`variant="ghost" size="icon"`) with `aria-label="Edit {category name}"` and `aria-label="Delete {category name}"` respectively.
 
 **Type row:** `px-4 py-3` padding. Indented under category with `ml-8`. Type icon at 16px (`size-4`) in `text-muted-foreground`. Type name at `text-sm font-medium`. Description at `text-sm text-muted-foreground` truncated with `truncate max-w-xs`. Actions aligned right with `ml-auto flex items-center gap-2`.
 
