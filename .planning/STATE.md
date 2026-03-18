@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Completed 22-02-PLAN.md
-last_updated: "2026-03-18T08:34:56.578Z"
+stopped_at: Completed 22-01-PLAN.md
+last_updated: "2026-03-18T08:37:54.908Z"
 last_activity: 2026-03-18 -- Phase 22-02 complete (DynamicIcon, IconPicker, ColorPicker components)
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
-  percent: 60
+  completed_plans: 4
+  percent: 80
 ---
 
 # Project State
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-03-18)
 Phase: 22 of 27 (Category & Type Admin)
 Plan: 2 of 3
 Status: In Progress
-Last activity: 2026-03-18 -- Phase 22-02 complete (DynamicIcon, IconPicker, ColorPicker components)
+Last activity: 2026-03-18 -- Phase 22-01 complete (backend CRUD + 17 tests for categories and types)
 
-Progress: [######....] 60%
+Progress: [########..] 80%
 
 ## Performance Metrics
 
@@ -63,6 +63,8 @@ Recent decisions affecting current work:
 - [Phase 22-02]: Static class array pattern for ColorPicker Tailwind v4 JIT compatibility
 - [Phase 22-02]: PascalCase filter for Lucide icon search excludes utility exports
 - [Phase 22]: Static class array pattern for ColorPicker Tailwind v4 JIT compatibility
+- [Phase 22-01]: Default field_schema to empty array and is_active to true when creating incident types via API
+- [Phase 22-01]: Slug uniqueness uses withTrashed() to prevent conflicts with soft-deleted records
 
 ### Pending Todos
 
@@ -80,11 +82,11 @@ None yet.
 - [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 **v3.0:**
-- Plans completed: 3
-- Duration: 13min (cumulative)
+- Plans completed: 4
+- Duration: 19min (cumulative)
 
 ## Session Continuity
 
-Last session: 2026-03-18T08:34:48.038Z
-Stopped at: Completed 22-02-PLAN.md
+Last session: 2026-03-18T08:37:54.906Z
+Stopped at: Completed 22-01-PLAN.md
 Resume file: None
