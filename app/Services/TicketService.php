@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\TicketStatus;
-use App\Models\CctvRequest;
 use App\Models\Department;
 use App\Models\Incident;
 use App\Models\Ticket;
@@ -98,14 +97,14 @@ class TicketService
     /**
      * Sync ticket status change to the linked incident record.
      *
-     * Appends a note to the incident's notes/remarks field for audit trail.
+     * Appends a note to the incident's notes field for audit trail.
      * Does NOT sync status/outcome fields -- ticket status IS the resolution status.
      */
     private function syncIncidentStatus(Ticket $ticket, TicketStatus $newStatus, User $actor): void
     {
         $incident = $ticket->ticketable;
 
-        if (! $incident) {
+        if (! $incident instanceof Incident) {
             return;
         }
 
@@ -113,16 +112,9 @@ class TicketService
         $timestamp = now()->format('M d, Y g:i A');
         $noteEntry = "[Ticket {$ticket->tracking_number}] Status changed to {$statusLabel} by {$actor->name} on {$timestamp}.";
 
-        if ($incident instanceof Incident) {
-            $existing = $incident->notes;
-            $incident->notes = $existing ? $existing."\n".$noteEntry : $noteEntry;
-            $incident->save();
-        } else {
-            $notesField = $incident instanceof CctvRequest ? 'remarks' : 'notes';
-            $existing = $incident->{$notesField};
-            $incident->{$notesField} = $existing ? $existing."\n".$noteEntry : $noteEntry;
-            $incident->save();
-        }
+        $existing = $incident->notes;
+        $incident->notes = $existing ? $existing."\n".$noteEntry : $noteEntry;
+        $incident->save();
     }
 
     /**

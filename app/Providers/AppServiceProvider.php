@@ -53,12 +53,6 @@ class AppServiceProvider extends ServiceProvider
             'barangay' => \App\Models\Barangay::class,
             'operator' => \App\Models\Operator::class,
             'department' => \App\Models\Department::class,
-            'cctv_request' => \App\Models\CctvRequest::class,
-            'violation' => \App\Models\Violation::class,
-            'accident' => \App\Models\Accident::class,
-            'apprehension' => \App\Models\Apprehension::class,
-            'waste_disposal' => \App\Models\WasteDisposal::class,
-            'electrical_incident' => \App\Models\ElectricalIncident::class,
             'ticket' => \App\Models\Ticket::class,
             'ticket_status_history' => \App\Models\TicketStatusHistory::class,
             'sms_log' => \App\Models\SmsLog::class,
@@ -73,20 +67,6 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function registerGates(): void
     {
-        Gate::define('create-incident', function (User $user, string $type) {
-            if ($user->hasRole('viewer')) {
-                return false;
-            }
-
-            $enforcerTypes = ['vio-ovr', 'vio-no-ovr', 'apprehension'];
-
-            if ($user->hasRole('enforcer')) {
-                return in_array($type, $enforcerTypes);
-            }
-
-            return $user->hasRole('admin') || $user->hasRole('operator');
-        });
-
         Gate::define('create-dynamic-incident', function (User $user, IncidentType $type) {
             if ($user->hasRole('viewer')) {
                 return false;

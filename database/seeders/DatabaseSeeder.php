@@ -16,6 +16,5 @@ class DatabaseSeeder extends Seeder
         $this->call(OperatorSeeder::class);
         $this->call(AdminUserSeeder::class);
         $this->call(IncidentTypeSeeder::class);
-        $this->call(DemoDataSeeder::class);
     }
 }

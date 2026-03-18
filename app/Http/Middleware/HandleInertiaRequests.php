@@ -2,15 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Accident;
-use App\Models\Apprehension;
-use App\Models\CctvRequest;
-use App\Models\ElectricalIncident;
 use App\Models\Incident;
 use App\Models\IncidentCategory;
 use App\Models\IncidentType;
-use App\Models\Violation;
-use App\Models\WasteDisposal;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -58,15 +52,6 @@ class HandleInertiaRequests extends Middleware
                 'warning' => fn () => $request->session()->get('warning'),
                 'highlight' => fn () => $request->session()->get('highlight'),
             ],
-            'moduleCounts' => fn () => $request->user() ? [
-                'cctvRequests' => CctvRequest::count(),
-                'violationsWithOvr' => Violation::where('has_ovr', true)->count(),
-                'violationsWithoutOvr' => Violation::where('has_ovr', false)->count(),
-                'accidents' => Accident::count(),
-                'apprehensions' => Apprehension::count(),
-                'wasteDisposals' => WasteDisposal::count(),
-                'electricalIncidents' => ElectricalIncident::count(),
-            ] : null,
 
             'sidebarCategories' => fn () => $request->user() ? IncidentCategory::query()
                 ->ordered()

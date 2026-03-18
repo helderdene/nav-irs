@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\CctvRequest;
 use App\Models\IncidentCategory;
 use App\Models\IncidentType;
-use App\Models\Violation;
 use Illuminate\Database\Seeder;
 
 class IncidentTypeSeeder extends Seeder
@@ -39,7 +37,15 @@ class IncidentTypeSeeder extends Seeder
             'label' => 'Violation Type',
             'required' => true,
             'sort_order' => 1,
-            'options' => Violation::VIOLATION_TYPES,
+            'options' => [
+                'Back Ride No Helmet', 'Substandard Helmet', 'No Helmet',
+                'No Helmet and No License', 'DTS', 'Illegal Parking',
+                'Double Parking', 'One Way Violation', 'Counterflow',
+                'Obstruction', 'No Sticker', 'Expired Sticker', 'No License',
+                'Illegal Truck Ban', 'Illegal Passenger Boarding', 'No Entry',
+                'Trespassing', 'Reckless Driving', 'Unattended Vehicle',
+                'Illegal Vendor', 'Other',
+            ],
         ];
 
         $vehicleTypeField = [
@@ -48,7 +54,11 @@ class IncidentTypeSeeder extends Seeder
             'label' => 'Vehicle Type',
             'required' => false,
             'sort_order' => 2,
-            'options' => Violation::VEHICLE_TYPES,
+            'options' => [
+                'Single Motor', 'Private Vehicle (Car)', 'Private Vehicle (SUV/Van)',
+                'Tricycle', 'E-Trike', 'Pedicab', 'L300/Multicab', 'Truck',
+                'PUV/Bus', 'Bicycle', 'E-Bike', 'Other',
+            ],
         ];
 
         $plateNumberField = [
@@ -155,7 +165,14 @@ class IncidentTypeSeeder extends Seeder
                 'doc_number_module' => 'cctv_request',
                 'doc_number_suffix' => '',
                 'field_schema' => [
-                    ['key' => 'case_type', 'type' => 'select', 'label' => 'Case Type', 'required' => true, 'sort_order' => 1, 'options' => CctvRequest::CASE_TYPES],
+                    ['key' => 'case_type', 'type' => 'select', 'label' => 'Case Type', 'required' => true, 'sort_order' => 1, 'options' => [
+                        'Theft', 'Robbery / Hold-up', 'Physical Injury',
+                        'Vehicular Accident', 'Hit and Run', 'Missing / Lost Item',
+                        'Missing Person', 'Missing Animal', 'Damage to Property',
+                        'Malicious Mischief', 'Estafa', 'Carnapping', 'Scandal',
+                        'Stabbing Incident', 'Road Rage', 'Criminal Case',
+                        'Illegal Parking / Obstruction', 'Traffic Violation', 'Other',
+                    ]],
                     ['key' => 'case_type_other', 'type' => 'text', 'label' => 'Case Type (Other)', 'required' => false, 'sort_order' => 2],
                     ['key' => 'requesting_party', 'type' => 'text', 'label' => 'Received By (MO)', 'required' => false, 'sort_order' => 3],
                     ['key' => 'result', 'type' => 'select', 'label' => 'Result', 'required' => false, 'sort_order' => 4, 'options' => ['POSITIVE', 'NEGATIVE', 'PENDING']],

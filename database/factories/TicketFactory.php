@@ -5,8 +5,8 @@ namespace Database\Factories;
 use App\Enums\TicketSourceType;
 use App\Enums\TicketStatus;
 use App\Models\Department;
+use App\Models\Incident;
 use App\Models\User;
-use App\Models\Violation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -23,8 +23,8 @@ class TicketFactory extends Factory
     {
         return [
             'tracking_number' => 'NVT-'.strtoupper(fake()->bothify('??????')),
-            'ticketable_type' => 'violation',
-            'ticketable_id' => Violation::factory(),
+            'ticketable_type' => 'incident',
+            'ticketable_id' => Incident::factory(),
             'status' => TicketStatus::Open,
             'source_type' => fake()->randomElement(TicketSourceType::cases()),
             'created_by' => User::factory(),
