@@ -48,7 +48,7 @@
 - [x] **Phase 22: Category & Type Admin** (3 plans) - Admin CRUD pages for incident categories and incident types with role permissions and cloning (completed 2026-03-18)
 - [x] **Phase 23: Custom Field Builder** (2 plans) - Visual field builder UI for admin to define, order, and configure custom fields per incident type (completed 2026-03-18)
 - [x] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation (completed 2026-03-18)
-- [ ] **Phase 25: Dynamic Listing & Navigation** - Unified incident listing with dynamic columns and database-driven sidebar navigation
+- [ ] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation
 - [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
 - [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
 
@@ -116,11 +116,14 @@ Plans:
 **Goal**: Operators can browse and filter incidents through dynamic listing pages and database-driven sidebar navigation
 **Depends on**: Phase 24
 **Requirements**: LIST-01, LIST-02, LIST-03
+**Plans:** 2 plans
+Plans:
+- [ ] 25-01-PLAN.md -- Backend: IncidentListingController, ListIncidentsRequest, Incident::scopeFiltered, routes, HandleInertiaRequests shared props, Pest tests
+- [ ] 25-02-PLAN.md -- Frontend: TypeIndex.vue dynamic listing page, AppSidebar dynamic categories, FloatingActionButton context-aware, human verification
 **Success Criteria** (what must be TRUE):
   1. A unified incident listing page shows columns dynamically based on the selected type's field schema, replacing the 7 separate module index pages
   2. Sidebar navigation renders categories and their types from the database, reflecting admin-configured order, icons, and colors
   3. The incident listing supports server-side filtering, sorting, and pagination on both shared columns and dynamic custom fields
-**Plans**: TBD
 
 ### Phase 26: Service Layer Adaptation
 **Goal**: Dashboard analytics, report exports, and ticketing all work correctly with the unified Incident model and dynamic types
@@ -156,11 +159,11 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
-| 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
+| 25. Dynamic Listing & Navigation | v3.0 | 0/2 | Planned | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 24 planning*
+*Last updated: 2026-03-18 after Phase 25 planning*
