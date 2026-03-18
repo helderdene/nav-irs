@@ -50,7 +50,7 @@
 - [x] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation (completed 2026-03-18)
 - [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
 - [x] **Phase 26: Service Layer Adaptation** (3 plans) - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model (completed 2026-03-18)
-- [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
+- [ ] **Phase 27: Data Migration & Cleanup** (2 plans) - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
 
 ## Phase Details
 
@@ -143,12 +143,15 @@ Plans:
 **Goal**: All historical incident data is migrated to the unified system and old hardcoded code is removed
 **Depends on**: Phase 26
 **Requirements**: MIG-01, MIG-02, MIG-03
+**Plans:** 2 plans
+Plans:
+- [ ] 27-01-PLAN.md -- Migration Artisan command (migrate:incidents) with dry-run, per-type filter, idempotency, ticket morph updates, media transfers, activity log migration, Pest tests
+- [ ] 27-02-PLAN.md -- Drop legacy tables migration, inline seeder constants, clean all PHP/Vue/route references, delete 60+ obsolete files, fix remaining tests
 **Success Criteria** (what must be TRUE):
   1. All historical records from the 7 existing incident tables are present in the unified incidents table with correct shared fields and custom_fields JSON
   2. All existing ticket morph references point to the unified Incident model, and ticket detail pages display correctly for migrated incidents
   3. All Spatie media records (photos) are transferred to the unified Incident model, and photos display correctly on migrated incident detail views
   4. Old incident models, controllers, Vue TypeField components, and module index pages are removed -- the codebase uses only the dynamic system
-**Plans**: TBD
 
 ## Progress
 
@@ -165,9 +168,9 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
-| 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
+| 27. Data Migration & Cleanup | v3.0 | 0/2 | Planning complete | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 26 planning*
+*Last updated: 2026-03-19 after Phase 27 planning*
