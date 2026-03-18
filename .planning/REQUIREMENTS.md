@@ -1,76 +1,82 @@
-# Requirements: CCTV-MES v2.0 Incident Ticketing & Processing
+# Requirements: CCTV-MES v3.0
 
-**Defined:** 2026-03-16
-**Core Value:** Incident reports become actionable tickets tracked from report to resolution, with SMS notifications and public tracking.
+**Defined:** 2026-03-18
+**Core Value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
 
-## v2.0 Requirements
+## v3.0 Requirements
 
-Requirements for v2.0 milestone. Each maps to roadmap phases.
+Requirements for Dynamic Incident Types & Categories milestone. Each maps to roadmap phases.
 
-### Ticket Core
+### Category Management
 
-- [x] **TKTC-01**: Operator can capture reporter info (name, phone, source type) when creating an incident
-- [x] **TKTC-02**: System generates a unique tracking number when an incident becomes a ticket
-- [x] **TKTC-03**: Ticket progresses through lifecycle: Open → Assigned → In Progress → Resolved → Closed
-- [x] **TKTC-04**: All ticket status changes are logged in the audit trail with user, timestamp, and notes
+- [ ] **CAT-01**: Admin can create incident categories with name, description, icon, and color
+- [ ] **CAT-02**: Admin can edit and delete incident categories
+- [ ] **CAT-03**: Admin can set display order of categories in sidebar and type selector
 
-### Assignment & Resolution
+### Incident Type Management
 
-- [x] **ASGN-01**: Admin can create, edit, activate/deactivate departments via CRUD interface
-- [x] **ASGN-02**: Operator can assign a ticket to a department from dropdown
-- [x] **ASGN-03**: Assigned responder can update ticket status to In Progress
-- [x] **ASGN-04**: Assigned responder can resolve a ticket with required resolution notes
-- [x] **ASGN-05**: Admin can view department performance (tickets assigned/resolved, avg resolution time)
+- [ ] **TYPE-01**: Admin can create incident types within a category with name, description, and icon
+- [ ] **TYPE-02**: Admin can edit incident type details and reassign to different category
+- [ ] **TYPE-03**: Admin can deactivate/reactivate incident types (soft-disable preserves history)
+- [ ] **TYPE-04**: Admin can configure which roles can see and create each incident type
+- [ ] **TYPE-05**: Admin can clone an existing type's field configuration as a new type
 
-### Ticket UI
+### Custom Field Builder
 
-- [x] **TKUI-01**: Operator can view ticket list with filtering by status, department, date range, and incident type
-- [x] **TKUI-02**: Operator can view ticket detail page with full info and status change timeline
-- [x] **TKUI-03**: Operator can export filtered ticket list to Excel
-- [x] **TKUI-04**: Dashboard shows ticket summary widget (open/assigned/in-progress counts, avg resolution time)
+- [ ] **FIELD-01**: Admin can define custom fields per incident type (text, number, dropdown, date, checkbox, file upload)
+- [ ] **FIELD-02**: Admin can mark each custom field as required or optional
+- [ ] **FIELD-03**: Admin can set display order of custom fields within a type
+- [ ] **FIELD-04**: Admin can drag-and-drop to reorder custom fields visually
+- [ ] **FIELD-05**: Admin can define dropdown options for dropdown-type fields
 
-### Public Portal
+### Dynamic Form
 
-- [x] **PRTL-01**: Reporter can check ticket status on public page by entering tracking number (no login required)
-- [x] **PRTL-02**: Public portal shows only safe info (incident type, date, status, last updated) — no PII or internal data
+- [ ] **FORM-01**: Incident form renders fields dynamically from type's field schema instead of hardcoded components
+- [ ] **FORM-02**: Server-side validation rules are generated dynamically from field schema definitions
+- [ ] **FORM-03**: Type selector displays categories and types from database with icons and colors
+- [ ] **FORM-04**: Photo upload slots are configurable per incident type via field schema
 
-### Notifications
+### Dynamic Listing & Navigation
 
-- [x] **NOTF-01**: Operator can send SMS to reporter from ticket detail page (manual trigger)
-- [x] **NOTF-02**: SMS system uses pluggable driver interface (NullDriver for dev, real provider swapped at deploy)
+- [ ] **LIST-01**: Unified incident listing page shows dynamic columns based on selected type's field schema
+- [ ] **LIST-02**: Sidebar navigation dynamically renders categories and types from database
+- [ ] **LIST-03**: Incident listing supports filtering, sorting, and pagination on dynamic fields
+
+### Service Layer
+
+- [ ] **SVC-01**: Dashboard analytics work with unified incident model (summary cards, charts, activity feed)
+- [ ] **SVC-02**: Report exports generate dynamic columns from field schema for any incident type
+- [ ] **SVC-03**: Ticketing system creates and tracks tickets for dynamically-created incident types
+
+### Data Migration
+
+- [ ] **MIG-01**: All historical data from 7 existing incident tables is migrated to unified incidents table
+- [ ] **MIG-02**: Ticket morph references are updated to point to unified Incident model
+- [ ] **MIG-03**: Spatie media records are transferred to unified Incident model preserving all photos
+- [ ] **MIG-04**: Existing 7 incident types are seeded as dynamic type definitions with correct field schemas
 
 ## Future Requirements
 
-Deferred to future release. Tracked but not in current roadmap.
+### Custom Field Builder Enhancements
 
-### Analytics
+- **FIELD-06**: Conditional field visibility (show/hide fields based on another field's value)
+- **FIELD-07**: Field grouping/sections within a type's form
+- **FIELD-08**: Field-level help text and placeholder customization
 
-- **ANLY-01**: Source type breakdown in dashboard (CCTV vs public vs responder vs barangay)
+### Reporting Enhancements
 
-### Automation
-
-- **AUTO-01**: Auto-triggered SMS on status transitions (after manual SMS proves useful)
-- **AUTO-02**: Department routing rules for auto-assignment (if ticket volume justifies)
-
-### Public Intake
-
-- **PINT-01**: Public complaint submission form (if Division Head opens a public intake channel)
-
-### SLA
-
-- **SLA-01**: Ticket age alerting (flag overdue tickets based on configurable thresholds)
+- **RPT-01**: Admin can configure custom report templates per incident type
+- **RPT-02**: Cross-type comparative reports with dynamic field mapping
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Citizen account creation | Anonymous tracking via number is sufficient; registration adds friction for one-time reporters |
-| Automatic SMS on every status change | SMS floods, no consent mechanism, per-message cost — operator-triggered is safer |
-| Auto-assignment routing rules | 14-operator single-division context; manual assignment is faster and more accountable |
-| Canned response templates | Government records require specific documentation, not boilerplate |
-| Real-time WebSocket push | Responders in low-connectivity areas; SMS + polling sufficient |
-| Multi-department assignment | Complicates lifecycle (who resolves?); single primary dept with internal notes |
-| Public complaint submission | No workflow to triage anonymous reports; intake stays operator-driven |
+| Full layout/form builder (drag sections, columns, tabs) | Over-engineering — field list with ordering is sufficient for government use |
+| Calculated/formula fields | Mini-DSL complexity not justified at 14-operator scale |
+| Per-type ticket lifecycles | Forward-only lifecycle is a governance decision, not a type-level config |
+| Field versioning/schema history | Append-only field changes sufficient; full versioning adds complexity without clear value |
+| Public submission of dynamic types | Intake stays operator-driven per v2.0 decision |
 
 ## Traceability
 
@@ -78,29 +84,39 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TKTC-01 | Phase 17 | Complete |
-| TKTC-02 | Phase 16 | Complete |
-| TKTC-03 | Phase 16 | Complete |
-| TKTC-04 | Phase 16 | Complete |
-| ASGN-01 | Phase 15 | Complete |
-| ASGN-02 | Phase 18 | Complete |
-| ASGN-03 | Phase 18 | Complete |
-| ASGN-04 | Phase 18 | Complete |
-| ASGN-05 | Phase 18 | Complete |
-| TKUI-01 | Phase 18 | Complete |
-| TKUI-02 | Phase 18 | Complete |
-| TKUI-03 | Phase 18 | Complete |
-| TKUI-04 | Phase 18 | Complete |
-| PRTL-01 | Phase 19 | Complete |
-| PRTL-02 | Phase 19 | Complete |
-| NOTF-01 | Phase 20 | Complete |
-| NOTF-02 | Phase 16 | Complete |
+| CAT-01 | — | Pending |
+| CAT-02 | — | Pending |
+| CAT-03 | — | Pending |
+| TYPE-01 | — | Pending |
+| TYPE-02 | — | Pending |
+| TYPE-03 | — | Pending |
+| TYPE-04 | — | Pending |
+| TYPE-05 | — | Pending |
+| FIELD-01 | — | Pending |
+| FIELD-02 | — | Pending |
+| FIELD-03 | — | Pending |
+| FIELD-04 | — | Pending |
+| FIELD-05 | — | Pending |
+| FORM-01 | — | Pending |
+| FORM-02 | — | Pending |
+| FORM-03 | — | Pending |
+| FORM-04 | — | Pending |
+| LIST-01 | — | Pending |
+| LIST-02 | — | Pending |
+| LIST-03 | — | Pending |
+| SVC-01 | — | Pending |
+| SVC-02 | — | Pending |
+| SVC-03 | — | Pending |
+| MIG-01 | — | Pending |
+| MIG-02 | — | Pending |
+| MIG-03 | — | Pending |
+| MIG-04 | — | Pending |
 
 **Coverage:**
-- v2.0 requirements: 17 total
-- Mapped to phases: 17
-- Unmapped: 0
+- v3.0 requirements: 27 total
+- Mapped to phases: 0
+- Unmapped: 27 ⚠️
 
 ---
-*Requirements defined: 2026-03-16*
-*Last updated: 2026-03-16 after roadmap creation (traceability populated)*
+*Requirements defined: 2026-03-18*
+*Last updated: 2026-03-18 after initial definition*
