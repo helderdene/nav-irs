@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
-status: completed
-stopped_at: Phase 23 planned
-last_updated: "2026-03-18T10:42:08.397Z"
-last_activity: 2026-03-18 -- Phase 22 complete (admin tree page with CRUD, DnD, toggle, clone verified)
+status: in-progress
+stopped_at: Completed 23-01-PLAN.md
+last_updated: "2026-03-18T10:46:49.388Z"
+last_activity: 2026-03-18 -- Phase 23 plan 01 complete (field builder backend API, form request, 11 tests)
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 86
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 22 complete -- Next: Phase 23 Custom Field Builder
+**Current focus:** v3.0 Phase 23 in progress -- Field Builder backend API complete, next: frontend UI
 
 ## Current Position
 
-Phase: 22 of 27 (Category & Type Admin)
-Plan: 3 of 3
-Status: Complete
-Last activity: 2026-03-18 -- Phase 22 complete (admin tree page with CRUD, DnD, toggle, clone verified)
+Phase: 23 of 27 (Custom Field Builder)
+Plan: 1 of 2
+Status: In progress
+Last activity: 2026-03-18 -- Phase 23 plan 01 complete (field builder backend API, form request, 11 tests)
 
 Progress: [########.] 86%
 
@@ -69,6 +69,7 @@ Recent decisions affecting current work:
 - [Phase 22]: ListTree icon for Incident Types sidebar nav to differentiate from Shield used by Apprehensions
 - [Phase 22-03]: allowed_roles managed via separate ref -- Inertia useForm does not track array mutations
 - [Phase 22-03]: Checkbox uses :model-value/@update:model-value (reka-ui convention) not :checked/@update:checked
+- [Phase 23-01]: FormRequest withValidator after-callback pattern for FieldSchemaValidator integration -- keeps validation service reusable
 
 ### Pending Todos
 
@@ -87,10 +88,10 @@ None yet.
 
 **v3.0:**
 - Plans completed: 6
-- Duration: 27min (cumulative)
+- Duration: 29min (cumulative)
 
 ## Session Continuity
 
-Last session: 2026-03-18T10:42:08.371Z
-Stopped at: Phase 23 planned
-Resume file: .planning/phases/23-custom-field-builder/23-01-PLAN.md
+Last session: 2026-03-18T10:46:01Z
+Stopped at: Completed 23-01-PLAN.md
+Resume file: .planning/phases/23-custom-field-builder/23-02-PLAN.md
