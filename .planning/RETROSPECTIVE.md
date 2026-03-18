@@ -106,6 +106,61 @@
 
 ---
 
+## Milestone: v3.0 — Dynamic Incident Types & Categories
+
+**Shipped:** 2026-03-19
+**Phases:** 8 | **Plans:** 18 | **Commits:** ~107
+
+### What Was Built
+- Dynamic incident type system replacing 7 hardcoded types with admin-configurable categories and types
+- Visual field builder with drag-and-drop ordering, 8 field types, dropdown options editor
+- Schema-driven dynamic incident form rendering from database instead of hardcoded Vue components
+- Unified `incidents` table with JSON `custom_fields` replacing 7 separate incident tables
+- Dashboard analytics, report exports (Excel/PDF), and ticketing adapted to unified Incident model
+- Legacy code removal: 60+ files deleted (6 models, 6 controllers, 6 policies, 12 exports, 7 Vue components)
+- Gap-closure phase (28) resolving integration issues found by milestone audit
+
+### What Worked
+- Schema-first approach (Phase 21) established the data foundation that all subsequent phases built on
+- field_schema JSON design expressible enough to capture all 7 existing types' fields without compromise
+- Milestone audit workflow caught 3 real integration gaps (edit 404, TS type gap, field stripping) before ship
+- Phase 28 gap-closure pattern: audit → plan gaps → execute fixes is an effective quality gate
+- Reusing Phase 22 components (DynamicIcon, ColorPicker, IconPicker) across the entire milestone
+- Parallel verification: all 8 phases verified independently, then integration checker caught cross-phase wiring issues
+
+### What Was Inefficient
+- Migration command built with TDD (17 tests, 94 assertions) then deleted because it imported old models also deleted — wasted effort, could have kept command as standalone script
+- one_liner field in SUMMARY.md frontmatter still not populated (3rd milestone in a row)
+- Nyquist VALIDATION.md files drafted for all 8 phases but none formally finalized (same as v2.0)
+- Phase 27 verifier flagged MIG-01/02/03 as blocked even though this is a pre-launch system with no production data — verification was technically correct but practically unnecessary
+- Some FormCombobox UX gap (allow_custom not enforced in frontend) shipped as tech debt
+
+### Patterns Established
+- field_schema JSON column for extensible per-type field definitions
+- DynamicFieldRenderer v-if chain mapping schema types to form components
+- HandleInertiaRequests shared props for sidebar categories with role filtering
+- sidebarIconColorClasses / sidebarTextColorClasses static Tailwind color class maps (JIT workaround)
+- auto_fill_enforcer per-field flag for role-based auto-population
+- scopeFiltered() with JSON CAST for searching custom_fields
+- DynamicIncidentReportExport with field_schema-driven column headers
+- formatFieldValue() centralized formatter for checkbox→Yes/No, date→m/d/Y, textarea→truncated
+
+### Key Lessons
+1. Schema-first design works: invest in the data model and all layers above it become straightforward
+2. Milestone audits with integration checkers catch real issues that phase-level verification misses
+3. Gap-closure phases (Phase 28 pattern) are an effective post-audit quality gate
+4. Deleting tested code because its dependencies were also deleted is a code management smell — consider standalone scripts or data-only migrations
+5. Static Tailwind color class maps are necessary for dynamic colors from database (JIT can't compile runtime strings)
+6. A unified model + JSON custom_fields scales better than N separate tables for N incident types
+
+### Cost Observations
+- Model mix: opus for execution/orchestration, sonnet for verification/integration checking
+- Total execution time: ~2 hours for 18 plans across 8 phases
+- Average plan duration: ~7 minutes (back to v1.0 pace — phases were more complex than v2.0)
+- Notable: entire v3.0 milestone completed in 2 calendar days (2026-03-18 to 2026-03-19)
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -114,18 +169,21 @@
 |-----------|---------|--------|-------|-------------------|------------|
 | v1.0 | 200 | 14 | 33 | ~7 min | Initial build — established all patterns |
 | v2.0 | 47 | 6 | 15 | ~4 min | Extension — reused patterns, 2x faster per plan |
+| v3.0 | ~107 | 8 | 18 | ~7 min | Major refactor — schema-driven architecture, audit-driven gap closure |
 
 ### Cumulative Quality
 
-| Milestone | LOC | PHP | Vue | TypeScript |
-|-----------|-----|-----|-----|------------|
-| v1.0 | 54,895 | — | — | — |
-| v2.0 | ~48,064 | 25,314 | 20,931 | 1,819 |
+| Milestone | LOC | PHP | Vue | TypeScript | Tests |
+|-----------|-----|-----|-----|------------|-------|
+| v1.0 | 54,895 | — | — | — | — |
+| v2.0 | ~48,064 | 25,314 | 20,931 | 1,819 | — |
+| v3.0 | ~49,296 | 22,874 | 18,207 | 8,215 | 376 (1,833 assertions) |
 
 ### Top Lessons (Verified Across Milestones)
 
-1. Shared components before module work eliminates duplication (v1.0 Phase 3 → v2.0 reuse)
-2. Human verification checkpoints are worth the pause — they catch real issues (v1.0, v2.0)
-3. Backend-first phases create solid foundations that accelerate all subsequent UI work (v2.0 Phase 16)
-4. Pluggable abstractions (driver patterns) make future extensions trivial (v2.0 SMS)
-5. Reusing established design patterns is faster than designing from scratch (v2.0 Track.vue from Login.vue)
+1. Shared components before module work eliminates duplication (v1.0 Phase 3 → v2.0 reuse → v3.0 DynamicIcon reuse)
+2. Human verification checkpoints are worth the pause — they catch real issues (v1.0, v2.0, v3.0)
+3. Backend-first / schema-first phases create solid foundations that accelerate all subsequent work (v2.0 Phase 16, v3.0 Phase 21)
+4. Pluggable abstractions and extensible patterns make future extensions trivial (v2.0 SMS drivers, v3.0 dynamic types)
+5. Milestone audits with integration checking catch cross-phase issues that individual phase verification misses (v3.0)
+6. Gap-closure phases are an effective post-audit quality gate (v3.0 Phase 28)

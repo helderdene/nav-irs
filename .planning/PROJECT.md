@@ -2,11 +2,11 @@
 
 ## What This Is
 
-A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It covers 7 monitoring categories — footage requests, traffic violations (with/without OVR), vehicular accidents, formal apprehensions, illegal waste disposal, and electrical incidents — with 4-role access control, automated document numbering, photo evidence management, analytics dashboards, styled report exports, and mobile card views for field enforcers. v2.0 adds incident ticketing and processing: reports from CCTV, public, responders, and barangay personnel become trackable tickets assigned to departments, with status lifecycle, SMS notifications, and a public tracking portal. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI matching the approved HTML prototype.
+A unified web application for the Navotas City CCTV Division that replaces manual Excel-based tracking of CCTV operations. It supports admin-configurable incident categories and types with a visual field builder — any incident type can be created, configured with custom fields, and immediately used by operators without code changes. The system includes 4-role access control, automated document numbering, photo evidence management, analytics dashboards, dynamic report exports, mobile card views for field enforcers, incident ticketing with department assignment and SMS notifications, and a public tracking portal. Built on Laravel 12 + Vue 3 + Inertia.js with a dark sidebar / light content UI.
 
 ## Core Value
 
-CCTV operators can accurately log, track, and retrieve incident records across all 7 monitoring categories faster than the current Excel workflow, with enforced data consistency and automated document numbering. Incident reports become actionable tickets that are tracked from report to resolution.
+CCTV operators can accurately log, track, and retrieve incident records across any admin-defined incident type faster than the current Excel workflow, with enforced data consistency and automated document numbering. Incident reports become actionable tickets that are tracked from report to resolution.
 
 ## Requirements
 
@@ -45,20 +45,17 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - ✓ SMS notifications — operator notifies reporter via SMS (Semaphore provider, queued sends) — v2.0
 - ✓ Public tracking portal — unauthenticated page at /track for tracking number lookup — v2.0
 - ✓ Tracking number generation — auto-generated unique NVT-XXXXXX per ticket — v2.0
+- ✓ Admin-managed incident categories with name, icon, color, and display ordering — v3.0
+- ✓ Dynamic incident type creation within categories with role-based access control and cloning — v3.0
+- ✓ Visual custom field builder with drag-and-drop ordering, 8 field types, dropdown options editor — v3.0
+- ✓ Schema-driven dynamic incident form replacing hardcoded Vue components — v3.0
+- ✓ Unified incident listing with dynamic columns, database-driven sidebar navigation — v3.0
+- ✓ Dashboard analytics, report exports, and ticketing adapted to unified Incident model — v3.0
+- ✓ Legacy code removal: 7 hardcoded models/controllers/exports replaced by dynamic system — v3.0
 
 ### Active
 
-#### Current Milestone: v3.0 Dynamic Incident Types & Categories
-
-**Goal:** Replace the 7 hardcoded incident types with a dynamic, admin-configurable system — categories, custom field builder, data migration, and ticketing integration.
-
-**Target features:**
-- Admin-managed incident categories (grouping incident types)
-- Dynamic incident type creation within categories
-- Common shared fields (date, location, description, photos) for all types
-- Custom field builder per type (text, number, dropdown, date, checkbox, file upload)
-- Migration of existing 7 hardcoded types and historical data into the dynamic system
-- Ticketing integration for dynamically created incident types
+(No active requirements — define with `/gsd:new-milestone`)
 
 ### Out of Scope
 
@@ -74,10 +71,15 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 - Auto-assignment routing rules — manual assignment faster at 14-operator scale
 - Public complaint submission form — intake stays operator-driven
 - Citizen account creation — anonymous tracking via number sufficient
+- Full layout/form builder (drag sections, columns, tabs) — field list with ordering sufficient for government use
+- Calculated/formula fields — mini-DSL complexity not justified at 14-operator scale
+- Per-type ticket lifecycles — forward-only lifecycle is governance decision, not type-level config
+- Field versioning/schema history — append-only field changes sufficient
+- Conditional field visibility — potential future enhancement (FIELD-06)
 
 ## Context
 
-- **Current state:** v2.0 shipped (2026-03-17). ~48,000 LOC (25K PHP, 21K Vue, 2K TypeScript). Full CCTV-MES system with all 7 modules + incident ticketing & processing. 20 phases completed across 2 milestones.
+- **Current state:** v3.0 shipped (2026-03-19). ~49,300 LOC (23K PHP, 18K Vue, 8K TypeScript). Full CCTV-MES system with dynamic incident types, admin field builder, unified data model, ticketing, and SMS notifications. 28 phases completed across 3 milestones.
 - **Users:** CCTV Division Head (admin), 14+ CCTV Operators (primary users), CTPMO Enforcers (field users on mobile), LGU Administrative Officials (viewers), City IT Department (maintainers), Reporters (public tracking portal).
 - **Tech stack:** Laravel 12, Vue 3 (Composition API), Inertia.js 2, MySQL 8, Tailwind CSS v4, TanStack Table, Chart.js, PhpSpreadsheet, DomPDF, spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-medialibrary, Semaphore SMS API.
 - **Deployment target:** Ubuntu 22.04 LTS, Nginx, PHP 8.4+, MySQL 8.0+, accessed at `cctv.navotas.gov.ph`.
@@ -116,6 +118,12 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 | Queued SMS sends | Non-blocking via Laravel jobs, 3 retries with backoff | ✓ Good — operator not blocked by API latency |
 | Public portal matches login design | Dark branded aesthetic consistent across public-facing pages | ✓ Good — professional government identity |
 | Rate-limited tracking lookup | 10/min per IP + generic error messages prevent enumeration | ✓ Good — defense-in-depth |
+| Unified incidents table with JSON custom_fields | Single table + JSON vs separate tables per type — simpler queries, no schema changes for new types | ✓ Good — 7 tables → 1, extensible |
+| field_schema JSON for field definitions | Schema stored as JSON on IncidentType model — no separate fields table, simpler CRUD | ✓ Good — field builder reads/writes one column |
+| 8 field types (text, textarea, number, select, combobox, date, checkbox, photo) | Covers all existing fields plus common future needs; combobox allows free-text or restricted | ✓ Good — all 7 legacy types expressible |
+| auto_fill_enforcer flag in field_schema | Per-field flag instead of per-type — more flexible, enforcer name pre-populates only marked fields | ✓ Good — granular control |
+| Delete migration command after TDD | Command imports old models that were also deleted; pre-launch system has no production data | ⚠️ Revisit — need recreation if production data exists |
+| Edit button removed then re-added | Phase 28 removed edit (no route), then user re-added complete edit flow as post-milestone work | ✓ Good — edit now properly wired |
 
 ---
-*Last updated: 2026-03-18 after v3.0 milestone start*
+*Last updated: 2026-03-19 after v3.0 milestone*
