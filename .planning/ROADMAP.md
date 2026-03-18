@@ -51,7 +51,7 @@
 - [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
 - [x] **Phase 26: Service Layer Adaptation** (3 plans) - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model (completed 2026-03-18)
 - [x] **Phase 27: Data Migration & Cleanup** (2 plans) - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code (completed 2026-03-18)
-- [ ] **Phase 28: v3.0 Polish & Fixes** - Fix Edit button 404, TypeScript type gaps, auto_fill_enforcer preservation, dead code removal, Wayfinder regeneration, pre-existing test fixes
+- [ ] **Phase 28: v3.0 Polish & Fixes** (2 plans) - Fix Edit button 404, TypeScript type gaps, auto_fill_enforcer preservation, dead code removal, Wayfinder regeneration, pre-existing test fixes
 
 ## Phase Details
 
@@ -158,6 +158,10 @@ Plans:
 **Goal**: All integration gaps and tech debt identified by the v3.0 milestone audit are resolved
 **Depends on**: Phase 27
 **Gap Closure:** Closes gaps INT-01, INT-02, INT-03 + tech debt from audit
+**Plans:** 2 plans
+Plans:
+- [ ] 28-01-PLAN.md -- Fix INT-01 (Edit button removal), INT-02 (ticket_info.id type), INT-03 (auto_fill_enforcer preservation), dead code + stale Wayfinder cleanup
+- [ ] 28-02-PLAN.md -- Fix AuditLogTest morph alias assertions, phpunit.xml memory limit, full suite verification
 **Success Criteria** (what must be TRUE):
   1. Edit Incident button either navigates to a working edit page or is removed/hidden (no 404)
   2. `ticket_info` TypeScript type includes `id` field matching backend data
@@ -166,7 +170,6 @@ Plans:
   5. Dead `enforcerNames` prop computation and `create-dynamic-incident` gate are removed
   6. AuditLogTest and ReportExportTest pre-existing failures are fixed
   7. Full test suite passes with 0 failures
-**Plans**: TBD
 
 ## Progress
 
@@ -184,9 +187,9 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
 | 27. Data Migration & Cleanup | 2/2 | Complete    | 2026-03-18 | - |
-| 28. v3.0 Polish & Fixes | v3.0 | 0/? | Not started | - |
+| 28. v3.0 Polish & Fixes | v3.0 | 0/2 | Planned | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-19 after Phase 27-01 execution*
+*Last updated: 2026-03-19 after Phase 28 planning*
