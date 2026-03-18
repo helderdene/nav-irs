@@ -168,7 +168,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
-| 27. Data Migration & Cleanup | 2/2 | Complete   | 2026-03-18 | - |
+| 27. Data Migration & Cleanup | 2/2 | Complete    | 2026-03-18 | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
