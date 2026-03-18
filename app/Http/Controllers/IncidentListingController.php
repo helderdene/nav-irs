@@ -7,6 +7,7 @@ use App\Models\Barangay;
 use App\Models\Incident;
 use App\Models\IncidentType;
 use App\Models\Operator;
+use App\Services\TicketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,7 @@ class IncidentListingController extends Controller
             }
 
             $incident->photo_urls = $photoUrls;
-            $incident->ticket_info = $incident->tickets()->latest()->first(['tracking_number', 'status', 'department_id']);
+            $incident->ticket_info = $incident->tickets()->latest()->first(['id', 'tracking_number', 'status', 'department_id']);
 
             return $incident;
         });
@@ -102,6 +103,22 @@ class IncidentListingController extends Controller
             ...$incident->toArray(),
             'photo_urls' => $photoUrls,
         ]);
+    }
+
+    public function createTicket(Request $request, Incident $incident, TicketService $ticketService): RedirectResponse
+    {
+        abort_unless($request->user()->hasRole('admin'), 403);
+        abort_if($incident->tickets()->exists(), 409, 'Incident already has a ticket.');
+
+        $validated = $request->validate([
+            'source_type' => ['required', 'string', 'in:cctv,public,responder,barangay'],
+            'reporter_name' => ['nullable', 'string', 'max:255'],
+            'reporter_phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $ticket = $ticketService->create($incident, $validated, $request->user());
+
+        return redirect()->route('tickets.show', $ticket)->with('success', "Ticket {$ticket->tracking_number} created.");
     }
 
     public function destroy(Request $request, Incident $incident): RedirectResponse

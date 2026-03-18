@@ -381,8 +381,39 @@ function confirmDelete(): void {
 const lightboxOpen = ref(false);
 const lightboxUrl = ref('');
 
-function createTicket(incident: IncidentRow): void {
-    router.visit('/tickets/create?incident_id=' + incident.id);
+// Create Ticket dialog state
+const ticketDialogOpen = ref(false);
+const ticketSourceType = ref('cctv');
+const ticketReporterName = ref('');
+const ticketReporterPhone = ref('');
+const ticketIncidentId = ref<number | null>(null);
+
+const sourceTypeOptions = [
+    { value: 'cctv', label: 'CCTV Monitoring' },
+    { value: 'public', label: 'Public Report' },
+    { value: 'responder', label: 'Responder Report' },
+    { value: 'barangay', label: 'Barangay Report' },
+];
+
+function openTicketDialog(incident: IncidentRow): void {
+    ticketIncidentId.value = incident.id;
+    ticketSourceType.value = 'cctv';
+    ticketReporterName.value = '';
+    ticketReporterPhone.value = '';
+    ticketDialogOpen.value = true;
+}
+
+function submitCreateTicket(): void {
+    if (!ticketIncidentId.value) return;
+    ticketDialogOpen.value = false;
+    viewModalOpen.value = false;
+    router.post(`/incidents/${ticketIncidentId.value}/create-ticket`, {
+        source_type: ticketSourceType.value,
+        reporter_name: ticketReporterName.value || null,
+        reporter_phone: ticketReporterPhone.value || null,
+    }, {
+        preserveScroll: true,
+    });
 }
 
 function openLightbox(url: string): void {
@@ -698,7 +729,7 @@ function openLightbox(url: string): void {
                                     :href="
                                         '/tickets/' +
                                         selectedIncident.ticket_info
-                                            .tracking_number
+                                            .id
                                     "
                                     >View Ticket</Link
                                 >
@@ -715,7 +746,7 @@ function openLightbox(url: string): void {
                         v-if="selectedIncident && !selectedIncident.ticket_info && isAdmin"
                         variant="outline"
                         size="sm"
-                        @click="createTicket(selectedIncident!)"
+                        @click="openTicketDialog(selectedIncident!)"
                     >
                         <Ticket class="mr-1.5 size-4" />
                         Create Ticket
@@ -756,6 +787,59 @@ function openLightbox(url: string): void {
                     alt="Full size photo"
                     class="max-h-[80vh] max-w-full rounded-lg object-contain"
                 />
+            </DialogContent>
+        </Dialog>
+
+        <!-- Create Ticket Dialog -->
+        <Dialog v-model:open="ticketDialogOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Create Ticket</DialogTitle>
+                    <DialogDescription>
+                        Create a trackable ticket for this incident.
+                    </DialogDescription>
+                </DialogHeader>
+                <div class="space-y-4 py-4">
+                    <div>
+                        <label for="ticket_source_type" class="text-sm font-medium">Source Type <span class="text-red-500">*</span></label>
+                        <select
+                            id="ticket_source_type"
+                            v-model="ticketSourceType"
+                            class="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                        >
+                            <option v-for="opt in sourceTypeOptions" :key="opt.value" :value="opt.value">
+                                {{ opt.label }}
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ticket_reporter_name" class="text-sm font-medium">Reporter Name</label>
+                        <input
+                            id="ticket_reporter_name"
+                            v-model="ticketReporterName"
+                            type="text"
+                            placeholder="Optional"
+                            class="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs placeholder:text-muted-foreground"
+                        />
+                    </div>
+                    <div>
+                        <label for="ticket_reporter_phone" class="text-sm font-medium">Reporter Phone</label>
+                        <input
+                            id="ticket_reporter_phone"
+                            v-model="ticketReporterPhone"
+                            type="text"
+                            placeholder="Optional"
+                            class="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs placeholder:text-muted-foreground"
+                        />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" size="sm" @click="ticketDialogOpen = false">Cancel</Button>
+                    <Button size="sm" @click="submitCreateTicket">
+                        <Ticket class="mr-1.5 size-4" />
+                        Create Ticket
+                    </Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
 

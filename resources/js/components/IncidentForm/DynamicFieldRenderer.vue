@@ -82,6 +82,7 @@ const mappedOptions = computed(() =>
         :label="field.label"
         :required="field.required"
         :options="field.options ?? []"
+        :allow-custom="field.allow_custom ?? false"
         :model-value="(modelValue as string) ?? ''"
         :error="error"
         @update:model-value="$emit('update:modelValue', $event)"

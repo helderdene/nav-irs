@@ -64,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dynamic incident listing routes (must come after /incidents/create to avoid slug conflict)
     Route::get('incidents/{incidentType:slug}/{incident}', [IncidentListingController::class, 'show'])->name('incidents.listing.show');
     Route::get('incidents/{incidentType:slug}', [IncidentListingController::class, 'index'])->name('incidents.listing');
+    Route::post('incidents/{incident}/create-ticket', [IncidentListingController::class, 'createTicket'])->name('incidents.create-ticket')->middleware('role:admin');
     Route::delete('incidents/{incident}', [IncidentListingController::class, 'destroy'])->name('incidents.destroy')->middleware('role:admin');
     Route::middleware(['role:admin|operator|viewer'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
