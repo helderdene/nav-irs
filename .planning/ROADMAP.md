@@ -158,7 +158,7 @@ Plans:
 **Goal**: All integration gaps and tech debt identified by the v3.0 milestone audit are resolved
 **Depends on**: Phase 27
 **Gap Closure:** Closes gaps INT-01, INT-02, INT-03 + tech debt from audit
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 28-01-PLAN.md -- Fix INT-01 (Edit button removal), INT-02 (ticket_info.id type), INT-03 (auto_fill_enforcer preservation), dead code + stale Wayfinder cleanup
 - [ ] 28-02-PLAN.md -- Fix AuditLogTest morph alias assertions, phpunit.xml memory limit, full suite verification
@@ -187,7 +187,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
 | 27. Data Migration & Cleanup | 2/2 | Complete    | 2026-03-18 | - |
-| 28. v3.0 Polish & Fixes | v3.0 | 0/2 | Planned | - |
+| 28. v3.0 Polish & Fixes | 1/2 | In Progress|  | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
