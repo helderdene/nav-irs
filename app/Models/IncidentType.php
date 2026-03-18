@@ -52,7 +52,16 @@ class IncidentType extends Model
     {
         static::creating(function (IncidentType $type) {
             if (empty($type->slug)) {
-                $type->slug = Str::slug($type->name);
+                $baseSlug = Str::slug($type->name);
+                $slug = $baseSlug;
+                $counter = 2;
+
+                while (IncidentType::withTrashed()->where('slug', $slug)->exists()) {
+                    $slug = "{$baseSlug}-{$counter}";
+                    $counter++;
+                }
+
+                $type->slug = $slug;
             }
         });
     }

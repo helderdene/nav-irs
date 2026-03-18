@@ -42,6 +42,41 @@ export interface AdminDepartment {
     created_at: string;
 }
 
+export interface AdminIncidentCategory {
+    id: number;
+    name: string;
+    icon: string;
+    color: string;
+    sort_order: number;
+    incident_types: AdminIncidentType[];
+}
+
+export interface AdminIncidentType {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    icon: string;
+    incident_category_id: number;
+    sort_order: number;
+    is_active: boolean;
+    allowed_roles: string[];
+    field_schema: FieldSchemaEntry[];
+    doc_number_suffix: string | null;
+    doc_number_module: string | null;
+}
+
+export interface FieldSchemaEntry {
+    key: string;
+    type: string;
+    label: string;
+    required: boolean;
+    sort_order: number;
+    options?: string[];
+    allow_custom?: boolean;
+    placeholder?: string;
+}
+
 export interface AuditLogEntry {
     id: number;
     log_name: string;

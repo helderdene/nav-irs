@@ -72,7 +72,7 @@ Plans:
 **Goal**: Admin users can fully manage incident categories and types through the web interface
 **Depends on**: Phase 21
 **Requirements**: CAT-01, CAT-02, CAT-03, TYPE-01, TYPE-02, TYPE-03, TYPE-04, TYPE-05
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 Plans:
 - [ ] 22-01-PLAN.md -- Backend controllers, FormRequests, routes, and Pest tests for category and type CRUD
 - [ ] 22-02-PLAN.md -- Shared components: IconPicker, ColorPicker, DynamicIcon, dependency installation
@@ -147,7 +147,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
-| 22. Category & Type Admin | v3.0 | 0/3 | Planned | - |
+| 22. Category & Type Admin | 1/3 | In Progress|  | - |
 | 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |

@@ -105,6 +105,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('admin/departments/{department}', [Admin\DepartmentController::class, 'update'])->name('admin.departments.update');
 
         Route::get('admin/audit-log', [Admin\AuditLogController::class, 'index'])->name('admin.audit-log.index');
+
+        // Incident category routes
+        Route::get('admin/incident-types', [Admin\IncidentCategoryController::class, 'index'])->name('admin.incident-types.index');
+        Route::post('admin/categories', [Admin\IncidentCategoryController::class, 'store'])->name('admin.categories.store');
+        Route::patch('admin/categories/reorder', [Admin\IncidentCategoryController::class, 'reorder'])->name('admin.categories.reorder');
+        Route::put('admin/categories/{category}', [Admin\IncidentCategoryController::class, 'update'])->name('admin.categories.update');
+        Route::delete('admin/categories/{category}', [Admin\IncidentCategoryController::class, 'destroy'])->name('admin.categories.destroy');
+
+        // Incident type routes
+        Route::post('admin/incident-types', [Admin\IncidentTypeController::class, 'store'])->name('admin.incident-types.store');
+        Route::patch('admin/incident-types/reorder', [Admin\IncidentTypeController::class, 'reorder'])->name('admin.incident-types.reorder');
+        Route::put('admin/incident-types/{incidentType}', [Admin\IncidentTypeController::class, 'update'])->name('admin.incident-types.update');
+        Route::patch('admin/incident-types/{incidentType}/toggle-active', [Admin\IncidentTypeController::class, 'toggleActive'])->name('admin.incident-types.toggle-active');
+        Route::post('admin/incident-types/{incidentType}/clone', [Admin\IncidentTypeController::class, 'clone'])->name('admin.incident-types.clone');
     });
 });
 

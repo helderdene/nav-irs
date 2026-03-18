@@ -9,13 +9,13 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 
 ### Category Management
 
-- [ ] **CAT-01**: Admin can create incident categories with name, description, icon, and color
+- [x] **CAT-01**: Admin can create incident categories with name, description, icon, and color
 - [ ] **CAT-02**: Admin can edit and delete incident categories
 - [ ] **CAT-03**: Admin can set display order of categories in sidebar and type selector
 
 ### Incident Type Management
 
-- [ ] **TYPE-01**: Admin can create incident types within a category with name, description, and icon
+- [x] **TYPE-01**: Admin can create incident types within a category with name, description, and icon
 - [ ] **TYPE-02**: Admin can edit incident type details and reassign to different category
 - [ ] **TYPE-03**: Admin can deactivate/reactivate incident types (soft-disable preserves history)
 - [ ] **TYPE-04**: Admin can configure which roles can see and create each incident type
@@ -84,10 +84,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CAT-01 | Phase 22 | Pending |
+| CAT-01 | Phase 22 | Complete |
 | CAT-02 | Phase 22 | Pending |
 | CAT-03 | Phase 22 | Pending |
-| TYPE-01 | Phase 22 | Pending |
+| TYPE-01 | Phase 22 | Complete |
 | TYPE-02 | Phase 22 | Pending |
 | TYPE-03 | Phase 22 | Pending |
 | TYPE-04 | Phase 22 | Pending |
