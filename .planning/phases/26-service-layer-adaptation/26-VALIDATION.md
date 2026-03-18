@@ -38,21 +38,25 @@ created: 2026-03-18
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 26-01-01 | 01 | 1 | SVC-01 | feature | `php artisan test --compact --filter=DashboardTest` | ❌ W0 | ⬜ pending |
-| 26-01-02 | 01 | 1 | SVC-01 | feature | `php artisan test --compact --filter=DashboardTest` | ❌ W0 | ⬜ pending |
-| 26-02-01 | 02 | 1 | SVC-02 | feature | `php artisan test --compact --filter=ReportExportTest` | ❌ W0 | ⬜ pending |
-| 26-02-02 | 02 | 1 | SVC-02 | feature | `php artisan test --compact --filter=ReportExportTest` | ❌ W0 | ⬜ pending |
-| 26-03-01 | 03 | 2 | SVC-03 | feature | `php artisan test --compact --filter=TicketTest` | ❌ W0 | ⬜ pending |
+| 26-01-01 | 01 | 1 | SVC-01 | feature | `php artisan test --compact --filter=DynamicDashboardTest` | create | pending |
+| 26-01-02 | 01 | 1 | SVC-01 | build | `npm run build` | n/a | pending |
+| 26-02-01 | 02 | 1 | SVC-02 | feature | `php artisan test --compact --filter=DynamicReportExportTest` | create | pending |
+| 26-02-02 | 02 | 1 | SVC-02 | build | `npm run build` | n/a | pending |
+| 26-03-01 | 03 | 2 | SVC-03 | feature | `php artisan test --compact --filter=DynamicTicketTest && php artisan test --compact --filter=TicketControllerTest && php artisan test --compact --filter=TicketServiceTest` | create + update | pending |
+| 26-03-02 | 03 | 2 | SVC-03 | build | `npm run build` | n/a | pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: pending / green / red / flaky*
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] Update existing `tests/Feature/DashboardTest.php` — rewrite to test unified Incident queries
-- [ ] Update existing `tests/Feature/ReportExportTest.php` — rewrite to test dynamic exports
-- [ ] Update existing `tests/Feature/TicketTest.php` — add tests for dynamic type ticket creation
+- [ ] Update existing `tests/Feature/DashboardTest.php` — rewrite to test unified Incident queries (Plan 26-01 Task 1 step 5)
+- [ ] Update existing `tests/Feature/DashboardTicketTest.php` — update for dynamic type labels (Plan 26-01 Task 1 step 5)
+- [ ] Update existing `tests/Feature/ReportExportTest.php` — rewrite to test dynamic exports (Plan 26-02 Task 1 step 11)
+- [ ] Update existing `tests/Feature/ReportPageTest.php` — update for dynamic report page (Plan 26-02 Task 1 step 11)
+- [ ] Update existing `tests/Feature/TicketControllerTest.php` — update for dynamic type filtering (Plan 26-03 Task 1 step 5)
+- [ ] Update existing `tests/Feature/TicketServiceTest.php` — update for simplified syncIncidentStatus (Plan 26-03 Task 1 step 5)
 
 *Existing test infrastructure (Pest 4, PHPUnit 12) covers all framework needs.*
 
