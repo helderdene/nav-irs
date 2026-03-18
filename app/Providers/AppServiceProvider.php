@@ -61,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
             'ticket' => \App\Models\Ticket::class,
             'ticket_status_history' => \App\Models\TicketStatusHistory::class,
             'sms_log' => \App\Models\SmsLog::class,
+            'incident_category' => \App\Models\IncidentCategory::class,
+            'incident_type' => \App\Models\IncidentType::class,
+            'incident' => \App\Models\Incident::class,
         ]);
     }
 
