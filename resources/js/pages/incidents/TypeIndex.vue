@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import CardActionMenu from '@/components/CardActionMenu.vue';
@@ -379,19 +379,6 @@ function openLightbox(url: string): void {
 <template>
     <Head :title="incidentType.name" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <template #actions>
-            <Button v-if="!isViewer" as-child>
-                <Link
-                    :href="
-                        '/incidents/create?type=' + incidentType.slug
-                    "
-                >
-                    <Plus class="mr-1.5 size-4" />
-                    New {{ incidentType.name }}
-                </Link>
-            </Button>
-        </template>
-
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
             <FilterBar
                 :filters="filterConfigs"

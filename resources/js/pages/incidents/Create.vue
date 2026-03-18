@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import IncidentForm from '@/components/IncidentForm/IncidentForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -11,6 +12,15 @@ const props = defineProps<{
     barangays: { id: number; name: string }[];
     sourceTypeOptions: { value: string; label: string }[];
 }>();
+
+const page = usePage();
+const preselectedTypeSlug = computed(() => {
+    const url = page.url;
+    const qIdx = url.indexOf('?');
+    if (qIdx === -1) return null;
+    const params = new URLSearchParams(url.slice(qIdx));
+    return params.get('type') ?? null;
+});
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Log Incident', href: '/incidents/create' },
@@ -26,6 +36,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 :operators="props.operators"
                 :barangays="props.barangays"
                 :source-type-options="props.sourceTypeOptions"
+                :preselected-type-slug="preselectedTypeSlug"
             />
         </div>
     </AppLayout>

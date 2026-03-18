@@ -26,9 +26,12 @@ type Props = {
     operators: { id: number; name: string; team: string }[];
     barangays: { id: number; name: string }[];
     sourceTypeOptions: { value: string; label: string }[];
+    preselectedTypeSlug?: string | null;
 };
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    preselectedTypeSlug: null,
+});
 
 const page = usePage();
 const authUser = computed(
@@ -247,7 +250,23 @@ function handleDiscard(): void {
     router.visit('/');
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeydown));
+onMounted(() => {
+    window.addEventListener('keydown', handleKeydown);
+
+    if (props.preselectedTypeSlug) {
+        for (const cat of props.categories) {
+            const found = cat.incident_types.find(
+                (t) => t.slug === props.preselectedTypeSlug,
+            );
+            if (found) {
+                handleTypeSelect(found);
+                currentStep.value = 2;
+                maxCompletedStep.value = 1;
+                break;
+            }
+        }
+    }
+});
 onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
