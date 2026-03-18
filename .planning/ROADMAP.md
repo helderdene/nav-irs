@@ -151,7 +151,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
-| 23. Custom Field Builder | 2/2 | Complete | 2026-03-18 | - |
+| 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
