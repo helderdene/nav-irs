@@ -83,6 +83,7 @@ const fieldForm = reactive({
     required: false,
     options: [] as string[],
     allow_custom: false,
+    auto_fill_enforcer: false,
 });
 
 // Sync local state from props after successful PATCH
@@ -146,6 +147,7 @@ function openAddDialog(): void {
         required: false,
         options: [],
         allow_custom: false,
+        auto_fill_enforcer: false,
     });
     dialogErrors.value = {};
     showFieldDialog.value = true;
@@ -160,6 +162,7 @@ function openEditDialog(field: FieldSchemaEntry): void {
         required: field.required,
         options: field.options ? [...field.options] : [],
         allow_custom: field.allow_custom ?? false,
+        auto_fill_enforcer: field.auto_fill_enforcer ?? false,
     });
     dialogErrors.value = {};
     showFieldDialog.value = true;
@@ -215,6 +218,9 @@ function saveField(): void {
     }
     if (fieldForm.type === 'combobox') {
         fieldEntry.allow_custom = fieldForm.allow_custom;
+    }
+    if (fieldForm.auto_fill_enforcer) {
+        fieldEntry.auto_fill_enforcer = true;
     }
 
     let updatedSchema: FieldSchemaEntry[];

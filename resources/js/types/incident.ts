@@ -23,6 +23,7 @@ export interface IncidentRow {
     custom_fields: Record<string, unknown>;
     photo_urls: Record<string, string>;
     ticket_info: {
+        id: number;
         tracking_number: string;
         status: string;
         department_id: number | null;

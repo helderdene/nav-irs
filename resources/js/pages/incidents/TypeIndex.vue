@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Eye, Pencil, Ticket, Trash2 } from 'lucide-vue-next';
+import { Eye, Ticket, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import CardActionMenu from '@/components/CardActionMenu.vue';
@@ -31,28 +31,7 @@ const page = usePage();
 const authRoles = computed(
     () => (page.props.auth as { roles: string[] }).roles,
 );
-const authUser = computed(
-    () => page.props.auth.user as { id: number; operator_id: number | null },
-);
 const isAdmin = computed(() => authRoles.value.includes('admin'));
-const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
-const isViewer = computed(() => authRoles.value.includes('viewer'));
-
-function canEdit(record: { operator_id?: number | null }): boolean {
-    if (isViewer.value) {
-        return false;
-    }
-    if (isAdmin.value) {
-        return true;
-    }
-    if (isEnforcer.value) {
-        return false;
-    }
-    return (
-        authUser.value.operator_id !== null &&
-        authUser.value.operator_id === record.operator_id
-    );
-}
 
 function canDelete(): boolean {
     return isAdmin.value;
@@ -232,22 +211,6 @@ const columns = computed<ColumnDef<IncidentRow, unknown>[]>(() => {
                     h(Eye, { class: 'size-4' }),
                 ),
             ];
-            if (canEdit(incident)) {
-                buttons.push(
-                    h(
-                        'button',
-                        {
-                            class: 'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                            title: 'Edit incident',
-                            onClick: (e: Event) => {
-                                e.stopPropagation();
-                                navigateToEdit(incident);
-                            },
-                        },
-                        h(Pencil, { class: 'size-4' }),
-                    ),
-                );
-            }
             if (canDelete()) {
                 buttons.push(
                     h(
@@ -345,10 +308,6 @@ const selectedIncident = ref<IncidentRow | null>(null);
 function openViewModal(item: IncidentRow): void {
     selectedIncident.value = item;
     viewModalOpen.value = true;
-}
-
-function navigateToEdit(item: IncidentRow): void {
-    router.visit('/incidents/' + item.id + '/edit');
 }
 
 // Delete state
@@ -466,11 +425,7 @@ function openLightbox(url: string): void {
                                 </p>
                             </div>
                             <CardActionMenu
-                                :can-edit="canEdit(item as IncidentRow)"
                                 :can-delete="canDelete()"
-                                @edit="
-                                    navigateToEdit(item as IncidentRow)
-                                "
                                 @delete="
                                     openDeleteDialog(item as IncidentRow)
                                 "
@@ -750,18 +705,6 @@ function openLightbox(url: string): void {
                     >
                         <Ticket class="mr-1.5 size-4" />
                         Create Ticket
-                    </Button>
-                    <Button
-                        v-if="
-                            selectedIncident &&
-                            canEdit(selectedIncident)
-                        "
-                        variant="outline"
-                        size="sm"
-                        @click="navigateToEdit(selectedIncident!)"
-                    >
-                        <Pencil class="mr-1.5 size-4" />
-                        Edit
                     </Button>
                     <Button
                         v-if="canDelete()"

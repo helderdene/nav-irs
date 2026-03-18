@@ -74,6 +74,7 @@ export interface FieldSchemaEntry {
     sort_order: number;
     options?: string[];
     allow_custom?: boolean;
+    auto_fill_enforcer?: boolean;
     placeholder?: string;
 }
 
