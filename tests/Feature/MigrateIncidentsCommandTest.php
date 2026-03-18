@@ -112,7 +112,7 @@ it('migrates an Accident with correct custom_fields', function () {
         ->and($incident->date->toDateString())->toBe('2026-02-10')
         ->and($incident->notes)->toBe('Accident note')
         ->and($incident->custom_fields['party_type'])->toBe('Pedestrian')
-        ->and($incident->custom_fields['vehicles_involved'])->toBe(3)
+        ->and($incident->custom_fields['vehicles_involved'])->toBe('3')
         ->and($incident->custom_fields['ovr_number'])->toBe('OVR-1111');
 });
 
