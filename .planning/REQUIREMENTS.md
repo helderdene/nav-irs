@@ -32,9 +32,9 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 ### Dynamic Form
 
 - [ ] **FORM-01**: Incident form renders fields dynamically from type's field schema instead of hardcoded components
-- [ ] **FORM-02**: Server-side validation rules are generated dynamically from field schema definitions
+- [x] **FORM-02**: Server-side validation rules are generated dynamically from field schema definitions
 - [ ] **FORM-03**: Type selector displays categories and types from database with icons and colors
-- [ ] **FORM-04**: Photo upload slots are configurable per incident type via field schema
+- [x] **FORM-04**: Photo upload slots are configurable per incident type via field schema
 
 ### Dynamic Listing & Navigation
 
@@ -98,9 +98,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FIELD-04 | Phase 23 | Complete |
 | FIELD-05 | Phase 23 | Complete |
 | FORM-01 | Phase 24 | Pending |
-| FORM-02 | Phase 24 | Pending |
+| FORM-02 | Phase 24 | Complete |
 | FORM-03 | Phase 24 | Pending |
-| FORM-04 | Phase 24 | Pending |
+| FORM-04 | Phase 24 | Complete |
 | LIST-01 | Phase 25 | Pending |
 | LIST-02 | Phase 25 | Pending |
 | LIST-03 | Phase 25 | Pending |

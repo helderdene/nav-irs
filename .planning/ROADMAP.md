@@ -102,7 +102,7 @@ Plans:
 **Goal**: Operators create incidents using a form that renders dynamically from the type's field schema instead of hardcoded Vue components
 **Depends on**: Phase 23
 **Requirements**: FORM-01, FORM-02, FORM-03, FORM-04
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 24-01-PLAN.md -- Backend: DynamicIncidentService, StoreDynamicIncidentRequest, IncidentController update, gate, Pest tests
 - [ ] 24-02-PLAN.md -- Frontend: DynamicTypeSelector, DynamicFieldRenderer, DynamicFields, DynamicFormReview, IncidentForm rewrite, human verification
@@ -155,7 +155,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
-| 24. Dynamic Incident Form | v3.0 | 0/2 | Planned | - |
+| 24. Dynamic Incident Form | 1/2 | In Progress|  | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |

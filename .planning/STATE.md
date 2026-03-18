@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
-status: completed
-stopped_at: Phase 24 plans verified
-last_updated: "2026-03-18T12:06:44.437Z"
-last_activity: 2026-03-18 -- Phase 23 plan 02 complete (field builder frontend UI, 19-step human verification passed)
+status: executing
+stopped_at: Completed 24-01-PLAN.md
+last_updated: "2026-03-18T12:15:08.836Z"
+last_activity: 2026-03-18 -- Phase 24 plan 01 complete (dynamic incident backend API with TDD, 14 tests)
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 9
-  completed_plans: 7
-  percent: 100
+  completed_plans: 8
+  percent: 89
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 23 complete -- Custom Field Builder done, next: Phase 24 Dynamic Incident Form
+**Current focus:** v3.0 Phase 24 in progress -- Dynamic Incident Form backend done, next: Plan 02 frontend
 
 ## Current Position
 
-Phase: 23 of 27 (Custom Field Builder)
-Plan: 2 of 2
-Status: Phase complete
-Last activity: 2026-03-18 -- Phase 23 plan 02 complete (field builder frontend UI, 19-step human verification passed)
+Phase: 24 of 27 (Dynamic Incident Form)
+Plan: 1 of 2
+Status: In progress
+Last activity: 2026-03-18 -- Phase 24 plan 01 complete (dynamic incident backend API with TDD, 14 tests)
 
-Progress: [##########] 100%
+Progress: [=========.] 89%
 
 ## Performance Metrics
 
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - [Phase 23-02]: reactive() for dialog form state instead of useForm -- client-side validation only, no server round-trip for field dialog
 - [Phase 23-02]: Static fieldTypeBadgeClasses map for Tailwind v4 JIT compatibility (same pattern as Phase 22 ColorPicker)
 - [Phase 23-02]: type=button on Configure Fields button to prevent form submission inside slide-over form element
+- [Phase 24-01]: Dynamic validation built from field_schema match expression mapping 8 field types to Laravel rules
+- [Phase 24-01]: Photos keyed as photos.{field_key} in validation, stored via Spatie MediaLibrary with slot custom property
+- [Phase 24-01]: Authorization via FormRequest authorize() checking IncidentType.allowed_roles intersection with user roles
 
 ### Pending Todos
 
@@ -86,15 +89,15 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 21 RESOLVED]: field_schema JSON format validated against ALL 7 existing types -- all pass FieldSchemaValidator
-- [Phase 24]: Spatie MediaLibrary registerMediaCollections() timing with dynamic collections needs verification
+- [Phase 24 RESOLVED]: Spatie MediaLibrary single 'photos' collection with slot custom property works for dynamic photo fields
 - [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 **v3.0:**
-- Plans completed: 7
-- Duration: 37min (cumulative)
+- Plans completed: 8
+- Duration: 42min (cumulative)
 
 ## Session Continuity
 
-Last session: 2026-03-18T12:06:44.421Z
-Stopped at: Phase 24 plans verified
-Resume file: .planning/phases/24-dynamic-incident-form/24-01-PLAN.md
+Last session: 2026-03-18T12:13:19Z
+Stopped at: Completed 24-01-PLAN.md
+Resume file: .planning/phases/24-dynamic-incident-form/24-02-PLAN.md
