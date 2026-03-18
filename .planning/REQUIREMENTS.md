@@ -23,11 +23,11 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 
 ### Custom Field Builder
 
-- [ ] **FIELD-01**: Admin can define custom fields per incident type (text, number, dropdown, date, checkbox, file upload)
-- [ ] **FIELD-02**: Admin can mark each custom field as required or optional
-- [ ] **FIELD-03**: Admin can set display order of custom fields within a type
-- [ ] **FIELD-04**: Admin can drag-and-drop to reorder custom fields visually
-- [ ] **FIELD-05**: Admin can define dropdown options for dropdown-type fields
+- [x] **FIELD-01**: Admin can define custom fields per incident type (text, number, dropdown, date, checkbox, file upload)
+- [x] **FIELD-02**: Admin can mark each custom field as required or optional
+- [x] **FIELD-03**: Admin can set display order of custom fields within a type
+- [x] **FIELD-04**: Admin can drag-and-drop to reorder custom fields visually
+- [x] **FIELD-05**: Admin can define dropdown options for dropdown-type fields
 
 ### Dynamic Form
 
@@ -92,11 +92,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TYPE-03 | Phase 22 | Complete |
 | TYPE-04 | Phase 22 | Complete |
 | TYPE-05 | Phase 22 | Complete |
-| FIELD-01 | Phase 23 | Pending |
-| FIELD-02 | Phase 23 | Pending |
-| FIELD-03 | Phase 23 | Pending |
-| FIELD-04 | Phase 23 | Pending |
-| FIELD-05 | Phase 23 | Pending |
+| FIELD-01 | Phase 23 | Complete |
+| FIELD-02 | Phase 23 | Complete |
+| FIELD-03 | Phase 23 | Complete |
+| FIELD-04 | Phase 23 | Complete |
+| FIELD-05 | Phase 23 | Complete |
 | FORM-01 | Phase 24 | Pending |
 | FORM-02 | Phase 24 | Pending |
 | FORM-03 | Phase 24 | Pending |
