@@ -4,7 +4,7 @@
 
 - v1.0 MVP - Phases 1-14 (shipped 2026-03-08)
 - v2.0 Incident Ticketing & Processing - Phases 15-20 (shipped 2026-03-17)
-- v3.0 Dynamic Incident Types & Categories - Phases 21-27 (in progress)
+- v3.0 Dynamic Incident Types & Categories - Phases 21-28 (in progress)
 
 ## Phases
 
@@ -51,6 +51,7 @@
 - [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
 - [x] **Phase 26: Service Layer Adaptation** (3 plans) - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model (completed 2026-03-18)
 - [x] **Phase 27: Data Migration & Cleanup** (2 plans) - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code (completed 2026-03-18)
+- [ ] **Phase 28: v3.0 Polish & Fixes** - Fix Edit button 404, TypeScript type gaps, auto_fill_enforcer preservation, dead code removal, Wayfinder regeneration, pre-existing test fixes
 
 ## Phase Details
 
@@ -153,10 +154,24 @@ Plans:
   3. All Spatie media records (photos) are transferred to the unified Incident model, and photos display correctly on migrated incident detail views
   4. Old incident models, controllers, Vue TypeField components, and module index pages are removed -- the codebase uses only the dynamic system
 
+### Phase 28: v3.0 Polish & Fixes
+**Goal**: All integration gaps and tech debt identified by the v3.0 milestone audit are resolved
+**Depends on**: Phase 27
+**Gap Closure:** Closes gaps INT-01, INT-02, INT-03 + tech debt from audit
+**Success Criteria** (what must be TRUE):
+  1. Edit Incident button either navigates to a working edit page or is removed/hidden (no 404)
+  2. `ticket_info` TypeScript type includes `id` field matching backend data
+  3. `auto_fill_enforcer` flag is preserved when admin saves field schema through the builder UI
+  4. Stale Wayfinder action files for deleted controllers are removed
+  5. Dead `enforcerNames` prop computation and `create-dynamic-incident` gate are removed
+  6. AuditLogTest and ReportExportTest pre-existing failures are fixed
+  7. Full test suite passes with 0 failures
+**Plans**: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
+Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -169,6 +184,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
 | 27. Data Migration & Cleanup | 2/2 | Complete    | 2026-03-18 | - |
+| 28. v3.0 Polish & Fixes | v3.0 | 0/? | Not started | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
