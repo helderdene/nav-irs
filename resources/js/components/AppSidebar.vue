@@ -6,6 +6,7 @@ import {
     Building2,
     FileText,
     LayoutGrid,
+    ListTree,
     MapPin,
     Plus,
     ScrollText,
@@ -134,6 +135,12 @@ const allSections: NavSection[] = [
                 title: 'Departments',
                 href: '/admin/departments',
                 icon: Building2,
+                permissions: ['admin'],
+            },
+            {
+                title: 'Incident Types',
+                href: '/admin/incident-types',
+                icon: ListTree,
                 permissions: ['admin'],
             },
             {
