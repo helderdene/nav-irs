@@ -48,9 +48,11 @@ Exceptions: Drag handle touch target uses 24px width for comfortable grip on fie
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Body | 14px (text-sm) | 400 (normal) | 1.43 (20px) | Field labels in rows, dialog body text, option values |
-| Label | 14px (text-sm) | 500 (medium) | 1.43 (20px) | Form labels in dialogs, section headers |
+| Label | 14px (text-sm) | 600 (semibold) | 1.43 (20px) | Form labels in dialogs, section headers |
 | Heading | 18px (text-lg) | 600 (semibold) | 1.33 (24px) | Page title (type name), dialog titles |
-| Caption | 12px (text-xs) | 500 (medium) | 1.33 (16px) | Type badges, required badges, option count, field key display |
+| Caption | 12px (text-xs) | 600 (semibold) | 1.33 (16px) | Type badges, required badges, option count, field key display |
+
+Declared weights: 2 (400 normal, 600 semibold). Label and Caption use semibold to maintain visual distinction from Body text at the same or smaller size.
 
 Font for field keys: IBM Plex Mono at 12px weight 400 -- matches existing field schema preview pattern from Phase 22 (`font-mono text-xs`).
 
@@ -138,11 +140,11 @@ No new shared UI components needed -- the page is composed entirely from existin
 | Edit dialog title | "Edit Field" |
 | Dialog save (add mode) | "Add Field" |
 | Dialog save (edit mode) | "Save Changes" |
-| Dialog cancel | "Cancel" |
+| Dialog cancel | "Discard Changes" |
 | Delete confirmation title | "Delete field?" |
 | Delete confirmation body | "Remove \"{Field Label}\" from this incident type? This cannot be undone." |
-| Delete confirmation button | "Delete" |
-| Delete cancel button | "Cancel" |
+| Delete confirmation button | "Delete Field" |
+| Delete cancel button | "Keep Field" |
 | Key field label | "Field Key" |
 | Key field locked hint | "Key cannot be changed after creation" |
 | Type change warning | "Changing field type may cause data loss for existing records." |
@@ -183,7 +185,7 @@ No new shared UI components needed -- the page is composed entirely from existin
 | Toggle required | Switch component, maps to `required: boolean` in schema |
 | Save (add) | Appends field to schema with next `sort_order`, PATCH full schema, toast "Field added", close dialog |
 | Save (edit) | Updates field in schema, PATCH full schema, toast "Field updated", close dialog |
-| Cancel | Close dialog, discard changes |
+| Discard changes | Close dialog, discard changes |
 
 ### Dropdown Options Editor
 
@@ -208,6 +210,10 @@ Follows Phase 22 precedent:
 ---
 
 ## Layout Contract
+
+### Focal Point
+
+The field list is the focal point of the page. The user's eye should land on the ordered list of field rows first, then move to the "+ Add Field" CTA in the page header. The field list container uses a `rounded-lg border` outline against the page background to draw attention, while the header area uses no border to create visual hierarchy.
 
 ### Page Structure
 
@@ -242,8 +248,8 @@ Single compact row, height 44px (touch-friendly):
 ```
 
 - Drag handle: `GripVertical` icon, `cursor-grab`, `text-muted-foreground`
-- Label: `text-sm font-medium`, truncate with `truncate` if too long
-- Type badge: Inline `<span>` with type-specific bg/text classes, `text-xs font-medium px-2 py-0.5 rounded-full`
+- Label: `text-sm font-semibold`, truncate with `truncate` if too long
+- Type badge: Inline `<span>` with type-specific bg/text classes, `text-xs font-semibold px-2 py-0.5 rounded-full`
 - Option count: `text-xs text-muted-foreground` after type badge, format: "N opts" (only for select/combobox)
 - Required badge: Same badge shape, red for required, gray for optional
 - Action buttons: `Button variant="ghost" size="icon-sm"` with `Pencil` and `Trash2` icons
@@ -278,7 +284,7 @@ Standard shadcn Dialog at `sm:max-w-lg` (matches existing ConfirmDialog/user dia
 | [x] Allow custom values (combobox only)|
 | --- (end transition) -----------------|
 |                                        |
-|              [Cancel]  [Add Field]     |
+|        [Discard Changes]  [Add Field]  |
 +----------------------------------------+
 ```
 
@@ -324,6 +330,9 @@ Centered vertically in the field list area:
 | Required indicator | Red asterisk on required labels (`*`) plus `aria-required="true"` on inputs |
 | Type badge | Include `aria-label` on type badges for screen readers (e.g., "Field type: select") |
 | Key locked state | `aria-disabled="true"` plus `disabled` attribute on key input in edit mode |
+| Edit icon button | `aria-label="Edit {Field Label}"` on each Pencil icon button (e.g., `aria-label="Edit Violation Type"`) |
+| Delete icon button | `aria-label="Delete {Field Label}"` on each Trash2 icon button (e.g., `aria-label="Delete Violation Type"`) |
+| Delete option icon button | `aria-label="Remove option {Option Value}"` on each option row delete button |
 
 ---
 
