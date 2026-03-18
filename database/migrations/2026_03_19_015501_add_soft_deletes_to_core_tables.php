@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Tables that need soft deletes.
+     * Tables that need soft deletes (core tables only, legacy tables removed).
      *
      * @var list<string>
      */
@@ -15,12 +15,6 @@ return new class extends Migration
         'users',
         'operators',
         'barangays',
-        'cctv_requests',
-        'violations',
-        'accidents',
-        'apprehensions',
-        'waste_disposals',
-        'electrical_incidents',
     ];
 
     /**

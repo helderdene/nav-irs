@@ -2,10 +2,10 @@
 
 use App\Enums\TicketStatus;
 use App\Models\Department;
+use App\Models\Incident;
 use App\Models\Ticket;
 use App\Models\TicketStatusHistory;
 use App\Models\User;
-use App\Models\Violation;
 use App\Services\TicketService;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
@@ -19,25 +19,25 @@ beforeEach(function () {
 // --- create() tests ---
 
 test('create() returns ticket with Open status and valid tracking number', function () {
-    $violation = Violation::factory()->create();
+    $incident = Incident::factory()->create();
 
-    $ticket = $this->service->create($violation, [
+    $ticket = $this->service->create($incident, [
         'source_type' => 'cctv',
     ], $this->user);
 
     expect($ticket)->toBeInstanceOf(Ticket::class)
         ->and($ticket->status)->toBe(TicketStatus::Open)
         ->and($ticket->tracking_number)->toMatch('/^NVT-[A-HJ-NP-Z2-9]{6}$/')
-        ->and($ticket->ticketable_id)->toBe($violation->id)
-        ->and($ticket->ticketable_type)->toBe('violation')
+        ->and($ticket->ticketable_id)->toBe($incident->id)
+        ->and($ticket->ticketable_type)->toBe('incident')
         ->and($ticket->source_type->value)->toBe('cctv')
         ->and($ticket->created_by)->toBe($this->user->id);
 });
 
 test('create() records initial status history with null from_status', function () {
-    $violation = Violation::factory()->create();
+    $incident = Incident::factory()->create();
 
-    $ticket = $this->service->create($violation, [
+    $ticket = $this->service->create($incident, [
         'source_type' => 'cctv',
     ], $this->user);
 
@@ -51,9 +51,9 @@ test('create() records initial status history with null from_status', function (
 });
 
 test('create() stores reporter info when provided', function () {
-    $violation = Violation::factory()->create();
+    $incident = Incident::factory()->create();
 
-    $ticket = $this->service->create($violation, [
+    $ticket = $this->service->create($incident, [
         'source_type' => 'public',
         'reporter_name' => 'Juan Dela Cruz',
         'reporter_phone' => '09171234567',

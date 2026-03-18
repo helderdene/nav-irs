@@ -1,10 +1,6 @@
 <?php
 
-use App\Enums\CctvRequestResult;
-use App\Enums\CctvRequestStatus;
 use App\Enums\TicketStatus;
-use App\Enums\ViolationOutcome;
-use App\Models\CctvRequest;
 use App\Models\Department;
 use App\Models\Incident;
 use App\Models\IncidentCategory;
@@ -12,7 +8,6 @@ use App\Models\IncidentType;
 use App\Models\SmsLog;
 use App\Models\Ticket;
 use App\Models\User;
-use App\Models\Violation;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -325,11 +320,11 @@ test('filters correctly scope results by incident_type slug', function () {
 
 // --- incident sync tests ---
 
-test('resolving a ticket appends note to linked Violation without changing outcome', function () {
-    $violation = Violation::factory()->create(['outcome' => ViolationOutcome::Pending, 'notes' => 'Original note']);
+test('resolving a ticket appends note to linked Incident without changing custom fields', function () {
+    $incident = Incident::factory()->create(['notes' => 'Original note']);
     $ticket = Ticket::factory()->inProgress()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
     ]);
 
     $this->actingAs($this->operator)->patch("/tickets/{$ticket->id}/transition", [
@@ -337,45 +332,24 @@ test('resolving a ticket appends note to linked Violation without changing outco
         'note' => 'Issue fixed',
     ]);
 
-    $violation->refresh();
-    expect($violation->outcome)->toBe(ViolationOutcome::Pending);
-    expect($violation->notes)->toContain('Original note');
-    expect($violation->notes)->toContain("Ticket {$ticket->tracking_number}");
-    expect($violation->notes)->toContain('Resolved');
+    $incident->refresh();
+    expect($incident->notes)->toContain('Original note');
+    expect($incident->notes)->toContain("Ticket {$ticket->tracking_number}");
+    expect($incident->notes)->toContain('Resolved');
 });
 
-test('resolving a ticket appends note to linked CctvRequest without changing status', function () {
-    $cctvRequest = CctvRequest::factory()->create(['status' => CctvRequestStatus::Approved, 'result' => CctvRequestResult::Pending, 'remarks' => null]);
-    $ticket = Ticket::factory()->inProgress()->create([
-        'ticketable_type' => 'cctv_request',
-        'ticketable_id' => $cctvRequest->id,
-    ]);
-
-    $this->actingAs($this->operator)->patch("/tickets/{$ticket->id}/transition", [
-        'status' => 'resolved',
-        'note' => 'Footage reviewed',
-    ]);
-
-    $cctvRequest->refresh();
-    expect($cctvRequest->status)->toBe(CctvRequestStatus::Approved);
-    expect($cctvRequest->result)->toBe(CctvRequestResult::Pending);
-    expect($cctvRequest->remarks)->toContain("Ticket {$ticket->tracking_number}");
-    expect($cctvRequest->remarks)->toContain('Resolved');
-});
-
-test('non-resolve transitions append note to incident without changing status', function () {
-    $violation = Violation::factory()->create(['outcome' => ViolationOutcome::Pending, 'notes' => null]);
+test('non-resolve transitions append note to incident', function () {
+    $incident = Incident::factory()->create(['notes' => null]);
     $ticket = Ticket::factory()->assigned()->create([
-        'ticketable_type' => 'violation',
-        'ticketable_id' => $violation->id,
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incident->id,
     ]);
 
     $this->actingAs($this->operator)->patch("/tickets/{$ticket->id}/transition", [
         'status' => 'in_progress',
     ]);
 
-    $violation->refresh();
-    expect($violation->outcome)->toBe(ViolationOutcome::Pending);
-    expect($violation->notes)->toContain("Ticket {$ticket->tracking_number}");
-    expect($violation->notes)->toContain('In Progress');
+    $incident->refresh();
+    expect($incident->notes)->toContain("Ticket {$ticket->tracking_number}");
+    expect($incident->notes)->toContain('In Progress');
 });
