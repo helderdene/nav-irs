@@ -48,7 +48,17 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 
 ### Active
 
-(None — next milestone requirements TBD)
+#### Current Milestone: v3.0 Dynamic Incident Types & Categories
+
+**Goal:** Replace the 7 hardcoded incident types with a dynamic, admin-configurable system — categories, custom field builder, data migration, and ticketing integration.
+
+**Target features:**
+- Admin-managed incident categories (grouping incident types)
+- Dynamic incident type creation within categories
+- Common shared fields (date, location, description, photos) for all types
+- Custom field builder per type (text, number, dropdown, date, checkbox, file upload)
+- Migration of existing 7 hardcoded types and historical data into the dynamic system
+- Ticketing integration for dynamically created incident types
 
 ### Out of Scope
 
@@ -108,4 +118,4 @@ CCTV operators can accurately log, track, and retrieve incident records across a
 | Rate-limited tracking lookup | 10/min per IP + generic error messages prevent enumeration | ✓ Good — defense-in-depth |
 
 ---
-*Last updated: 2026-03-17 after v2.0 milestone completion*
+*Last updated: 2026-03-18 after v3.0 milestone start*
