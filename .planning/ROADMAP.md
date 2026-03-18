@@ -58,7 +58,7 @@
 **Goal**: The data infrastructure exists for dynamic incident categories, types, and field schemas -- all 7 existing types are represented as dynamic type definitions
 **Depends on**: Nothing (first phase of v3.0)
 **Requirements**: MIG-04
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 21-01-PLAN.md -- Data models, migrations, factories, FieldSchemaValidator, DocumentNumberService extension
 - [ ] 21-02-PLAN.md -- IncidentTypeSeeder (3 categories + 7 types), comprehensive tests
@@ -142,7 +142,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 |-------|-----------|----------------|--------|-----------|
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
-| 21. Schema Foundation | v3.0 | 0/2 | Planning | - |
+| 21. Schema Foundation | 1/2 | In Progress|  | - |
 | 22. Category & Type Admin | v3.0 | 0/? | Not started | - |
 | 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |

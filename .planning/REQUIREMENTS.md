@@ -53,7 +53,7 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 - [ ] **MIG-01**: All historical data from 7 existing incident tables is migrated to unified incidents table
 - [ ] **MIG-02**: Ticket morph references are updated to point to unified Incident model
 - [ ] **MIG-03**: Spatie media records are transferred to unified Incident model preserving all photos
-- [ ] **MIG-04**: Existing 7 incident types are seeded as dynamic type definitions with correct field schemas
+- [x] **MIG-04**: Existing 7 incident types are seeded as dynamic type definitions with correct field schemas
 
 ## Future Requirements
 
@@ -110,7 +110,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MIG-01 | Phase 27 | Pending |
 | MIG-02 | Phase 27 | Pending |
 | MIG-03 | Phase 27 | Pending |
-| MIG-04 | Phase 21 | Pending |
+| MIG-04 | Phase 21 | Complete |
 
 **Coverage:**
 - v3.0 requirements: 27 total
