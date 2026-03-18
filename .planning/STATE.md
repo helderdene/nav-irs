@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Completed 22-01-PLAN.md
-last_updated: "2026-03-18T08:37:54.908Z"
-last_activity: 2026-03-18 -- Phase 22-02 complete (DynamicIcon, IconPicker, ColorPicker components)
+stopped_at: Checkpoint at 22-03-PLAN.md Task 3 (human-verify)
+last_updated: "2026-03-18T08:45:10.238Z"
+last_activity: 2026-03-18 -- Phase 22-01 complete (backend CRUD + 17 tests for categories and types)
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 80
 ---
 
@@ -65,6 +65,8 @@ Recent decisions affecting current work:
 - [Phase 22]: Static class array pattern for ColorPicker Tailwind v4 JIT compatibility
 - [Phase 22-01]: Default field_schema to empty array and is_active to true when creating incident types via API
 - [Phase 22-01]: Slug uniqueness uses withTrashed() to prevent conflicts with soft-deleted records
+- [Phase 22]: Static colorClasses map for Tailwind v4 JIT -- 12 colors with bg-50 and border-500 variants
+- [Phase 22]: ListTree icon for Incident Types sidebar nav to differentiate from Shield used by Apprehensions
 
 ### Pending Todos
 
@@ -87,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T08:37:54.906Z
-Stopped at: Completed 22-01-PLAN.md
+Last session: 2026-03-18T08:45:01.881Z
+Stopped at: Checkpoint at 22-03-PLAN.md Task 3 (human-verify)
 Resume file: None
