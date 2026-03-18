@@ -18,9 +18,9 @@ test('creating a model logs activity with user and action', function () {
 
     expect($activity)->not->toBeNull()
         ->and($activity->event)->toBe('created')
-        ->and($activity->causer_type)->toBe(User::class)
+        ->and($activity->causer_type)->toBe('user')
         ->and($activity->causer_id)->toBe($user->id)
-        ->and($activity->subject_type)->toBe(Barangay::class)
+        ->and($activity->subject_type)->toBe('barangay')
         ->and($activity->subject_id)->toBe($barangay->id);
 });
 
@@ -58,7 +58,7 @@ test('deleting a model logs activity', function () {
     $activity = Activity::all()->last();
 
     expect($activity->event)->toBe('deleted')
-        ->and($activity->subject_type)->toBe(Barangay::class);
+        ->and($activity->subject_type)->toBe('barangay');
 });
 
 test('activity log captures IP address from request', function () {
