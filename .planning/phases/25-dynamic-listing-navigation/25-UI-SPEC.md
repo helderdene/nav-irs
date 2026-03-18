@@ -51,7 +51,7 @@ Exceptions: Mobile card touch targets at 44px min-height (per WCAG 2.5.8). Filte
 |------|------|--------|-------------|------|-------|
 | Body | 13px | 400 (regular) | 1.5 | Outfit | Table cell text, modal field values, card body text |
 | Label | 11px | 600 (semibold) | 1.3 | Outfit | Table header text (uppercase, tracking 0.07em), filter labels, modal field labels |
-| Heading | 16px | 700 (bold) | 1.2 | Outfit | Page title (type name), modal title, section headings |
+| Heading | 16px | 600 (semibold) | 1.2 | Outfit | Page title (type name), modal title, section headings |
 | Mono | 13px | 600 (semibold) | 1.5 | IBM Plex Mono | Doc number display, badge counts, sidebar badge counts |
 
 Source: Existing DataTable uses `text-[13px]` for cells, `text-[11px] font-semibold uppercase tracking-[0.07em]` for headers. Sidebar group labels use `font-mono text-[0.59375rem]` (~9.5px). Badge counts use `font-mono text-xs`.
@@ -132,6 +132,8 @@ No new shared components needed. The dynamic column generation is inline logic w
 ## Layout Contract
 
 ### Page Structure: `/incidents/{slug}`
+
+Primary visual anchor: DataTable (occupies the full content width below the filter bar; all other elements -- filters above, pagination below, modals overlaid -- orient around this table as the focal point of the page).
 
 ```
 AppSidebarLayout
@@ -336,11 +338,12 @@ Filter bar hidden by default on mobile. Replaced with:
 | Primary CTA | "+ New [Type Name]" (e.g., "+ New Traffic Violation") |
 | Page title | "[Type Name]" (e.g., "Traffic Violations") -- uses plural from type name |
 | Empty state heading | "No records found" |
-| Empty state body | (icon: Inbox at size-8, muted-foreground opacity-50) -- matches existing DataTable empty state |
+| Empty state body | "Try adjusting your filters or create the first record for this type." |
+| Empty state icon | Inbox at size-8, muted-foreground opacity-50 |
 | Error state (network) | "Failed to load incidents. Please refresh the page." |
 | Delete confirmation title | "Delete Incident" |
 | Delete confirmation message | "Are you sure you want to delete this record? This action cannot be undone." |
-| Delete confirmation button | "Delete" (variant: destructive) |
+| Delete confirmation button | "Delete Incident" (variant: destructive) |
 | View modal title | "[Type Name] Details" (e.g., "Traffic Violation Details") |
 | View modal description | Doc number (e.g., "VIO-2026-0001") |
 | Filter search placeholder | "Search doc #, location..." |
