@@ -44,7 +44,7 @@
 
 **Milestone Goal:** Replace the 7 hardcoded incident types with an admin-configurable dynamic system -- categories, types, custom field builder, dynamic forms, and data migration.
 
-- [ ] **Phase 21: Schema Foundation** - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions
+- [ ] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions
 - [ ] **Phase 22: Category & Type Admin** - Admin CRUD pages for incident categories and incident types with role permissions and cloning
 - [ ] **Phase 23: Custom Field Builder** - Visual field builder UI for admin to define, order, and configure custom fields per incident type
 - [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
@@ -58,12 +58,15 @@
 **Goal**: The data infrastructure exists for dynamic incident categories, types, and field schemas -- all 7 existing types are represented as dynamic type definitions
 **Depends on**: Nothing (first phase of v3.0)
 **Requirements**: MIG-04
+**Plans:** 2 plans
+Plans:
+- [ ] 21-01-PLAN.md -- Data models, migrations, factories, FieldSchemaValidator, DocumentNumberService extension
+- [ ] 21-02-PLAN.md -- IncidentTypeSeeder (3 categories + 7 types), comprehensive tests
 **Success Criteria** (what must be TRUE):
   1. IncidentCategory, IncidentType, and Incident models exist with migrations and all relationships defined
   2. The field_schema JSON format is finalized and validated against all 7 existing incident types (each type's specific fields are expressible in the schema)
   3. Running the seeder creates all 7 existing incident types as dynamic IncidentType records with correct field schemas, categories, icons, and ordering
   4. The Incident model stores shared fields (date, time, location, barangay, operator) as columns and type-specific data in a custom_fields JSON column
-**Plans**: TBD
 
 ### Phase 22: Category & Type Admin
 **Goal**: Admin users can fully manage incident categories and types through the web interface
@@ -139,7 +142,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 |-------|-----------|----------------|--------|-----------|
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
-| 21. Schema Foundation | v3.0 | 0/? | Not started | - |
+| 21. Schema Foundation | v3.0 | 0/2 | Planning | - |
 | 22. Category & Type Admin | v3.0 | 0/? | Not started | - |
 | 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
@@ -150,4 +153,4 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after v3.0 roadmap creation*
+*Last updated: 2026-03-18 after Phase 21 planning*
