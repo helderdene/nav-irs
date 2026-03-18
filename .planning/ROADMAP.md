@@ -47,7 +47,7 @@
 - [x] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions (completed 2026-03-18)
 - [x] **Phase 22: Category & Type Admin** (3 plans) - Admin CRUD pages for incident categories and incident types with role permissions and cloning (completed 2026-03-18)
 - [x] **Phase 23: Custom Field Builder** (2 plans) - Visual field builder UI for admin to define, order, and configure custom fields per incident type (completed 2026-03-18)
-- [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
+- [ ] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
 - [ ] **Phase 25: Dynamic Listing & Navigation** - Unified incident listing with dynamic columns and database-driven sidebar navigation
 - [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
 - [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
@@ -102,12 +102,15 @@ Plans:
 **Goal**: Operators create incidents using a form that renders dynamically from the type's field schema instead of hardcoded Vue components
 **Depends on**: Phase 23
 **Requirements**: FORM-01, FORM-02, FORM-03, FORM-04
+**Plans:** 2 plans
+Plans:
+- [ ] 24-01-PLAN.md -- Backend: DynamicIncidentService, StoreDynamicIncidentRequest, IncidentController update, gate, Pest tests
+- [ ] 24-02-PLAN.md -- Frontend: DynamicTypeSelector, DynamicFieldRenderer, DynamicFields, DynamicFormReview, IncidentForm rewrite, human verification
 **Success Criteria** (what must be TRUE):
   1. The incident form renders input fields dynamically based on the selected type's field_schema -- no hardcoded TypeField components are used for field rendering
   2. Server-side validation rules are generated from field_schema definitions (required/optional, type constraints), and invalid submissions show appropriate error messages
   3. The type selector displays categories and types from the database with their configured icons and colors, respecting the admin-set display order
   4. Photo upload slots are configurable per incident type via field schema, and photos are attached correctly to the unified Incident model
-**Plans**: TBD
 
 ### Phase 25: Dynamic Listing & Navigation
 **Goal**: Operators can browse and filter incidents through dynamic listing pages and database-driven sidebar navigation
@@ -152,7 +155,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
-| 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
+| 24. Dynamic Incident Form | v3.0 | 0/2 | Planned | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
@@ -160,4 +163,4 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 23 planning*
+*Last updated: 2026-03-18 after Phase 24 planning*
