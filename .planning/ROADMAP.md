@@ -50,7 +50,7 @@
 - [x] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation (completed 2026-03-18)
 - [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
 - [x] **Phase 26: Service Layer Adaptation** (3 plans) - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model (completed 2026-03-18)
-- [ ] **Phase 27: Data Migration & Cleanup** (2 plans) - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
+- [x] **Phase 27: Data Migration & Cleanup** (2 plans) - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code (completed 2026-03-18)
 
 ## Phase Details
 
@@ -143,7 +143,7 @@ Plans:
 **Goal**: All historical incident data is migrated to the unified system and old hardcoded code is removed
 **Depends on**: Phase 26
 **Requirements**: MIG-01, MIG-02, MIG-03
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 27-01-PLAN.md -- Migration Artisan command (migrate:incidents) with dry-run, per-type filter, idempotency, ticket morph updates, media transfers, activity log migration, Pest tests
 - [ ] 27-02-PLAN.md -- Drop legacy tables migration, inline seeder constants, clean all PHP/Vue/route references, delete 60+ obsolete files, fix remaining tests
@@ -168,7 +168,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
-| 27. Data Migration & Cleanup | v3.0 | 1/2 | Executing | - |
+| 27. Data Migration & Cleanup | 2/2 | Complete   | 2026-03-18 | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
