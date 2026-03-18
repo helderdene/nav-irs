@@ -38,9 +38,9 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 
 ### Dynamic Listing & Navigation
 
-- [ ] **LIST-01**: Unified incident listing page shows dynamic columns based on selected type's field schema
-- [ ] **LIST-02**: Sidebar navigation dynamically renders categories and types from database
-- [ ] **LIST-03**: Incident listing supports filtering, sorting, and pagination on dynamic fields
+- [x] **LIST-01**: Unified incident listing page shows dynamic columns based on selected type's field schema
+- [x] **LIST-02**: Sidebar navigation dynamically renders categories and types from database
+- [x] **LIST-03**: Incident listing supports filtering, sorting, and pagination on dynamic fields
 
 ### Service Layer
 
@@ -101,9 +101,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FORM-02 | Phase 24 | Complete |
 | FORM-03 | Phase 24 | Complete |
 | FORM-04 | Phase 24 | Complete |
-| LIST-01 | Phase 25 | Pending |
-| LIST-02 | Phase 25 | Pending |
-| LIST-03 | Phase 25 | Pending |
+| LIST-01 | Phase 25 | Complete |
+| LIST-02 | Phase 25 | Complete |
+| LIST-03 | Phase 25 | Complete |
 | SVC-01 | Phase 26 | Pending |
 | SVC-02 | Phase 26 | Pending |
 | SVC-03 | Phase 26 | Pending |

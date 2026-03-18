@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Phase 25 UI-SPEC approved
-last_updated: "2026-03-18T13:25:34.267Z"
-last_activity: 2026-03-18 -- Phase 24 plan 01 complete (dynamic incident backend API with TDD, 14 tests)
+stopped_at: Completed 25-01-PLAN.md
+last_updated: "2026-03-18T14:08:27.549Z"
+last_activity: 2026-03-18 -- Phase 25 plan 01 complete (dynamic incident listing backend with TDD, 21 tests)
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
-  percent: 89
+  total_plans: 11
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 24 in progress -- Dynamic Incident Form backend done, next: Plan 02 frontend
+**Current focus:** v3.0 Phase 25 in progress -- Dynamic Listing backend done, next: Plan 02 frontend
 
 ## Current Position
 
-Phase: 24 of 27 (Dynamic Incident Form)
+Phase: 25 of 27 (Dynamic Listing & Navigation)
 Plan: 1 of 2
 Status: In progress
-Last activity: 2026-03-18 -- Phase 24 plan 01 complete (dynamic incident backend API with TDD, 14 tests)
+Last activity: 2026-03-18 -- Phase 25 plan 01 complete (dynamic incident listing backend with TDD, 21 tests)
 
-Progress: [=========.] 89%
+Progress: [=========.] 91%
 
 ## Performance Metrics
 
@@ -78,6 +78,9 @@ Recent decisions affecting current work:
 - [Phase 24-01]: Authorization via FormRequest authorize() checking IncidentType.allowed_roles intersection with user roles
 - [Phase 24]: Replicated SharedFields layout inline in IncidentForm.vue -- preserves backward compat for old form during transition
 - [Phase 24]: Doc number shows 'Auto-generated on submit' -- no pre-generation waste, server-side generation at submit time
+- [Phase 25-01]: CAST(custom_fields AS CHAR) LIKE for JSON text search -- acceptable at 14-operator scale
+- [Phase 25-01]: scopeFiltered on Incident model with 5 filter types (date_from, date_to, barangay_id, operator_id, search)
+- [Phase 25-01]: sidebarCategories + incidentCounts shared props in HandleInertiaRequests for dynamic sidebar
 
 ### Pending Todos
 
@@ -95,11 +98,15 @@ None yet.
 - [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 **v3.0:**
-- Plans completed: 8
-- Duration: 42min (cumulative)
+- Plans completed: 9
+- Duration: 48min (cumulative)
+
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| 25-01 | Backend infrastructure | 6min | 1 | 8 |
 
 ## Session Continuity
 
-Last session: 2026-03-18T13:25:34.255Z
-Stopped at: Phase 25 UI-SPEC approved
-Resume file: .planning/phases/25-dynamic-listing-navigation/25-UI-SPEC.md
+Last session: 2026-03-18T14:08:27Z
+Stopped at: Completed 25-01-PLAN.md
+Resume file: .planning/phases/25-dynamic-listing-navigation/25-02-PLAN.md

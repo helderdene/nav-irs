@@ -116,7 +116,7 @@ Plans:
 **Goal**: Operators can browse and filter incidents through dynamic listing pages and database-driven sidebar navigation
 **Depends on**: Phase 24
 **Requirements**: LIST-01, LIST-02, LIST-03
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 25-01-PLAN.md -- Backend: IncidentListingController, ListIncidentsRequest, Incident::scopeFiltered, routes, HandleInertiaRequests shared props, Pest tests
 - [ ] 25-02-PLAN.md -- Frontend: TypeIndex.vue dynamic listing page, AppSidebar dynamic categories, FloatingActionButton context-aware, human verification
@@ -159,7 +159,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
-| 25. Dynamic Listing & Navigation | v3.0 | 0/2 | Planned | - |
+| 25. Dynamic Listing & Navigation | 1/2 | In Progress|  | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
