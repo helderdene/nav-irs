@@ -14,6 +14,7 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/IncidentCategoryController';
 import {
     clone as cloneType,
+    fields as fieldsRoute,
     reorder as reorderTypes,
     store as storeType,
     toggleActive,
@@ -719,24 +720,16 @@ function toggleRole(role: string, checked: boolean): void {
                         No custom fields defined
                     </p>
 
-                    <!-- Configure Fields button (disabled placeholder) -->
-                    <TooltipProvider v-if="editingType">
-                        <Tooltip>
-                            <TooltipTrigger as-child>
-                                <Button
-                                    variant="outline"
-                                    disabled
-                                    class="w-full"
-                                >
-                                    <Settings class="mr-2 size-4" />
-                                    Configure Fields
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                Field builder coming in Phase 23
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
+                    <!-- Configure Fields button -->
+                    <Button
+                        v-if="editingType"
+                        variant="outline"
+                        class="w-full"
+                        @click="router.visit(fieldsRoute(editingType.id).url)"
+                    >
+                        <Settings class="mr-2 size-4" />
+                        Configure Fields
+                    </Button>
 
                     <SheetFooter>
                         <Button
