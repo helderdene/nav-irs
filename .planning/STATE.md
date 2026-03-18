@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: completed
-stopped_at: Phase 23 UI-SPEC approved
-last_updated: "2026-03-18T10:17:23.631Z"
+stopped_at: Phase 23 planned
+last_updated: "2026-03-18T10:42:08.397Z"
 last_activity: 2026-03-18 -- Phase 22 complete (admin tree page with CRUD, DnD, toggle, clone verified)
 progress:
   total_phases: 7
   completed_phases: 2
-  total_plans: 5
+  total_plans: 7
   completed_plans: 5
   percent: 86
 ---
@@ -91,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T10:17:23.619Z
-Stopped at: Phase 23 UI-SPEC approved
-Resume file: .planning/phases/23-custom-field-builder/23-UI-SPEC.md
+Last session: 2026-03-18T10:42:08.371Z
+Stopped at: Phase 23 planned
+Resume file: .planning/phases/23-custom-field-builder/23-01-PLAN.md
