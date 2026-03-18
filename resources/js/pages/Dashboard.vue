@@ -6,14 +6,12 @@ import BarangayTable from '@/components/dashboard/BarangayTable.vue';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.vue';
 import DepartmentPerformance from '@/components/dashboard/DepartmentPerformance.vue';
-import UnresolvedTickets from '@/components/dashboard/UnresolvedTickets.vue';
-import MonthlyRequestsChart from '@/components/dashboard/MonthlyRequestsChart.vue';
+import IncidentsByTypeChart from '@/components/dashboard/IncidentsByTypeChart.vue';
+import MonthlyTrendChart from '@/components/dashboard/MonthlyTrendChart.vue';
 import OperatorTable from '@/components/dashboard/OperatorTable.vue';
-import ResultBreakdownChart from '@/components/dashboard/ResultBreakdownChart.vue';
 import SummaryCards from '@/components/dashboard/SummaryCards.vue';
 import TicketSummaryCards from '@/components/dashboard/TicketSummaryCards.vue';
-import TopCaseTypesChart from '@/components/dashboard/TopCaseTypesChart.vue';
-import ViolationsByTypeChart from '@/components/dashboard/ViolationsByTypeChart.vue';
+import UnresolvedTickets from '@/components/dashboard/UnresolvedTickets.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
@@ -46,6 +44,8 @@ const breadcrumbs: BreadcrumbItem[] = [
                 :filters="filters"
                 :available-years="availableYears"
                 :barangays="barangays"
+                :incident-categories="incidentCategories"
+                :incident-types="incidentTypes"
             />
 
             <!-- Ticketing Section -->
@@ -63,34 +63,26 @@ const breadcrumbs: BreadcrumbItem[] = [
             <!-- Needs Resolution -->
             <UnresolvedTickets :data="needsResolution" />
 
-            <!-- Row 1: Module Summary Cards -->
-            <SummaryCards :module-counts="dashboardCounts" />
+            <!-- Row 1: Summary Cards -->
+            <SummaryCards :type-counts="typeCounts" />
 
-            <!-- Row 2: 70/30 grid -->
+            <!-- Row 2: 70/30 chart grid -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-[7fr_3fr]">
-                <MonthlyRequestsChart :data="monthlyRequests" />
-                <div class="flex flex-col gap-4">
-                    <ResultBreakdownChart
-                        :positive="resultBreakdown.positive"
-                        :negative="resultBreakdown.negative"
-                        :pending="resultBreakdown.pending"
-                    />
-                    <TopCaseTypesChart :data="topCaseTypes" />
-                </div>
+                <MonthlyTrendChart
+                    :data="monthlyTrend"
+                    :type-counts="typeCounts"
+                />
+                <IncidentsByTypeChart :data="incidentsByType" />
             </div>
 
             <!-- Row 3: 50/50 grid -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <ViolationsByTypeChart :data="violationsByType" />
+                <BarangayTable :data="barangayBreakdown" />
                 <OperatorTable :data="operatorPerformance" />
             </div>
 
-            <!-- Row 4: 50/50 grid -->
-            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <BarangayTable :data="barangayBreakdown" />
-                <ActivityFeed :data="recentActivity" />
-            </div>
-
+            <!-- Row 4: Activity Feed -->
+            <ActivityFeed :data="recentActivity" />
         </div>
     </AppLayout>
 </template>

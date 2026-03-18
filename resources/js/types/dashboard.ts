@@ -1,65 +1,54 @@
-export interface ModuleCount {
+export interface TypeCount {
+    id: number;
+    name: string;
+    icon: string;
+    color: string;
     count: number;
     trend: number;
 }
 
-export interface ModuleCounts {
-    cctvRequests: ModuleCount;
-    violations: ModuleCount;
-    apprehensions: ModuleCount;
-    accidents: ModuleCount;
-    wasteDisposals: ModuleCount;
-    electricalIncidents: ModuleCount;
-    total: ModuleCount;
+export interface MonthlyTrendData {
+    month: string;
+    counts_by_type: Record<number, number>;
 }
 
 export interface ChartDataPoint {
     label: string;
     count: number;
-}
-
-export interface ResultBreakdown {
-    positive: number;
-    negative: number;
-    pending: number;
+    color: string;
 }
 
 export interface BarangayRow {
     id: number;
     name: string;
-    cctv_requests_count: number;
-    violations_count: number;
-    accidents_count: number;
-    apprehensions_count: number;
-    waste_disposals_count: number;
-    electrical_incidents_count: number;
     total: number;
+    type_breakdown: { name: string; count: number }[];
 }
 
 export interface OperatorRow {
     id: number;
     name: string;
-    cctv_requests_count: number;
-    violations_count: number;
     total: number;
     last_active: string | null;
 }
 
 export interface ActivityItem {
     id: number;
-    module: string;
     event: string;
     description: string;
     causer_name: string;
     created_at: string;
-    subject_type: string;
-    subject_id: number;
+    type_name: string;
+    type_color: string;
+    type_slug: string;
 }
 
 export interface DashboardFilters {
     year: number;
     month: number | null;
     barangay_id: number | null;
+    incident_type_id: number | null;
+    incident_category_id: number | null;
 }
 
 export interface FilterOption {
@@ -86,11 +75,11 @@ export interface DashboardProps {
     filters: DashboardFilters;
     availableYears: number[];
     barangays: FilterOption[];
-    dashboardCounts: ModuleCounts;
-    monthlyRequests: number[];
-    resultBreakdown: ResultBreakdown;
-    topCaseTypes: ChartDataPoint[];
-    violationsByType: ChartDataPoint[];
+    incidentTypes: FilterOption[];
+    incidentCategories: FilterOption[];
+    typeCounts: TypeCount[];
+    monthlyTrend: MonthlyTrendData[];
+    incidentsByType: ChartDataPoint[];
     barangayBreakdown: BarangayRow[];
     operatorPerformance: OperatorRow[];
     recentActivity: ActivityItem[];

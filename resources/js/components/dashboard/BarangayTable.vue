@@ -29,36 +29,6 @@ const columns: ColumnDef<BarangayRow>[] = [
         enableSorting: true,
     },
     {
-        accessorKey: 'cctv_requests_count',
-        header: 'Requests',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'violations_count',
-        header: 'Violations',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'apprehensions_count',
-        header: 'Appreh.',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'accidents_count',
-        header: 'Accidents',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'waste_disposals_count',
-        header: 'Waste',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'electrical_incidents_count',
-        header: 'Electrical',
-        enableSorting: true,
-    },
-    {
         accessorKey: 'total',
         header: 'Total',
         enableSorting: true,
@@ -74,6 +44,21 @@ const columns: ColumnDef<BarangayRow>[] = [
                     }),
                 ]),
             ]);
+        },
+    },
+    {
+        id: 'top_types',
+        header: 'Top Types',
+        enableSorting: false,
+        cell: ({ row }) => {
+            const breakdown = row.original.type_breakdown;
+            if (!breakdown || breakdown.length === 0) {
+                return h('span', { class: 'text-muted-foreground' }, '-');
+            }
+            const text = breakdown
+                .map((b) => `${b.name} (${b.count})`)
+                .join(', ');
+            return h('span', { class: 'text-xs text-muted-foreground' }, text);
         },
     },
 ];

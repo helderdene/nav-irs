@@ -8,7 +8,7 @@ import {
 } from '@tanstack/vue-table';
 import { useTimeAgo } from '@vueuse/core';
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-vue-next';
-import { computed, h, ref } from 'vue';
+import { h, ref } from 'vue';
 
 import type { OperatorRow } from '@/types/dashboard';
 
@@ -27,11 +27,6 @@ const columns: ColumnDef<OperatorRow>[] = [
     {
         accessorKey: 'name',
         header: 'Operator',
-        enableSorting: true,
-    },
-    {
-        accessorKey: 'cctv_requests_count',
-        header: 'Requests Handled',
         enableSorting: true,
     },
     {

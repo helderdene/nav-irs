@@ -9,11 +9,15 @@ const props = defineProps<{
     filters: DashboardFilters;
     availableYears: number[];
     barangays: FilterOption[];
+    incidentCategories: FilterOption[];
+    incidentTypes: FilterOption[];
 }>();
 
 const year = ref(props.filters.year);
 const month = ref<number | null>(props.filters.month);
 const barangayId = ref<number | null>(props.filters.barangay_id);
+const incidentCategoryId = ref<number | null>(props.filters.incident_category_id);
+const incidentTypeId = ref<number | null>(props.filters.incident_type_id);
 
 const months = [
     'January',
@@ -41,13 +45,26 @@ function applyFilters(): void {
         params.barangay_id = barangayId.value;
     }
 
+    if (incidentCategoryId.value) {
+        params.incident_category_id = incidentCategoryId.value;
+    }
+
+    if (incidentTypeId.value) {
+        params.incident_type_id = incidentTypeId.value;
+    }
+
     router.get(dashboard(), params, {
         preserveState: true,
         preserveScroll: true,
     });
 }
 
-watch([year, month, barangayId], () => {
+// Reset type filter when category changes
+watch(incidentCategoryId, () => {
+    incidentTypeId.value = null;
+});
+
+watch([year, month, barangayId, incidentCategoryId, incidentTypeId], () => {
     applyFilters();
 });
 </script>
@@ -65,11 +82,7 @@ watch([year, month, barangayId], () => {
                 v-model.number="year"
                 class="h-8 rounded-md border border-input bg-muted/30 px-3 py-1.5 text-sm outline-none focus:border-cctv-blue2 focus:bg-white"
             >
-                <option
-                    v-for="y in availableYears"
-                    :key="y"
-                    :value="y"
-                >
+                <option v-for="y in availableYears" :key="y" :value="y">
                     {{ y }}
                 </option>
             </select>
@@ -105,12 +118,48 @@ watch([year, month, barangayId], () => {
                 class="h-8 rounded-md border border-input bg-muted/30 px-3 py-1.5 text-sm outline-none focus:border-cctv-blue2 focus:bg-white"
             >
                 <option :value="null">All Barangays</option>
-                <option
-                    v-for="b in barangays"
-                    :key="b.id"
-                    :value="b.id"
-                >
+                <option v-for="b in barangays" :key="b.id" :value="b.id">
                     {{ b.name }}
+                </option>
+            </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label
+                class="text-xs font-medium whitespace-nowrap text-muted-foreground"
+                >Category</label
+            >
+            <select
+                v-model="incidentCategoryId"
+                class="h-8 rounded-md border border-input bg-muted/30 px-3 py-1.5 text-sm outline-none focus:border-cctv-blue2 focus:bg-white"
+            >
+                <option :value="null">All Categories</option>
+                <option
+                    v-for="cat in incidentCategories"
+                    :key="cat.id"
+                    :value="cat.id"
+                >
+                    {{ cat.name }}
+                </option>
+            </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label
+                class="text-xs font-medium whitespace-nowrap text-muted-foreground"
+                >Incident Type</label
+            >
+            <select
+                v-model="incidentTypeId"
+                class="h-8 rounded-md border border-input bg-muted/30 px-3 py-1.5 text-sm outline-none focus:border-cctv-blue2 focus:bg-white"
+            >
+                <option :value="null">All Types</option>
+                <option
+                    v-for="t in incidentTypes"
+                    :key="t.id"
+                    :value="t.id"
+                >
+                    {{ t.name }}
                 </option>
             </select>
         </div>

@@ -1,87 +1,31 @@
 <script setup lang="ts">
-import {
-    AlertTriangle,
-    BarChart3,
-    Car,
-    Shield,
-    Trash2,
-    Video,
-    Zap,
-} from 'lucide-vue-next';
-import { computed, type Component } from 'vue';
+import { BarChart3 } from 'lucide-vue-next';
 
-import type { ModuleCount, ModuleCounts } from '@/types/dashboard';
+import DynamicIcon from '@/components/DynamicIcon.vue';
+import type { TypeCount } from '@/types/dashboard';
 
-const props = defineProps<{
-    moduleCounts: ModuleCounts;
+defineProps<{
+    typeCounts: TypeCount[];
 }>();
 
-interface CardConfig {
-    key: keyof ModuleCounts;
-    label: string;
-    icon: Component;
-    bgColor: string;
-    iconColor: string;
+const summaryCardColorClasses: Record<string, { bg: string; icon: string }> = {
+    red: { bg: 'bg-red-100', icon: 'text-red-600' },
+    orange: { bg: 'bg-orange-100', icon: 'text-orange-600' },
+    amber: { bg: 'bg-amber-100', icon: 'text-amber-600' },
+    yellow: { bg: 'bg-yellow-100', icon: 'text-yellow-600' },
+    green: { bg: 'bg-green-100', icon: 'text-green-600' },
+    emerald: { bg: 'bg-emerald-100', icon: 'text-emerald-600' },
+    sky: { bg: 'bg-sky-100', icon: 'text-sky-600' },
+    blue: { bg: 'bg-blue-100', icon: 'text-blue-600' },
+    purple: { bg: 'bg-purple-100', icon: 'text-purple-600' },
+    rose: { bg: 'bg-rose-100', icon: 'text-rose-600' },
+    slate: { bg: 'bg-slate-100', icon: 'text-slate-600' },
+    gray: { bg: 'bg-gray-100', icon: 'text-gray-600' },
+};
+
+function getColorClasses(color: string): { bg: string; icon: string } {
+    return summaryCardColorClasses[color] ?? summaryCardColorClasses.slate;
 }
-
-const cards: CardConfig[] = [
-    {
-        key: 'cctvRequests',
-        label: 'CCTV Requests',
-        icon: Video,
-        bgColor: 'bg-blue-100',
-        iconColor: 'text-blue-600',
-    },
-    {
-        key: 'violations',
-        label: 'Violations',
-        icon: AlertTriangle,
-        bgColor: 'bg-amber-100',
-        iconColor: 'text-amber-600',
-    },
-    {
-        key: 'apprehensions',
-        label: 'Apprehensions',
-        icon: Shield,
-        bgColor: 'bg-indigo-100',
-        iconColor: 'text-indigo-600',
-    },
-    {
-        key: 'accidents',
-        label: 'Accidents',
-        icon: Car,
-        bgColor: 'bg-red-100',
-        iconColor: 'text-red-600',
-    },
-    {
-        key: 'wasteDisposals',
-        label: 'Waste Disposals',
-        icon: Trash2,
-        bgColor: 'bg-green-100',
-        iconColor: 'text-green-600',
-    },
-    {
-        key: 'electricalIncidents',
-        label: 'Electrical Incidents',
-        icon: Zap,
-        bgColor: 'bg-orange-100',
-        iconColor: 'text-orange-600',
-    },
-    {
-        key: 'total',
-        label: 'Total',
-        icon: BarChart3,
-        bgColor: 'bg-slate-100',
-        iconColor: 'text-slate-600',
-    },
-];
-
-const cardData = computed(() =>
-    cards.map((card) => ({
-        ...card,
-        module: props.moduleCounts[card.key] as ModuleCount,
-    })),
-);
 
 function trendText(trend: number): string {
     if (trend > 0) return `${trend} vs last month`;
@@ -93,45 +37,51 @@ function trendText(trend: number): string {
 <template>
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
         <div
-            v-for="card in cardData"
-            :key="card.key"
+            v-for="type in typeCounts"
+            :key="type.id"
             class="rounded-xl border bg-white p-4 shadow-sm"
         >
             <div class="flex items-center gap-3">
                 <div
                     class="flex size-10 items-center justify-center rounded-full"
-                    :class="card.bgColor"
+                    :class="getColorClasses(type.color).bg"
                 >
-                    <component
-                        :is="card.icon"
+                    <BarChart3
+                        v-if="type.id === 0"
                         class="size-5"
-                        :class="card.iconColor"
+                        :class="getColorClasses(type.color).icon"
+                    />
+                    <DynamicIcon
+                        v-else
+                        :name="type.icon"
+                        :size="20"
+                        :class="getColorClasses(type.color).icon"
                     />
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-3xl font-bold text-foreground">
-                        {{ card.module.count }}
+                    <p class="text-3xl font-semibold text-foreground">
+                        {{ type.count }}
                     </p>
                     <p class="text-sm text-muted-foreground">
-                        {{ card.label }}
+                        {{ type.name }}
                     </p>
                 </div>
             </div>
             <div class="mt-3 text-xs">
                 <span
-                    v-if="card.module.trend > 0"
+                    v-if="type.trend > 0"
                     class="font-medium text-green-600"
                 >
-                    &uarr; {{ trendText(card.module.trend) }}
+                    &uarr; {{ trendText(type.trend) }}
                 </span>
                 <span
-                    v-else-if="card.module.trend < 0"
+                    v-else-if="type.trend < 0"
                     class="font-medium text-red-600"
                 >
-                    &darr; {{ trendText(card.module.trend) }}
+                    &darr; {{ trendText(type.trend) }}
                 </span>
                 <span v-else class="text-muted-foreground">
-                    &mdash; {{ trendText(card.module.trend) }}
+                    &mdash; {{ trendText(type.trend) }}
                 </span>
             </div>
         </div>
