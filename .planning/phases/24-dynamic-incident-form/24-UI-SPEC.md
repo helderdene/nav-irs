@@ -33,13 +33,13 @@ Declared values (must be multiples of 4):
 |-------|-------|-------|
 | xs | 4px | Icon gaps (`gap-1`), inline padding, label-to-input spacing (`mt-1`) |
 | sm | 8px | Compact element spacing (`gap-2`), card padding on mobile (`p-2`) |
-| md | 16px | Default element spacing (`gap-4`, `p-4`), form field gaps, step connector margins |
+| md | 16px | Default element spacing (`gap-4`, `p-4`), form field gaps, step connector margins, type card gaps, category header padding |
 | lg | 24px | Section padding (`p-6`), stepper bottom margin (`mb-6`), step navigation gap (`mt-6`) |
 | xl | 32px | Stepper circle size (`size-8`), photo thumbnail height |
 | 2xl | 48px | Not used in this phase |
 | 3xl | 64px | Not used in this phase |
 
-Exceptions: 44px touch target minimum on mobile type selector accordion triggers (accessibility).
+Exceptions: 44px touch target minimum on mobile type selector accordion triggers (accessibility, enforced via `min-h-[44px]`).
 
 ---
 
@@ -48,9 +48,9 @@ Exceptions: 44px touch target minimum on mobile type selector accordion triggers
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Body | 14px (`text-sm`) | 400 (regular) | 1.5 | Form field values, descriptions, error messages |
-| Label | 14px (`text-sm`) | 500 (medium) | 1.5 | Form field labels, section sub-headers, category names in accordion |
+| Label | 14px (`text-sm`) | 600 (semibold) | 1.5 | Form field labels, section sub-headers, category names in accordion |
 | Heading | 18px (`text-lg`) | 600 (semibold) | 1.28 | Step section titles ("Select Incident Type", "Review & Submit"), category group headers on desktop |
-| Small | 12px (`text-xs`) | 500 (medium) | 1.5 | Stepper labels, type card descriptions, photo slot labels, muted helper text |
+| Small | 12px (`text-xs`) | 400 (regular) | 1.5 | Stepper labels, type card descriptions, photo slot labels, muted helper text |
 
 ---
 
@@ -155,10 +155,10 @@ Accent reserved for: stepper active circles, stepper active labels, stepper comp
 ```
 
 - Gap between category groups: `space-y-6` (24px)
-- Gap between category header and type grid: `mt-3` (12px)
-- Gap between type cards: `gap-3` (12px)
-- Category header: `flex items-center gap-2 rounded-lg border-l-4 px-3 py-2`
-- Category name: `text-sm font-medium text-foreground`
+- Gap between category header and type grid: `mt-4` (16px)
+- Gap between type cards: `gap-4` (16px)
+- Category header: `flex items-center gap-2 rounded-lg border-l-4 px-4 py-2`
+- Category name: `text-sm font-semibold text-foreground`
 
 ### Type Selector (Step 1) - Mobile
 
@@ -166,11 +166,11 @@ Accent reserved for: stepper active circles, stepper active labels, stepper comp
 [Collapsible per category]
   Trigger: border-l-4 {color}, flex row, icon + name + ChevronDown
   Content: stacked type cards (full width, horizontal layout)
-    Card: flex row, icon left + name/desc right, p-3
+    Card: flex row, icon left + name/desc right, p-4
 ```
 
 - First category expanded by default, rest collapsed
-- Accordion trigger: `flex items-center justify-between w-full px-3 py-2.5 rounded-lg`
+- Accordion trigger: `flex items-center justify-between w-full px-4 py-2 min-h-[44px] rounded-lg`
 - ChevronDown icon rotates 180deg when open (CSS transform transition)
 - Gap between accordion sections: `space-y-2` (8px)
 - Gap between stacked type cards: `gap-2` (8px)
@@ -208,7 +208,7 @@ Unchanged from current SharedFields.vue. Same 2-column grid layout (`grid-cols-1
 
 - If zero photo fields: step label is "Review" (not "Photos & Review")
 - If photo fields exist: step label is "Submit"
-- Review card layout matches existing FormReview.vue: `dl` grid with `dt` muted + `dd` font-medium
+- Review card layout matches existing FormReview.vue: `dl` grid with `dt` muted + `dd` font-semibold
 - Checkbox fields display "Yes" / "No" text in review
 - Section header for custom fields uses dynamic type name: e.g., "Violation w/ OVR Details"
 
@@ -225,8 +225,8 @@ Unchanged from current SharedFields.vue. Same 2-column grid layout (`grid-cols-1
 | Inactive circle | `border-2 border-gray-300 text-gray-400` |
 | Active connector | `bg-blue-600` 2px line |
 | Inactive connector | `bg-gray-200` 2px line |
-| Label active/completed | `text-blue-600 text-xs font-medium` |
-| Label inactive | `text-gray-400 text-xs font-medium` |
+| Label active/completed | `text-blue-600 text-xs font-semibold` |
+| Label inactive | `text-gray-400 text-xs font-normal` |
 
 ### Step Skip Logic
 
@@ -301,8 +301,8 @@ if !hasNonPhotoFields && !hasPhotoFields:
 
 Error banner format (unchanged from current):
 ```html
-<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-  <p class="mb-1 text-sm font-medium text-red-800">Please fix the following errors:</p>
+<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4">
+  <p class="mb-1 text-sm font-semibold text-red-800">Please fix the following errors:</p>
   <ul class="list-inside list-disc text-sm text-red-700">
     <li>{field.label} is required.</li>
   </ul>
@@ -386,7 +386,7 @@ No third-party registries are used in this phase.
 | Error association | InputError component below each field (existing pattern) |
 | Keyboard navigation | Tab through form fields in DOM order (field_schema sort_order) |
 | Escape to dismiss | Escape key triggers discard dialog if dirty (existing pattern) |
-| Touch targets | Type cards and accordion triggers minimum 44px tap height on mobile |
+| Touch targets | Type cards and accordion triggers minimum 44px tap height on mobile (accordion: `py-2 min-h-[44px]`) |
 | Collapsible state | reka-ui Collapsible manages aria-expanded automatically |
 
 ---
