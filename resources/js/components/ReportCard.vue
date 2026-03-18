@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { ChevronDown, FileSpreadsheet, FileText } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,21 +25,17 @@ export interface ReportDefinition {
     name: string;
     description: string;
     routeUrl: string;
-    filters: ('dateRange' | 'barangay' | 'caseType' | 'violationType' | 'monthYear' | 'year')[];
+    filters: ('dateRange' | 'barangay' | 'monthYear' | 'year')[];
 }
 
 const props = defineProps<{
     report: ReportDefinition;
     barangays: { id: number; name: string }[];
-    caseTypes: string[];
-    violationTypes: string[];
 }>();
 
 const dateFrom = ref('');
 const dateTo = ref('');
 const barangayId = ref('');
-const caseType = ref('');
-const violationType = ref('');
 const year = ref(new Date().getFullYear());
 const month = ref(new Date().getMonth() + 1);
 
@@ -64,14 +67,6 @@ function buildDownloadUrl(format: 'excel' | 'pdf'): string {
         params.set('barangay_id', barangayId.value);
     }
 
-    if (props.report.filters.includes('caseType') && caseType.value) {
-        params.set('case_type', caseType.value);
-    }
-
-    if (props.report.filters.includes('violationType') && violationType.value) {
-        params.set('violation_type', violationType.value);
-    }
-
     if (props.report.filters.includes('monthYear')) {
         params.set('year', String(year.value));
         params.set('month', String(month.value));
@@ -101,11 +96,19 @@ function download(format: 'excel' | 'pdf'): void {
                 <div class="grid grid-cols-2 gap-2">
                     <div class="space-y-1">
                         <Label class="text-xs">From</Label>
-                        <Input v-model="dateFrom" type="date" class="h-8 text-xs" />
+                        <Input
+                            v-model="dateFrom"
+                            type="date"
+                            class="h-8 text-xs"
+                        />
                     </div>
                     <div class="space-y-1">
                         <Label class="text-xs">To</Label>
-                        <Input v-model="dateTo" type="date" class="h-8 text-xs" />
+                        <Input
+                            v-model="dateTo"
+                            type="date"
+                            class="h-8 text-xs"
+                        />
                     </div>
                 </div>
             </template>
@@ -115,41 +118,15 @@ function download(format: 'excel' | 'pdf'): void {
                     <Label class="text-xs">Barangay</Label>
                     <select
                         v-model="barangayId"
-                        class="border-input bg-transparent h-8 w-full rounded-md border px-2 text-xs shadow-xs focus:outline-none"
+                        class="h-8 w-full rounded-md border border-input bg-transparent px-2 text-xs shadow-xs focus:outline-none"
                     >
                         <option value="">All Barangays</option>
-                        <option v-for="b in barangays" :key="b.id" :value="b.id">
+                        <option
+                            v-for="b in barangays"
+                            :key="b.id"
+                            :value="b.id"
+                        >
                             {{ b.name }}
-                        </option>
-                    </select>
-                </div>
-            </template>
-
-            <template v-if="report.filters.includes('caseType')">
-                <div class="space-y-1">
-                    <Label class="text-xs">Case Type</Label>
-                    <select
-                        v-model="caseType"
-                        class="border-input bg-transparent h-8 w-full rounded-md border px-2 text-xs shadow-xs focus:outline-none"
-                    >
-                        <option value="">All Types</option>
-                        <option v-for="ct in caseTypes" :key="ct" :value="ct">
-                            {{ ct }}
-                        </option>
-                    </select>
-                </div>
-            </template>
-
-            <template v-if="report.filters.includes('violationType')">
-                <div class="space-y-1">
-                    <Label class="text-xs">Violation Type</Label>
-                    <select
-                        v-model="violationType"
-                        class="border-input bg-transparent h-8 w-full rounded-md border px-2 text-xs shadow-xs focus:outline-none"
-                    >
-                        <option value="">All Types</option>
-                        <option v-for="vt in violationTypes" :key="vt" :value="vt">
-                            {{ vt }}
                         </option>
                     </select>
                 </div>
@@ -161,24 +138,45 @@ function download(format: 'excel' | 'pdf'): void {
                         <Label class="text-xs">Month</Label>
                         <select
                             v-model="month"
-                            class="border-input bg-transparent h-8 w-full rounded-md border px-2 text-xs shadow-xs focus:outline-none"
+                            class="h-8 w-full rounded-md border border-input bg-transparent px-2 text-xs shadow-xs focus:outline-none"
                         >
-                            <option v-for="m in months" :key="m.value" :value="m.value">
+                            <option
+                                v-for="m in months"
+                                :key="m.value"
+                                :value="m.value"
+                            >
                                 {{ m.label }}
                             </option>
                         </select>
                     </div>
                     <div class="space-y-1">
                         <Label class="text-xs">Year</Label>
-                        <Input v-model="year" type="number" :min="2020" :max="2099" class="h-8 text-xs" />
+                        <Input
+                            v-model="year"
+                            type="number"
+                            :min="2020"
+                            :max="2099"
+                            class="h-8 text-xs"
+                        />
                     </div>
                 </div>
             </template>
 
-            <template v-if="report.filters.includes('year') && !report.filters.includes('monthYear')">
+            <template
+                v-if="
+                    report.filters.includes('year') &&
+                    !report.filters.includes('monthYear')
+                "
+            >
                 <div class="space-y-1">
                     <Label class="text-xs">Year</Label>
-                    <Input v-model="year" type="number" :min="2020" :max="2099" class="h-8 text-xs" />
+                    <Input
+                        v-model="year"
+                        type="number"
+                        :min="2020"
+                        :max="2099"
+                        class="h-8 text-xs"
+                    />
                 </div>
             </template>
         </CardContent>
