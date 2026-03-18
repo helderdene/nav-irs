@@ -6,6 +6,9 @@ use App\Models\Accident;
 use App\Models\Apprehension;
 use App\Models\CctvRequest;
 use App\Models\ElectricalIncident;
+use App\Models\Incident;
+use App\Models\IncidentCategory;
+use App\Models\IncidentType;
 use App\Models\Violation;
 use App\Models\WasteDisposal;
 use Illuminate\Http\Request;
@@ -64,6 +67,29 @@ class HandleInertiaRequests extends Middleware
                 'wasteDisposals' => WasteDisposal::count(),
                 'electricalIncidents' => ElectricalIncident::count(),
             ] : null,
+
+            'sidebarCategories' => fn () => $request->user() ? IncidentCategory::query()
+                ->ordered()
+                ->withActiveTypes()
+                ->get()
+                ->map(function (IncidentCategory $category) use ($request) {
+                    $userRoles = $request->user()->getRoleNames()->toArray();
+                    $category->setRelation(
+                        'incidentTypes',
+                        $category->incidentTypes->filter(function (IncidentType $type) use ($userRoles) {
+                            return count(array_intersect($userRoles, $type->allowed_roles ?? [])) > 0;
+                        })->values()
+                    );
+
+                    return $category;
+                })
+                ->filter(fn (IncidentCategory $cat) => $cat->incidentTypes->isNotEmpty())
+                ->values() : null,
+
+            'incidentCounts' => fn () => $request->user() ? Incident::query()
+                ->selectRaw('incident_type_id, count(*) as count')
+                ->groupBy('incident_type_id')
+                ->pluck('count', 'incident_type_id') : null,
         ];
     }
 }

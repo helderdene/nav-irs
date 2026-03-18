@@ -7,6 +7,7 @@ use App\Http\Controllers\CctvRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricalIncidentController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\IncidentListingController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TestPhotoUploadController;
 use App\Http\Controllers\TicketController;
@@ -42,29 +43,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('tickets/{ticket}/transition', [TicketController::class, 'transition'])->name('tickets.transition');
     Route::post('tickets/{ticket}/send-sms', [TicketController::class, 'sendSms'])->name('tickets.send-sms');
 
-    Route::get('cctv-requests', [CctvRequestController::class, 'index'])->name('cctv-requests.index');
     Route::get('cctv-requests/export', [CctvRequestController::class, 'export'])->name('cctv-requests.export');
     Route::post('cctv-requests', [CctvRequestController::class, 'store'])->name('cctv-requests.store');
     Route::put('cctv-requests/{cctvRequest}', [CctvRequestController::class, 'update'])->name('cctv-requests.update');
     Route::patch('cctv-requests/{cctvRequest}/submit', [CctvRequestController::class, 'submitForApproval'])->name('cctv-requests.submit');
     Route::patch('cctv-requests/{cctvRequest}/close', [CctvRequestController::class, 'close'])->name('cctv-requests.close');
 
-    Route::get('violations', [ViolationController::class, 'index'])->name('violations.index');
     Route::get('violations/export/with-ovr', [ViolationController::class, 'exportWithOvr'])->name('violations.export.with-ovr');
     Route::get('violations/export/no-ovr', [ViolationController::class, 'exportNoOvr'])->name('violations.export.no-ovr');
     Route::put('violations/{violation}', [ViolationController::class, 'update'])->name('violations.update');
-    Route::get('accidents', [AccidentController::class, 'index'])->name('accidents.index');
     Route::get('accidents/export', [AccidentController::class, 'export'])->name('accidents.export');
     Route::put('accidents/{accident}', [AccidentController::class, 'update'])->name('accidents.update');
-    Route::get('apprehensions', [ApprehensionController::class, 'index'])->name('apprehensions.index');
     Route::get('apprehensions/export', [ApprehensionController::class, 'export'])->name('apprehensions.export');
     Route::put('apprehensions/{apprehension}', [ApprehensionController::class, 'update'])->name('apprehensions.update');
-    Route::get('waste-disposals', [WasteDisposalController::class, 'index'])->name('waste-disposals.index');
     Route::get('waste-disposals/export', [WasteDisposalController::class, 'export'])->name('waste-disposals.export');
     Route::put('waste-disposals/{wasteDisposal}', [WasteDisposalController::class, 'update'])->name('waste-disposals.update');
-    Route::get('electrical-incidents', [ElectricalIncidentController::class, 'index'])->name('electrical-incidents.index');
     Route::get('electrical-incidents/export', [ElectricalIncidentController::class, 'export'])->name('electrical-incidents.export');
     Route::put('electrical-incidents/{electricalIncident}', [ElectricalIncidentController::class, 'update'])->name('electrical-incidents.update');
+
+    // Dynamic incident listing routes (must come after /incidents/create to avoid slug conflict)
+    Route::get('incidents/{incidentType:slug}/{incident}', [IncidentListingController::class, 'show'])->name('incidents.listing.show');
+    Route::get('incidents/{incidentType:slug}', [IncidentListingController::class, 'index'])->name('incidents.listing');
+    Route::delete('incidents/{incident}', [IncidentListingController::class, 'destroy'])->name('incidents.destroy')->middleware('role:admin');
     Route::middleware(['role:admin|operator|viewer'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/cctv-requests', [ReportController::class, 'cctvRequests'])->name('reports.cctv-requests');

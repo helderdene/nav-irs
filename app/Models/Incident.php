@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -92,6 +93,26 @@ class Incident extends Model implements HasMedia
     public function tickets(): MorphMany
     {
         return $this->morphMany(Ticket::class, 'ticketable');
+    }
+
+    /**
+     * Scope to apply listing filters (date range, barangay, operator, text search).
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function scopeFiltered(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['date_from'] ?? null, fn (Builder $q, string $date) => $q->where('date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn (Builder $q, string $date) => $q->where('date', '<=', $date))
+            ->when($filters['barangay_id'] ?? null, fn (Builder $q, $id) => $q->where('barangay_id', $id))
+            ->when($filters['operator_id'] ?? null, fn (Builder $q, $id) => $q->where('operator_id', $id))
+            ->when($filters['search'] ?? null, fn (Builder $q, string $search) => $q->where(function (Builder $sub) use ($search) {
+                $term = '%'.$search.'%';
+                $sub->where('doc_number', 'like', $term)
+                    ->orWhere('location', 'like', $term)
+                    ->orWhereRaw('CAST(custom_fields AS CHAR) LIKE ?', [$term]);
+            }));
     }
 
     public function category(): HasOneThrough
