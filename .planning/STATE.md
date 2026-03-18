@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
-status: completed
-stopped_at: Phase 26 plans verified
-last_updated: "2026-03-18T16:11:44.713Z"
-last_activity: 2026-03-18 -- Phase 25 complete (dynamic listing frontend + sidebar navigation, human-verified)
+status: executing
+stopped_at: Completed 26-02-PLAN.md
+last_updated: "2026-03-18T16:24:38.000Z"
+last_activity: 2026-03-18 -- Phase 26-02 complete (dynamic report exports)
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 14
-  completed_plans: 11
-  percent: 100
+  completed_plans: 12
+  percent: 85
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 25 complete -- Dynamic Listing & Navigation done, next: Phase 26 Service Layer Adaptation
+**Current focus:** v3.0 Phase 26 executing -- Service Layer Adaptation (report exports done, dashboard next)
 
 ## Current Position
 
-Phase: 25 of 27 (Dynamic Listing & Navigation)
-Plan: 2 of 2
-Status: Phase complete
-Last activity: 2026-03-18 -- Phase 25 complete (dynamic listing frontend + sidebar navigation, human-verified)
+Phase: 26 of 27 (Service Layer Adaptation)
+Plan: 2 of 3
+Status: Executing
+Last activity: 2026-03-18 -- Phase 26-02 complete (dynamic report exports)
 
-Progress: [==========] 100%
+Progress: [=========-] 85%
 
 ## Performance Metrics
 
@@ -84,6 +84,9 @@ Recent decisions affecting current work:
 - [Phase 25-02]: Static sidebarIconColorClasses/sidebarTextColorClasses maps for Tailwind v4 JIT (12 colors each, same pattern as Phase 22)
 - [Phase 25-02]: formatCustomFieldValue handles checkbox->Yes/No, date->formatted, textarea->50-char truncation
 - [Phase 25-02]: FAB URL regex context detection for per-type label on listing pages
+- [Phase 26-02]: field_schema drives both Excel headings and PDF table columns dynamically for report exports
+- [Phase 26-02]: formatFieldValue handles checkbox->Yes/No, date->m/d/Y for custom field export formatting
+- [Phase 26-02]: DB-agnostic monthExpression in ReportService for SQLite test compatibility
 
 ### Pending Todos
 
@@ -108,9 +111,10 @@ None yet.
 |-------|------|----------|-------|-------|
 | 25-01 | Backend infrastructure | 6min | 1 | 8 |
 | 25-02 | Frontend listing & sidebar | 3min | 2 | 11 |
+| 26-02 | Dynamic report exports | 6min | 2 | 24 |
 
 ## Session Continuity
 
-Last session: 2026-03-18T16:11:44.696Z
-Stopped at: Phase 26 plans verified
-Resume file: .planning/phases/26-service-layer-adaptation/26-01-PLAN.md
+Last session: 2026-03-18T16:24:38Z
+Stopped at: Completed 26-02-PLAN.md
+Resume file: .planning/phases/26-service-layer-adaptation/26-03-PLAN.md

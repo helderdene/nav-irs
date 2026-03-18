@@ -129,7 +129,7 @@ Plans:
 **Goal**: Dashboard analytics, report exports, and ticketing all work correctly with the unified Incident model and dynamic types
 **Depends on**: Phase 25
 **Requirements**: SVC-01, SVC-02, SVC-03
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 Plans:
 - [ ] 26-01-PLAN.md -- Dashboard backend rewrite (DashboardService, DashboardController, models) + frontend (SummaryCards, charts, filters, enforcer dashboard, types)
 - [ ] 26-02-PLAN.md -- Reports backend (ReportService, ReportController, DynamicIncidentReportExport, Blade templates) + frontend (reports page dynamic cards)
@@ -164,7 +164,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
-| 26. Service Layer Adaptation | v3.0 | 0/3 | Planned | - |
+| 26. Service Layer Adaptation | 1/3 | In Progress|  | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
 ---
