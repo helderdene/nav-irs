@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Checkpoint at 22-03-PLAN.md Task 3 (human-verify)
-last_updated: "2026-03-18T08:45:10.238Z"
-last_activity: 2026-03-18 -- Phase 22-01 complete (backend CRUD + 17 tests for categories and types)
+stopped_at: Completed 22-03-PLAN.md
+last_updated: "2026-03-18T09:37:00Z"
+last_activity: 2026-03-18 -- Phase 22 complete (admin tree page with CRUD, DnD, toggle, clone verified)
 progress:
   total_phases: 7
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 5
-  completed_plans: 5
-  percent: 80
+  completed_plans: 6
+  percent: 86
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 22 -- Category & Type Admin
+**Current focus:** v3.0 Phase 22 complete -- Next: Phase 23 Custom Field Builder
 
 ## Current Position
 
 Phase: 22 of 27 (Category & Type Admin)
-Plan: 2 of 3
-Status: In Progress
-Last activity: 2026-03-18 -- Phase 22-01 complete (backend CRUD + 17 tests for categories and types)
+Plan: 3 of 3
+Status: Complete
+Last activity: 2026-03-18 -- Phase 22 complete (admin tree page with CRUD, DnD, toggle, clone verified)
 
-Progress: [########..] 80%
+Progress: [########.] 86%
 
 ## Performance Metrics
 
@@ -67,6 +67,8 @@ Recent decisions affecting current work:
 - [Phase 22-01]: Slug uniqueness uses withTrashed() to prevent conflicts with soft-deleted records
 - [Phase 22]: Static colorClasses map for Tailwind v4 JIT -- 12 colors with bg-50 and border-500 variants
 - [Phase 22]: ListTree icon for Incident Types sidebar nav to differentiate from Shield used by Apprehensions
+- [Phase 22-03]: allowed_roles managed via separate ref -- Inertia useForm does not track array mutations
+- [Phase 22-03]: Checkbox uses :model-value/@update:model-value (reka-ui convention) not :checked/@update:checked
 
 ### Pending Todos
 
@@ -84,11 +86,11 @@ None yet.
 - [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 **v3.0:**
-- Plans completed: 4
-- Duration: 19min (cumulative)
+- Plans completed: 6
+- Duration: 27min (cumulative)
 
 ## Session Continuity
 
-Last session: 2026-03-18T08:45:01.881Z
-Stopped at: Checkpoint at 22-03-PLAN.md Task 3 (human-verify)
+Last session: 2026-03-18T09:37:00Z
+Stopped at: Completed 22-03-PLAN.md
 Resume file: None
