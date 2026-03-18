@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
-status: completed
-stopped_at: Phase 27 context gathered
-last_updated: "2026-03-18T17:19:23.166Z"
-last_activity: 2026-03-18 -- Phase 26-03 complete (checkpoint approved)
+status: executing
+stopped_at: Completed 27-01-PLAN.md
+last_updated: "2026-03-18T17:48:00.000Z"
+last_activity: 2026-03-19 -- Phase 27-01 complete (migration command + tests)
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 14
-  completed_plans: 14
-  percent: 92
+  completed_plans: 15
+  percent: 95
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 Phase 26 executing -- Service Layer Adaptation (report exports done, dashboard next)
+**Current focus:** v3.0 Phase 27 executing -- Data Migration & Cleanup (migration command done, legacy cleanup next)
 
 ## Current Position
 
-Phase: 26 of 27 (Service Layer Adaptation -- COMPLETE)
-Plan: 3 of 3 (done)
-Status: Phase 26 complete. Phase 27 next.
-Last activity: 2026-03-18 -- Phase 26-03 complete (checkpoint approved)
+Phase: 27 of 27 (Data Migration & Cleanup)
+Plan: 1 of 1 (done)
+Status: Phase 27-01 complete. Migration command built and tested.
+Last activity: 2026-03-19 -- Phase 27-01 complete (migration command + tests)
 
-Progress: [=========-] 92%
+Progress: [=========.] 95%
 
 ## Performance Metrics
 
@@ -93,6 +93,9 @@ Recent decisions affecting current work:
 - [Phase 26-03]: syncIncidentStatus simplified to note-append only -- ticket status IS resolution status, no custom_field/model status sync
 - [Phase 26-03]: slug-based IncidentType filter replacing ticketable_type string filter on ticket listing
 - [Phase 26-03]: loadMorph for selective Incident->incidentType eager loading on ticket queries
+- [Phase 27-01]: Activity facade (not model) for withoutLogs -- suppresses only activity logging while preserving other model events during migration
+- [Phase 27-01]: Manual timestamp assignment with timestamps=false for preserving legacy created_at/updated_at
+- [Phase 27-01]: Per-row media custom_properties JSON decode/merge/encode to preserve existing properties while adding slot
 
 ### Pending Todos
 
@@ -120,9 +123,10 @@ None yet.
 | 26-02 | Dynamic report exports | 6min | 2 | 24 |
 | Phase 26 P01 | 9 | 2 tasks | 18 files |
 | Phase 26 P03 | 5 | 3 tasks | 11 files |
+| Phase 27 P01 | 8 | 1 task | 2 files |
 
 ## Session Continuity
 
-Last session: 2026-03-18T17:19:23.155Z
-Stopped at: Phase 27 context gathered
-Resume file: .planning/phases/27-data-migration-cleanup/27-CONTEXT.md
+Last session: 2026-03-18T17:48:00.000Z
+Stopped at: Completed 27-01-PLAN.md
+Resume file: .planning/phases/27-data-migration-cleanup/27-01-SUMMARY.md

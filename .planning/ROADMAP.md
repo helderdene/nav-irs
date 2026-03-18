@@ -145,7 +145,7 @@ Plans:
 **Requirements**: MIG-01, MIG-02, MIG-03
 **Plans:** 2 plans
 Plans:
-- [ ] 27-01-PLAN.md -- Migration Artisan command (migrate:incidents) with dry-run, per-type filter, idempotency, ticket morph updates, media transfers, activity log migration, Pest tests
+- [x] 27-01-PLAN.md -- Migration Artisan command (migrate:incidents) with dry-run, per-type filter, idempotency, ticket morph updates, media transfers, activity log migration, Pest tests
 - [ ] 27-02-PLAN.md -- Drop legacy tables migration, inline seeder constants, clean all PHP/Vue/route references, delete 60+ obsolete files, fix remaining tests
 **Success Criteria** (what must be TRUE):
   1. All historical records from the 7 existing incident tables are present in the unified incidents table with correct shared fields and custom_fields JSON
@@ -168,9 +168,9 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
 | 25. Dynamic Listing & Navigation | 2/2 | Complete    | 2026-03-18 | - |
 | 26. Service Layer Adaptation | 3/3 | Complete    | 2026-03-18 | - |
-| 27. Data Migration & Cleanup | v3.0 | 0/2 | Planning complete | - |
+| 27. Data Migration & Cleanup | v3.0 | 1/2 | Executing | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-19 after Phase 27 planning*
+*Last updated: 2026-03-19 after Phase 27-01 execution*
