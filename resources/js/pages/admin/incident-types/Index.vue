@@ -112,6 +112,7 @@ const categoryForm = useForm({
 });
 
 // Type form
+const selectedRoles = ref<string[]>([]);
 const typeForm = useForm({
     name: '',
     description: '',
@@ -119,7 +120,6 @@ const typeForm = useForm({
     incident_category_id: '',
     doc_number_suffix: '',
     doc_number_module: '',
-    allowed_roles: [] as string[],
 });
 
 const categoryOptions = computed(() =>
@@ -210,6 +210,7 @@ function onCategoryDragEnd(): void {
 function openCreateType(categoryId?: number): void {
     typeForm.reset();
     typeForm.clearErrors();
+    selectedRoles.value = [];
     if (categoryId) {
         typeForm.incident_category_id = String(categoryId);
     }
@@ -224,25 +225,35 @@ function openEditType(type: AdminIncidentType): void {
     typeForm.incident_category_id = String(type.incident_category_id);
     typeForm.doc_number_suffix = type.doc_number_suffix ?? '';
     typeForm.doc_number_module = type.doc_number_module ?? '';
-    typeForm.allowed_roles = [...type.allowed_roles];
+    selectedRoles.value = [...type.allowed_roles];
     typeForm.clearErrors();
     editingType.value = type;
     showTypeForm.value = true;
 }
 
 function submitType(): void {
+    const data = {
+        ...typeForm.data(),
+        allowed_roles: selectedRoles.value,
+    };
     if (editingType.value) {
-        typeForm.put(updateType(editingType.value.id).url, {
+        router.put(updateType(editingType.value.id).url, data, {
             preserveScroll: true,
             onSuccess: () => {
                 showTypeForm.value = false;
             },
+            onError: (errors) => {
+                Object.assign(typeForm.errors, errors);
+            },
         });
     } else {
-        typeForm.post(storeType().url, {
+        router.post(storeType().url, data, {
             preserveScroll: true,
             onSuccess: () => {
                 showTypeForm.value = false;
+            },
+            onError: (errors) => {
+                Object.assign(typeForm.errors, errors);
             },
         });
     }
@@ -299,12 +310,11 @@ function onTypeDragEnd(categoryId: number): void {
     );
 }
 
-function toggleRole(role: string): void {
-    const idx = typeForm.allowed_roles.indexOf(role);
-    if (idx > -1) {
-        typeForm.allowed_roles.splice(idx, 1);
+function toggleRole(role: string, checked: boolean): void {
+    if (checked) {
+        selectedRoles.value = [...selectedRoles.value, role];
     } else {
-        typeForm.allowed_roles.push(role);
+        selectedRoles.value = selectedRoles.value.filter((r) => r !== role);
     }
 }
 </script>
@@ -357,7 +367,7 @@ function toggleRole(role: string): void {
             >
                 <template #item="{ element: category }">
                     <div
-                        class="rounded-lg border-l-4"
+                        class="mb-4 last:mb-0 rounded-lg border-l-4"
                         :class="[
                             getCategoryClasses(category.color).bg50,
                             getCategoryClasses(category.color).border500,
@@ -515,7 +525,7 @@ function toggleRole(role: string): void {
                     </SheetDescription>
                 </SheetHeader>
                 <form
-                    class="space-y-4 py-4"
+                    class="space-y-6 py-6"
                     @submit.prevent="submitCategory"
                 >
                     <FormField
@@ -576,7 +586,7 @@ function toggleRole(role: string): void {
                     </SheetDescription>
                 </SheetHeader>
                 <form
-                    class="space-y-4 py-4"
+                    class="space-y-6 py-6"
                     @submit.prevent="submitType"
                 >
                     <FormField
@@ -638,10 +648,13 @@ function toggleRole(role: string): void {
                             >
                                 <Checkbox
                                     :id="`role-${role}`"
-                                    :checked="
-                                        typeForm.allowed_roles.includes(role)
+                                    :model-value="
+                                        selectedRoles.includes(role)
                                     "
-                                    @update:checked="toggleRole(role)"
+                                    @update:model-value="
+                                        (checked: boolean) =>
+                                            toggleRole(role, checked)
+                                    "
                                 />
                                 <Label
                                     :for="`role-${role}`"
