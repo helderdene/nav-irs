@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Completed 26-02-PLAN.md
-last_updated: "2026-03-18T16:24:38.000Z"
+stopped_at: Completed 26-01-PLAN.md
+last_updated: "2026-03-18T16:29:10.093Z"
 last_activity: 2026-03-18 -- Phase 26-02 complete (dynamic report exports)
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 13
   percent: 85
 ---
 
@@ -87,6 +87,9 @@ Recent decisions affecting current work:
 - [Phase 26-02]: field_schema drives both Excel headings and PDF table columns dynamically for report exports
 - [Phase 26-02]: formatFieldValue handles checkbox->Yes/No, date->m/d/Y for custom field export formatting
 - [Phase 26-02]: DB-agnostic monthExpression in ReportService for SQLite test compatibility
+- [Phase 26]: Single grouped Incident query with selectRaw replacing 6 separate model queries for dashboard counts
+- [Phase 26]: Activity feed queries only log_name=incident -- old legacy log names excluded until Phase 27
+- [Phase 26]: Enforcer allowed_roles filtered in PHP not SQL JSON_CONTAINS for SQLite test compatibility
 
 ### Pending Todos
 
@@ -112,9 +115,10 @@ None yet.
 | 25-01 | Backend infrastructure | 6min | 1 | 8 |
 | 25-02 | Frontend listing & sidebar | 3min | 2 | 11 |
 | 26-02 | Dynamic report exports | 6min | 2 | 24 |
+| Phase 26 P01 | 9 | 2 tasks | 18 files |
 
 ## Session Continuity
 
-Last session: 2026-03-18T16:24:38Z
-Stopped at: Completed 26-02-PLAN.md
-Resume file: .planning/phases/26-service-layer-adaptation/26-03-PLAN.md
+Last session: 2026-03-18T16:28:56.872Z
+Stopped at: Completed 26-01-PLAN.md
+Resume file: None

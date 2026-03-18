@@ -44,7 +44,7 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 
 ### Service Layer
 
-- [ ] **SVC-01**: Dashboard analytics work with unified incident model (summary cards, charts, activity feed)
+- [x] **SVC-01**: Dashboard analytics work with unified incident model (summary cards, charts, activity feed)
 - [x] **SVC-02**: Report exports generate dynamic columns from field schema for any incident type
 - [ ] **SVC-03**: Ticketing system creates and tracks tickets for dynamically-created incident types
 
@@ -104,7 +104,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LIST-01 | Phase 25 | Complete |
 | LIST-02 | Phase 25 | Complete |
 | LIST-03 | Phase 25 | Complete |
-| SVC-01 | Phase 26 | Pending |
+| SVC-01 | Phase 26 | Complete |
 | SVC-02 | Phase 26 | Complete |
 | SVC-03 | Phase 26 | Pending |
 | MIG-01 | Phase 27 | Pending |
