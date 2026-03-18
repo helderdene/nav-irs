@@ -50,13 +50,12 @@ Exceptions: none
 | Body | 14px (text-sm) | 400 (normal) | 1.43 (20px) | Outfit |
 | Label | 12px (text-xs) | 600 (font-semibold) | 1.33 (16px) | Outfit |
 | Heading | 20px (text-xl) | 600 (font-semibold) | 1.4 (28px) | Outfit |
-| Display | 30px (text-3xl) | 700 (font-bold) | 1.2 (36px) | Outfit |
-| Mono | 13px (text-[13px]) | 600 (font-semibold) | 1.38 (18px) | IBM Plex Mono |
+| Display | 30px (text-3xl) | 600 (font-semibold) | 1.2 (36px) | Outfit |
 
 Notes:
-- Display is used for summary card count numbers (text-3xl font-bold)
-- Mono is used for doc numbers, tracking numbers, and badge counts
+- Display is used for summary card count numbers (text-3xl font-semibold)
 - All sizes match existing dashboard and listing patterns exactly
+- **Monospace inline formatting:** Doc numbers, tracking numbers, and badge counts use IBM Plex Mono at `text-[13px] font-semibold` as an inline formatting convention (e.g., `<span class="font-mono text-[13px] font-semibold">`). This is not a layout typography role -- it is applied to specific inline elements within Body or Label contexts for visual distinction of identifiers.
 
 ---
 
@@ -66,10 +65,10 @@ Notes:
 |------|-------|-------|
 | Dominant (60%) | hsl(0 0% 100%) / `--background` | Page background, card backgrounds (`bg-white`) |
 | Secondary (30%) | hsl(0 0% 96.1%) / `--muted` | Filter bar backgrounds (`bg-muted/20`, `bg-muted/30`), table header rows (`bg-gray-50`) |
-| Accent (10%) | hsl(0 0% 9%) / `--primary` | Primary CTA buttons only (Generate Report, Create Ticket) |
+| Accent (10%) | hsl(0 0% 9%) / `--primary` | Primary CTA buttons only (Export Excel, Create Ticket) |
 | Destructive | hsl(0 84.2% 60.2%) / `--destructive` | Delete buttons only |
 
-Accent reserved for: primary CTA buttons (Generate Report, Download Excel/PDF, Create Ticket), focus rings
+Accent reserved for: primary CTA buttons (Export Excel, Download Excel/PDF, Create Ticket), focus rings
 
 ### Dynamic Category Colors (Static Map Pattern)
 
@@ -176,6 +175,13 @@ Reuse StatusBadge.vue CVA variants. Key statuses:
 | `OperatorTable.vue` | Structural change only (backend provides total across all types) |
 | `StatusBadge.vue` | Already handles all ticket statuses via CVA |
 
+### Monospace Formatting Convention
+
+The following elements use IBM Plex Mono at `text-[13px] font-semibold` for inline formatting of identifiers. This is not a separate typography role but an inline formatting convention applied within Body or Label text contexts:
+- Doc numbers in listing tables and view modals
+- Tracking numbers in ticket sections
+- Badge counts where numeric precision requires monospace alignment
+
 ---
 
 ## Layout Specifications
@@ -206,7 +212,7 @@ Page container: `space-y-6 p-4 md:p-6`
 
 ```
 +--rounded-xl border bg-white p-4 shadow-sm--+
-| [icon circle 40px]  [count text-3xl bold]   |
+| [icon circle 40px]  [count text-3xl semibold]|
 |  bg-{color}-100       {type name text-sm}    |
 |  text-{color}-600     text-muted-foreground  |
 |                                              |
@@ -326,7 +332,7 @@ Enhancement: replace the plain status span with `StatusBadge` component for cons
 
 | Element | Copy |
 |---------|------|
-| Primary CTA (Reports) | "Generate" (with FileSpreadsheet icon) |
+| Primary CTA (Reports) | "Export Excel" (with FileSpreadsheet icon) |
 | Primary CTA (Ticket) | "Create Ticket" (with Ticket icon) |
 | Dashboard page title | "Dashboard" |
 | Reports page title | "Reports & Export" |
@@ -379,7 +385,7 @@ Enhancement: replace the plain status span with `StatusBadge` component for cons
 ### Report Download
 
 1. User selects date range and optional barangay filter on a report card
-2. Clicks "Generate" button (primary CTA) for Excel, or opens dropdown for format choice
+2. Clicks "Export Excel" button (primary CTA) for Excel, or opens dropdown for format choice
 3. Download triggers via `window.location.href` to the parameterized export URL
 4. URL pattern: `/reports/{slug}/export?format=excel|pdf&date_from=&date_to=&barangay_id=`
 5. No loading state needed -- browser handles file download natively
