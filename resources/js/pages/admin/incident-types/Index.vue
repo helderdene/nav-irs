@@ -723,6 +723,7 @@ function toggleRole(role: string, checked: boolean): void {
                     <!-- Configure Fields button -->
                     <Button
                         v-if="editingType"
+                        type="button"
                         variant="outline"
                         class="w-full"
                         @click="router.visit(fieldsRoute(editingType.id).url)"
