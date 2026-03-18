@@ -13,7 +13,6 @@ import {
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
-    index as cctvRequestsIndex,
     update,
     destroy,
     submitForApproval,
@@ -21,6 +20,9 @@ import {
     close as closeRoute,
     exportMethod,
 } from '@/actions/App/Http/Controllers/CctvRequestController';
+
+// Legacy route stub (listing route removed in Phase 25)
+const cctvRequestsIndex = () => ({ url: '/cctv-requests' });
 import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -55,8 +57,12 @@ import type {
 const props = defineProps<CctvRequestPageProps>();
 
 const page = usePage();
-const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
-const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const authRoles = computed(
+    () => (page.props.auth as { roles: string[] }).roles,
+);
+const authUser = computed(
+    () => page.props.auth.user as { id: number; operator_id: number | null },
+);
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
 const isViewer = computed(() => authRoles.value.includes('viewer'));
@@ -71,8 +77,10 @@ function canEditRecord(record: CctvRequestData): boolean {
     if (isEnforcer.value) {
         return false;
     }
-    return authUser.value.operator_id !== null
-        && authUser.value.operator_id === record.operator_id;
+    return (
+        authUser.value.operator_id !== null &&
+        authUser.value.operator_id === record.operator_id
+    );
 }
 
 function canDeleteRecord(): boolean {
@@ -186,7 +194,8 @@ function formatDate(dateString: string): string {
 }
 
 function canEdit(request: CctvRequestData): boolean {
-    const statusAllows = request.status === 'open' || request.status === 'for_approval';
+    const statusAllows =
+        request.status === 'open' || request.status === 'for_approval';
     return statusAllows && canEditRecord(request);
 }
 
@@ -581,45 +590,92 @@ const sortOptions = [
                     >
                         <div class="flex items-start justify-between">
                             <div class="min-w-0 flex-1">
-                                <p class="font-mono text-sm font-semibold">{{ (item as CctvRequestData).doc_number }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as CctvRequestData).request_date) }}</p>
+                                <p class="font-mono text-sm font-semibold">
+                                    {{ (item as CctvRequestData).doc_number }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{
+                                        formatDate(
+                                            (item as CctvRequestData)
+                                                .request_date,
+                                        )
+                                    }}
+                                </p>
                             </div>
                             <CardActionMenu
                                 :can-edit="canEdit(item as CctvRequestData)"
                                 :can-delete="canDeleteRecord()"
                                 @edit="openEditModal(item as CctvRequestData)"
-                                @delete="openDeleteDialog(item as CctvRequestData)"
+                                @delete="
+                                    openDeleteDialog(item as CctvRequestData)
+                                "
                             >
                                 <DropdownMenuItem
-                                    v-if="canSubmitForApproval(item as CctvRequestData)"
-                                    @click.stop="handleSubmitForApproval(item as CctvRequestData)"
+                                    v-if="
+                                        canSubmitForApproval(
+                                            item as CctvRequestData,
+                                        )
+                                    "
+                                    @click.stop="
+                                        handleSubmitForApproval(
+                                            item as CctvRequestData,
+                                        )
+                                    "
                                 >
                                     <ArrowRightCircle class="mr-2 size-4" />
                                     Submit for Approval
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     v-if="canApprove(item as CctvRequestData)"
-                                    @click.stop="openApproveDialog(item as CctvRequestData)"
+                                    @click.stop="
+                                        openApproveDialog(
+                                            item as CctvRequestData,
+                                        )
+                                    "
                                 >
                                     <Check class="mr-2 size-4" />
                                     Approve
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     v-if="canClose(item as CctvRequestData)"
-                                    @click.stop="openCloseDialog(item as CctvRequestData)"
+                                    @click.stop="
+                                        openCloseDialog(item as CctvRequestData)
+                                    "
                                 >
                                     <XCircle class="mr-2 size-4" />
                                     Close
                                 </DropdownMenuItem>
                             </CardActionMenu>
                         </div>
-                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
-                            <p>{{ (item as CctvRequestData).case_type === 'Other' && (item as CctvRequestData).case_type_other ? 'Other: ' + (item as CctvRequestData).case_type_other : (item as CctvRequestData).case_type }}</p>
-                            <p>{{ (item as CctvRequestData).requesting_party }}</p>
+                        <div
+                            class="mt-2 space-y-1 text-sm text-muted-foreground"
+                        >
+                            <p>
+                                {{
+                                    (item as CctvRequestData).case_type ===
+                                        'Other' &&
+                                    (item as CctvRequestData).case_type_other
+                                        ? 'Other: ' +
+                                          (item as CctvRequestData)
+                                              .case_type_other
+                                        : (item as CctvRequestData).case_type
+                                }}
+                            </p>
+                            <p>
+                                {{ (item as CctvRequestData).requesting_party }}
+                            </p>
                         </div>
                         <div class="mt-2 flex flex-wrap gap-1.5">
-                            <StatusBadge :status="(item as CctvRequestData).result.toLowerCase()" />
-                            <StatusBadge :status="(item as CctvRequestData).status" />
+                            <StatusBadge
+                                :status="
+                                    (
+                                        item as CctvRequestData
+                                    ).result.toLowerCase()
+                                "
+                            />
+                            <StatusBadge
+                                :status="(item as CctvRequestData).status"
+                            />
                         </div>
                     </div>
                 </template>
@@ -813,7 +869,7 @@ const sortOptions = [
                     </div>
                     <div v-if="selectedRequest.remarks" class="text-sm">
                         <span class="text-muted-foreground">Remarks</span>
-                        <p class="whitespace-pre-line font-medium">
+                        <p class="font-medium whitespace-pre-line">
                             {{ selectedRequest.remarks }}
                         </p>
                     </div>

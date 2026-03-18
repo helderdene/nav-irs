@@ -5,11 +5,13 @@ import { Download, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
-    index as apprehensionsIndex,
     update,
     destroy,
     exportMethod as exportApprehensions,
 } from '@/actions/App/Http/Controllers/ApprehensionController';
+
+// Legacy route stub (listing route removed in Phase 25)
+const apprehensionsIndex = () => ({ url: '/apprehensions' });
 import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -40,8 +42,12 @@ import type {
 const props = defineProps<ApprehensionPageProps>();
 
 const page = usePage();
-const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
-const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const authRoles = computed(
+    () => (page.props.auth as { roles: string[] }).roles,
+);
+const authUser = computed(
+    () => page.props.auth.user as { id: number; operator_id: number | null },
+);
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
 const isViewer = computed(() => authRoles.value.includes('viewer'));
@@ -56,8 +62,10 @@ function canEdit(record: { operator_id?: number | null }): boolean {
     if (isEnforcer.value) {
         return false;
     }
-    return authUser.value.operator_id !== null
-        && authUser.value.operator_id === record.operator_id;
+    return (
+        authUser.value.operator_id !== null &&
+        authUser.value.operator_id === record.operator_id
+    );
 }
 
 function canDelete(): boolean {
@@ -453,20 +461,45 @@ const sortOptions = [
                     >
                         <div class="flex items-start justify-between">
                             <div class="min-w-0 flex-1">
-                                <p class="font-mono text-sm font-semibold">{{ (item as ApprehensionData).doc_number }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as ApprehensionData).apprehension_date) }}</p>
+                                <p class="font-mono text-sm font-semibold">
+                                    {{ (item as ApprehensionData).doc_number }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{
+                                        formatDate(
+                                            (item as ApprehensionData)
+                                                .apprehension_date,
+                                        )
+                                    }}
+                                </p>
                             </div>
                             <CardActionMenu
                                 :can-edit="canEdit(item as ApprehensionData)"
                                 :can-delete="canDelete()"
                                 @edit="openEditModal(item as ApprehensionData)"
-                                @delete="openDeleteDialog(item as ApprehensionData)"
+                                @delete="
+                                    openDeleteDialog(item as ApprehensionData)
+                                "
                             />
                         </div>
-                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
-                            <p>{{ (item as ApprehensionData).violation_type }}</p>
-                            <p>{{ (item as ApprehensionData).plate_number ?? '-' }}</p>
-                            <p v-if="(item as ApprehensionData).ovr_number" class="font-mono">{{ (item as ApprehensionData).ovr_number }}</p>
+                        <div
+                            class="mt-2 space-y-1 text-sm text-muted-foreground"
+                        >
+                            <p>
+                                {{ (item as ApprehensionData).violation_type }}
+                            </p>
+                            <p>
+                                {{
+                                    (item as ApprehensionData).plate_number ??
+                                    '-'
+                                }}
+                            </p>
+                            <p
+                                v-if="(item as ApprehensionData).ovr_number"
+                                class="font-mono"
+                            >
+                                {{ (item as ApprehensionData).ovr_number }}
+                            </p>
                         </div>
                     </div>
                 </template>
@@ -500,9 +533,7 @@ const sortOptions = [
                             <span class="text-muted-foreground">Date</span>
                             <p class="font-medium">
                                 {{
-                                    formatDate(
-                                        selectedRecord.apprehension_date,
-                                    )
+                                    formatDate(selectedRecord.apprehension_date)
                                 }}
                             </p>
                         </div>
@@ -570,7 +601,7 @@ const sortOptions = [
 
                     <div v-if="selectedRecord.notes" class="text-sm">
                         <span class="text-muted-foreground">Notes</span>
-                        <p class="whitespace-pre-line font-medium">
+                        <p class="font-medium whitespace-pre-line">
                             {{ selectedRecord.notes }}
                         </p>
                     </div>

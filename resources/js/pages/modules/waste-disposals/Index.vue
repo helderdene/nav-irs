@@ -5,11 +5,13 @@ import { Download, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
-    index as wasteDisposalsIndex,
     update,
     destroy,
     exportMethod,
 } from '@/actions/App/Http/Controllers/WasteDisposalController';
+
+// Legacy route stub (listing route removed in Phase 25)
+const wasteDisposalsIndex = () => ({ url: '/waste-disposals' });
 import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -43,8 +45,12 @@ import type {
 const props = defineProps<WasteDisposalPageProps>();
 
 const page = usePage();
-const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
-const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const authRoles = computed(
+    () => (page.props.auth as { roles: string[] }).roles,
+);
+const authUser = computed(
+    () => page.props.auth.user as { id: number; operator_id: number | null },
+);
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
 const isViewer = computed(() => authRoles.value.includes('viewer'));
@@ -59,8 +65,10 @@ function canEdit(record: { operator_id?: number | null }): boolean {
     if (isEnforcer.value) {
         return false;
     }
-    return authUser.value.operator_id !== null
-        && authUser.value.operator_id === record.operator_id;
+    return (
+        authUser.value.operator_id !== null &&
+        authUser.value.operator_id === record.operator_id
+    );
 }
 
 function canDelete(): boolean {
@@ -453,24 +461,57 @@ const sortOptions = [
                     >
                         <div class="flex items-start justify-between">
                             <div class="min-w-0 flex-1">
-                                <p class="font-mono text-sm font-semibold">{{ (item as WasteDisposalData).doc_number }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as WasteDisposalData).incident_date) }}</p>
+                                <p class="font-mono text-sm font-semibold">
+                                    {{ (item as WasteDisposalData).doc_number }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{
+                                        formatDate(
+                                            (item as WasteDisposalData)
+                                                .incident_date,
+                                        )
+                                    }}
+                                </p>
                             </div>
                             <CardActionMenu
                                 :can-edit="canEdit(item as WasteDisposalData)"
                                 :can-delete="canDelete()"
                                 @edit="openEditModal(item as WasteDisposalData)"
-                                @delete="openDeleteDialog(item as WasteDisposalData)"
+                                @delete="
+                                    openDeleteDialog(item as WasteDisposalData)
+                                "
                             />
                         </div>
-                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
-                            <p>{{ (item as WasteDisposalData).location ?? '-' }}</p>
-                            <p>{{ truncate((item as WasteDisposalData).action_taken, 60) }}</p>
+                        <div
+                            class="mt-2 space-y-1 text-sm text-muted-foreground"
+                        >
+                            <p>
+                                {{
+                                    (item as WasteDisposalData).location ?? '-'
+                                }}
+                            </p>
+                            <p>
+                                {{
+                                    truncate(
+                                        (item as WasteDisposalData)
+                                            .action_taken,
+                                        60,
+                                    )
+                                }}
+                            </p>
                         </div>
                         <div class="mt-2">
                             <StatusBadge
-                                :status="(item as WasteDisposalData).cleanup_at ? 'cleaned' : 'pending'"
-                                :label="(item as WasteDisposalData).cleanup_at ? 'Cleaned' : 'Pending'"
+                                :status="
+                                    (item as WasteDisposalData).cleanup_at
+                                        ? 'cleaned'
+                                        : 'pending'
+                                "
+                                :label="
+                                    (item as WasteDisposalData).cleanup_at
+                                        ? 'Cleaned'
+                                        : 'Pending'
+                                "
                             />
                         </div>
                     </div>
@@ -550,7 +591,7 @@ const sortOptions = [
 
                     <div v-if="selectedRecord.notes" class="text-sm">
                         <span class="text-muted-foreground">Notes</span>
-                        <p class="whitespace-pre-line font-medium">
+                        <p class="font-medium whitespace-pre-line">
                             {{ selectedRecord.notes }}
                         </p>
                     </div>
@@ -796,10 +837,7 @@ const sortOptions = [
                                     accept="image/*"
                                     class="w-full text-sm"
                                     @change="
-                                        handlePhotoChange(
-                                            $event,
-                                            'photo_after',
-                                        )
+                                        handlePhotoChange($event, 'photo_after')
                                     "
                                 />
                             </div>

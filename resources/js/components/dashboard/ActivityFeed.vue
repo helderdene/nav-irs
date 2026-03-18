@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { useTimeAgo } from '@vueuse/core';
-import { computed } from 'vue';
 
-import { index as cctvRequestsIndex } from '@/routes/cctv-requests';
-import { index as violationsIndex } from '@/routes/violations';
-import { index as accidentsIndex } from '@/routes/accidents';
-import { index as apprehensionsIndex } from '@/routes/apprehensions';
-import { index as wasteDisposalsIndex } from '@/routes/waste-disposals';
-import { index as electricalIncidentsIndex } from '@/routes/electrical-incidents';
 import type { ActivityItem } from '@/types/dashboard';
 
 const props = defineProps<{
@@ -33,19 +26,21 @@ const moduleLabels: Record<string, string> = {
     electrical_incident: 'Electrical Incident',
 };
 
-const moduleRoutes: Record<string, () => string> = {
-    cctv_request: () => cctvRequestsIndex.url(),
-    violation: () => violationsIndex.url(),
-    accident: () => accidentsIndex.url(),
-    apprehension: () => apprehensionsIndex.url(),
-    waste_disposal: () => wasteDisposalsIndex.url(),
-    electrical_incident: () => electricalIncidentsIndex.url(),
+// Static routes for legacy module activity items (old listing routes removed in Phase 25).
+// These will be updated in Phase 27 data migration to use dynamic incident type slugs.
+const moduleRoutes: Record<string, string> = {
+    cctv_request: '/cctv-requests',
+    violation: '/violations',
+    accident: '/accidents',
+    apprehension: '/apprehensions',
+    waste_disposal: '/waste-disposals',
+    electrical_incident: '/electrical-incidents',
 };
 
 function navigateToModule(module: string): void {
-    const routeFn = moduleRoutes[module];
-    if (routeFn) {
-        router.visit(routeFn());
+    const route = moduleRoutes[module];
+    if (route) {
+        router.visit(route);
     }
 }
 
@@ -65,13 +60,13 @@ function getModuleLabel(module: string): string {
 <template>
     <div class="rounded-xl border bg-white">
         <div class="border-b px-4 py-3">
-            <h3 class="text-sm font-semibold text-gray-900">
-                Recent Activity
-            </h3>
+            <h3 class="text-sm font-semibold text-gray-900">Recent Activity</h3>
         </div>
         <div class="divide-y">
             <template v-if="data.length === 0">
-                <div class="px-4 py-8 text-center text-sm text-muted-foreground">
+                <div
+                    class="px-4 py-8 text-center text-sm text-muted-foreground"
+                >
                     No recent activity
                 </div>
             </template>

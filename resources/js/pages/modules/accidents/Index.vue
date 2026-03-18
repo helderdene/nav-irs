@@ -5,11 +5,13 @@ import { Download, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import {
-    index as accidentsIndex,
     update,
     destroy,
     exportMethod as exportAccidents,
 } from '@/actions/App/Http/Controllers/AccidentController';
+
+// Legacy route stub (listing route removed in Phase 25)
+const accidentsIndex = () => ({ url: '/accidents' });
 import CardActionMenu from '@/components/CardActionMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -38,8 +40,12 @@ import type { AccidentData, AccidentPageProps } from '@/types/accident';
 const props = defineProps<AccidentPageProps>();
 
 const page = usePage();
-const authRoles = computed(() => (page.props.auth as { roles: string[] }).roles);
-const authUser = computed(() => page.props.auth.user as { id: number; operator_id: number | null });
+const authRoles = computed(
+    () => (page.props.auth as { roles: string[] }).roles,
+);
+const authUser = computed(
+    () => page.props.auth.user as { id: number; operator_id: number | null },
+);
 const isAdmin = computed(() => authRoles.value.includes('admin'));
 const isEnforcer = computed(() => authRoles.value.includes('enforcer'));
 const isViewer = computed(() => authRoles.value.includes('viewer'));
@@ -54,8 +60,10 @@ function canEdit(record: { operator_id?: number | null }): boolean {
     if (isEnforcer.value) {
         return false;
     }
-    return authUser.value.operator_id !== null
-        && authUser.value.operator_id === record.operator_id;
+    return (
+        authUser.value.operator_id !== null &&
+        authUser.value.operator_id === record.operator_id
+    );
 }
 
 function canDelete(): boolean {
@@ -366,10 +374,7 @@ function submitEdit(): void {
     );
 }
 
-function handlePhotoChange(
-    event: Event,
-    field: 'photo' | 'ovr_photo',
-): void {
+function handlePhotoChange(event: Event, field: 'photo' | 'ovr_photo'): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     editForm[field] = file;
@@ -447,8 +452,17 @@ const sortOptions = [
                     >
                         <div class="flex items-start justify-between">
                             <div class="min-w-0 flex-1">
-                                <p class="font-mono text-sm font-semibold">{{ (item as AccidentData).doc_number }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">{{ formatDate((item as AccidentData).accident_date) }}</p>
+                                <p class="font-mono text-sm font-semibold">
+                                    {{ (item as AccidentData).doc_number }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{
+                                        formatDate(
+                                            (item as AccidentData)
+                                                .accident_date,
+                                        )
+                                    }}
+                                </p>
                             </div>
                             <CardActionMenu
                                 :can-edit="canEdit(item as AccidentData)"
@@ -457,11 +471,27 @@ const sortOptions = [
                                 @delete="openDeleteDialog(item as AccidentData)"
                             />
                         </div>
-                        <div class="mt-2 space-y-1 text-sm text-muted-foreground">
+                        <div
+                            class="mt-2 space-y-1 text-sm text-muted-foreground"
+                        >
                             <div>
-                                <StatusBadge :status="(item as AccidentData).party_type.toLowerCase()" />
+                                <StatusBadge
+                                    :status="
+                                        (
+                                            item as AccidentData
+                                        ).party_type.toLowerCase()
+                                    "
+                                />
                             </div>
-                            <p>{{ truncate((item as AccidentData).vehicles_involved, 60) }}</p>
+                            <p>
+                                {{
+                                    truncate(
+                                        (item as AccidentData)
+                                            .vehicles_involved,
+                                        60,
+                                    )
+                                }}
+                            </p>
                             <p>{{ (item as AccidentData).location ?? '-' }}</p>
                         </div>
                     </div>
@@ -552,7 +582,7 @@ const sortOptions = [
 
                     <div v-if="selectedRecord.notes" class="text-sm">
                         <span class="text-muted-foreground">Notes</span>
-                        <p class="whitespace-pre-line font-medium">
+                        <p class="font-medium whitespace-pre-line">
                             {{ selectedRecord.notes }}
                         </p>
                     </div>
@@ -733,9 +763,7 @@ const sortOptions = [
                                     type="file"
                                     accept="image/*"
                                     class="w-full text-sm"
-                                    @change="
-                                        handlePhotoChange($event, 'photo')
-                                    "
+                                    @change="handlePhotoChange($event, 'photo')"
                                 />
                             </div>
                             <div>
