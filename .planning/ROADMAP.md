@@ -131,9 +131,9 @@ Plans:
 **Requirements**: SVC-01, SVC-02, SVC-03
 **Plans:** 3/3 plans complete
 Plans:
-- [ ] 26-01-PLAN.md -- Dashboard backend rewrite (DashboardService, DashboardController, models) + frontend (SummaryCards, charts, filters, enforcer dashboard, types)
-- [ ] 26-02-PLAN.md -- Reports backend (ReportService, ReportController, DynamicIncidentReportExport, Blade templates) + frontend (reports page dynamic cards)
-- [ ] 26-03-PLAN.md -- Ticketing adaptation (TicketService, TicketController, TicketExport) + listing enhancements (status badges, Create Ticket button)
+- [x] 26-01-PLAN.md -- Dashboard backend rewrite (DashboardService, DashboardController, models) + frontend (SummaryCards, charts, filters, enforcer dashboard, types)
+- [x] 26-02-PLAN.md -- Reports backend (ReportService, ReportController, DynamicIncidentReportExport, Blade templates) + frontend (reports page dynamic cards)
+- [x] 26-03-PLAN.md -- Ticketing adaptation (TicketService, TicketController, TicketExport) + listing enhancements (status badges, Create Ticket button)
 **Success Criteria** (what must be TRUE):
   1. Dashboard summary cards, charts, and activity feed display correct data from the unified incidents table, filterable by dynamic type
   2. Report exports (Excel and PDF) generate dynamic column headers from each type's field schema and include the correct custom field values

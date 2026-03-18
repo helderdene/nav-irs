@@ -34,11 +34,15 @@ tech-stack:
 key-files:
   created:
     - tests/Feature/DynamicIncident/DynamicTicketTest.php
+    - resources/js/components/FormCombobox.vue
   modified:
     - app/Services/TicketService.php
     - app/Http/Controllers/TicketController.php
     - app/Exports/TicketExport.php
     - resources/js/pages/incidents/TypeIndex.vue
+    - app/Http/Controllers/IncidentListingController.php
+    - resources/js/components/IncidentForm/DynamicFieldRenderer.vue
+    - routes/web.php
     - tests/Feature/TicketControllerTest.php
 
 key-decisions:
@@ -64,17 +68,19 @@ completed: 2026-03-18
 
 - **Duration:** 5 min
 - **Started:** 2026-03-18T16:30:07Z
-- **Completed:** 2026-03-18T16:36:02Z
-- **Tasks:** 2 (auto) + 1 (checkpoint pending)
-- **Files modified:** 6
+- **Completed:** 2026-03-18T17:01:00Z
+- **Tasks:** 3 (2 auto + 1 checkpoint verified)
+- **Files modified:** 11
 
 ## Accomplishments
+
 - Removed all hardcoded INCIDENT_TYPE_LABELS dictionaries from TicketController and TicketExport
 - Simplified syncIncidentStatus to only append notes (no status/outcome field sync)
 - Dynamic ticket type filter dropdown from IncidentType database query with slug-based filtering
 - Ticket status badges visible on incident listing table rows and mobile cards
 - Create Ticket button in view modal footer for admin users when incident has no ticket
 - 7 new DynamicTicketTest tests plus updated existing TicketControllerTest and TicketServiceTest
+- Checkpoint verified by user -- complete Phase 26 service layer adaptation approved
 
 ## Task Commits
 
@@ -82,39 +88,64 @@ Each task was committed atomically:
 
 1. **Task 1: Adapt TicketService, TicketController, TicketExport backend and update existing tests** - `f5bb629` (feat)
 2. **Task 2: Add ticket status badge and Create Ticket button to incident listing page** - `9a85c4a` (feat)
-3. **Task 3: Verify complete Phase 26 service layer adaptation** - checkpoint (human-verify pending)
+3. **Task 3: Verify complete Phase 26 service layer adaptation** - checkpoint approved
+
+**Post-checkpoint fix:** `45641cd` (fix) - Ticket creation route from incident listing, FormCombobox allow_custom, View Ticket link fix
 
 ## Files Created/Modified
+
 - `app/Services/TicketService.php` - Simplified syncIncidentStatus, added Incident model handling
 - `app/Http/Controllers/TicketController.php` - Removed INCIDENT_TYPE_LABELS, dynamic getIncidentTypeOptions from DB, resolveIncidentTypeLabel helper, slug-based filter
-- `app/Exports/TicketExport.php` - Removed INCIDENT_TYPE_LABELS, dynamic type label resolution, slug-based filter
-- `resources/js/pages/incidents/TypeIndex.vue` - StatusBadge on doc number, Create Ticket button in modal footer, StatusBadge in ticket section
-- `tests/Feature/TicketControllerTest.php` - Updated incident_type filter test for slug-based filtering, updated sync tests for simplified behavior
+- `app/Exports/TicketExport.php` - Removed INCIDENT_TYPE_LABELS, dynamic type label resolution
+- `resources/js/pages/incidents/TypeIndex.vue` - StatusBadge on doc number, Create Ticket button in modal footer, View Ticket link
+- `app/Http/Controllers/IncidentListingController.php` - Ticket creation route support from incident listing
+- `resources/js/components/FormCombobox.vue` - New component with allow_custom support for ticket creation
+- `resources/js/components/IncidentForm/DynamicFieldRenderer.vue` - Minor update
+- `routes/web.php` - Ticket creation route addition
+- `tests/Feature/TicketControllerTest.php` - Updated incident_type filter test for slug-based filtering, updated sync tests
 - `tests/Feature/DynamicIncident/DynamicTicketTest.php` - 7 new tests covering ticket creation, listing labels, filtering, status sync, export, filter dropdown
 
 ## Decisions Made
+
 - syncIncidentStatus simplified to note-append only -- ticket status IS the resolution status per locked Phase 26 decision; no CctvRequest.status or Violation.outcome sync on resolution
 - Slug-based IncidentType filter replaces direct ticketable_type string filter -- future-proof for when all tickets link to unified Incident model
 - loadMorph used for selective eager loading of Incident->incidentType to avoid N+1 queries while supporting legacy morph types
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+### Auto-fixed Issues
+
+**1. [Rule 3 - Blocking] Ticket creation route from incident listing**
+- **Found during:** Post-checkpoint verification
+- **Issue:** Create Ticket button navigated to ticket creation but route did not support incident_id pre-population from incident listing
+- **Fix:** Added route support in web.php, IncidentListingController, FormCombobox allow_custom prop, and View Ticket link fix
+- **Files modified:** app/Http/Controllers/IncidentListingController.php, resources/js/components/FormCombobox.vue, resources/js/pages/incidents/TypeIndex.vue, routes/web.php, resources/js/components/IncidentForm/DynamicFieldRenderer.vue
+- **Verification:** Ticket creation from incident listing works end-to-end
+- **Committed in:** `45641cd`
+
+---
+
+**Total deviations:** 1 auto-fixed (1 blocking)
+**Impact on plan:** Essential fix for Create Ticket button to function end-to-end. No scope creep.
 
 ## Issues Encountered
-None
+
+None beyond the post-checkpoint fix documented above.
 
 ## User Setup Required
+
 None - no external service configuration required.
 
 ## Next Phase Readiness
+
 - Phase 26 complete (all 3 plans) -- dashboard, reports, and ticketing adapted for dynamic incident types
 - Phase 27 data migration can proceed -- all service layers ready for unified Incident model
 - Legacy morph type backward compatibility maintained in TicketService and TicketController
+- Known concern: ticket morph + media transfer must be atomic with rollback strategy (documented in STATE.md blockers)
 
 ## Self-Check: PASSED
 
-All files verified present, all commit hashes verified in git log.
+All files verified present, all commit hashes (f5bb629, 9a85c4a, 45641cd) verified in git log.
 
 ---
 *Phase: 26-service-layer-adaptation*
