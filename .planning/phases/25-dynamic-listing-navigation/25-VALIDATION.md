@@ -38,9 +38,9 @@ created: 2026-03-18
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 25-01-01 | 01 | 1 | LIST-01 | feature | `php artisan test --compact --filter=IncidentController` | ❌ W0 | ⬜ pending |
-| 25-01-02 | 01 | 1 | LIST-03 | feature | `php artisan test --compact --filter=IncidentController` | ❌ W0 | ⬜ pending |
-| 25-02-01 | 02 | 1 | LIST-02 | feature | `php artisan test --compact --filter=Sidebar` | ❌ W0 | ⬜ pending |
+| 25-01-01 | 01 | 1 | LIST-01 | feature | `php artisan test --compact --filter=IncidentListing` | ❌ W0 | ⬜ pending |
+| 25-01-02 | 01 | 1 | LIST-03 | feature | `php artisan test --compact --filter=IncidentListing` | ❌ W0 | ⬜ pending |
+| 25-02-01 | 02 | 1 | LIST-02 | feature | `php artisan test --compact --filter=SidebarNavigation` | ❌ W0 | ⬜ pending |
 | 25-02-02 | 02 | 1 | LIST-01 | feature | `php artisan test --compact --filter=IncidentListing` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -49,7 +49,7 @@ created: 2026-03-18
 
 ## Wave 0 Requirements
 
-- [ ] `tests/Feature/IncidentControllerTest.php` — stubs for LIST-01, LIST-03
+- [ ] `tests/Feature/DynamicIncident/IncidentListingTest.php` — stubs for LIST-01, LIST-03
 - [ ] Existing test infrastructure covers framework setup
 
 *If none: "Existing infrastructure covers all phase requirements."*
