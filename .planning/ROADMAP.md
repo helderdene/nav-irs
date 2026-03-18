@@ -48,7 +48,7 @@
 - [x] **Phase 22: Category & Type Admin** (3 plans) - Admin CRUD pages for incident categories and incident types with role permissions and cloning (completed 2026-03-18)
 - [x] **Phase 23: Custom Field Builder** (2 plans) - Visual field builder UI for admin to define, order, and configure custom fields per incident type (completed 2026-03-18)
 - [x] **Phase 24: Dynamic Incident Form** (2 plans) - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation (completed 2026-03-18)
-- [ ] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation
+- [x] **Phase 25: Dynamic Listing & Navigation** (2 plans) - Unified incident listing with dynamic columns and database-driven sidebar navigation (completed 2026-03-18)
 - [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
 - [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
 
@@ -116,10 +116,10 @@ Plans:
 **Goal**: Operators can browse and filter incidents through dynamic listing pages and database-driven sidebar navigation
 **Depends on**: Phase 24
 **Requirements**: LIST-01, LIST-02, LIST-03
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
-- [ ] 25-01-PLAN.md -- Backend: IncidentListingController, ListIncidentsRequest, Incident::scopeFiltered, routes, HandleInertiaRequests shared props, Pest tests
-- [ ] 25-02-PLAN.md -- Frontend: TypeIndex.vue dynamic listing page, AppSidebar dynamic categories, FloatingActionButton context-aware, human verification
+- [x] 25-01-PLAN.md -- Backend: IncidentListingController, ListIncidentsRequest, Incident::scopeFiltered, routes, HandleInertiaRequests shared props, Pest tests
+- [x] 25-02-PLAN.md -- Frontend: TypeIndex.vue dynamic listing page, AppSidebar dynamic categories, FloatingActionButton context-aware, human verification
 **Success Criteria** (what must be TRUE):
   1. A unified incident listing page shows columns dynamically based on the selected type's field schema, replacing the 7 separate module index pages
   2. Sidebar navigation renders categories and their types from the database, reflecting admin-configured order, icons, and colors
@@ -159,7 +159,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
 | 23. Custom Field Builder | 2/2 | Complete    | 2026-03-18 | - |
 | 24. Dynamic Incident Form | 2/2 | Complete    | 2026-03-18 | - |
-| 25. Dynamic Listing & Navigation | 1/2 | In Progress|  | - |
+| 25. Dynamic Listing & Navigation | 2/2 | Complete | 2026-03-18 | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
 | 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
