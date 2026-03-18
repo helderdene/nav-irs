@@ -119,6 +119,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('admin/incident-types/{incidentType}', [Admin\IncidentTypeController::class, 'update'])->name('admin.incident-types.update');
         Route::patch('admin/incident-types/{incidentType}/toggle-active', [Admin\IncidentTypeController::class, 'toggleActive'])->name('admin.incident-types.toggle-active');
         Route::post('admin/incident-types/{incidentType}/clone', [Admin\IncidentTypeController::class, 'clone'])->name('admin.incident-types.clone');
+        Route::get('admin/incident-types/{incidentType}/fields', [Admin\IncidentTypeController::class, 'fields'])->name('admin.incident-types.fields');
+        Route::patch('admin/incident-types/{incidentType}/field-schema', [Admin\IncidentTypeController::class, 'updateFieldSchema'])->name('admin.incident-types.update-field-schema');
     });
 });
 

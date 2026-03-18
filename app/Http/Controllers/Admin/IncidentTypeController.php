@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreIncidentTypeRequest;
+use App\Http\Requests\Admin\UpdateFieldSchemaRequest;
 use App\Http\Requests\Admin\UpdateIncidentTypeRequest;
 use App\Models\IncidentType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class IncidentTypeController extends Controller
 {
@@ -72,5 +75,21 @@ class IncidentTypeController extends Controller
         }
 
         return back()->with('success', 'Order saved.');
+    }
+
+    public function fields(IncidentType $incidentType): Response
+    {
+        $incidentType->load('category');
+
+        return Inertia::render('admin/incident-types/Fields', [
+            'incidentType' => $incidentType,
+        ]);
+    }
+
+    public function updateFieldSchema(UpdateFieldSchemaRequest $request, IncidentType $incidentType): RedirectResponse
+    {
+        $incidentType->update(['field_schema' => $request->validated()['field_schema']]);
+
+        return back()->with('success', 'Field schema updated.');
     }
 }
