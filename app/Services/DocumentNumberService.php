@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\IncidentType;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -52,5 +53,20 @@ class DocumentNumberService
         $paddedNumber = str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
         return $formattedDate.'-'.$paddedNumber.$suffix;
+    }
+
+    /**
+     * Generate a document number for a dynamic incident type.
+     *
+     * Uses the type's configured module and suffix, falling back
+     * to slug-based defaults when not set by admin.
+     */
+    public function generateForType(IncidentType $type, ?Carbon $date = null): string
+    {
+        $date = $date ?? Carbon::now();
+        $module = $type->doc_number_module ?? $type->slug;
+        $suffix = $type->doc_number_suffix ?? '';
+
+        return $this->generate($module, $date, $suffix);
     }
 }
