@@ -72,7 +72,7 @@ Requirements for Dynamic Incident Types & Categories milestone. Each maps to roa
 
 | Feature | Reason |
 |---------|--------|
-| Full layout/form builder (drag sections, columns, tabs) | Over-engineering — field list with ordering is sufficient for government use |
+| Full layout/form builder (drag sections, columns, tabs) | Over-engineering -- field list with ordering is sufficient for government use |
 | Calculated/formula fields | Mini-DSL complexity not justified at 14-operator scale |
 | Per-type ticket lifecycles | Forward-only lifecycle is a governance decision, not a type-level config |
 | Field versioning/schema history | Append-only field changes sufficient; full versioning adds complexity without clear value |
@@ -84,39 +84,39 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CAT-01 | — | Pending |
-| CAT-02 | — | Pending |
-| CAT-03 | — | Pending |
-| TYPE-01 | — | Pending |
-| TYPE-02 | — | Pending |
-| TYPE-03 | — | Pending |
-| TYPE-04 | — | Pending |
-| TYPE-05 | — | Pending |
-| FIELD-01 | — | Pending |
-| FIELD-02 | — | Pending |
-| FIELD-03 | — | Pending |
-| FIELD-04 | — | Pending |
-| FIELD-05 | — | Pending |
-| FORM-01 | — | Pending |
-| FORM-02 | — | Pending |
-| FORM-03 | — | Pending |
-| FORM-04 | — | Pending |
-| LIST-01 | — | Pending |
-| LIST-02 | — | Pending |
-| LIST-03 | — | Pending |
-| SVC-01 | — | Pending |
-| SVC-02 | — | Pending |
-| SVC-03 | — | Pending |
-| MIG-01 | — | Pending |
-| MIG-02 | — | Pending |
-| MIG-03 | — | Pending |
-| MIG-04 | — | Pending |
+| CAT-01 | Phase 22 | Pending |
+| CAT-02 | Phase 22 | Pending |
+| CAT-03 | Phase 22 | Pending |
+| TYPE-01 | Phase 22 | Pending |
+| TYPE-02 | Phase 22 | Pending |
+| TYPE-03 | Phase 22 | Pending |
+| TYPE-04 | Phase 22 | Pending |
+| TYPE-05 | Phase 22 | Pending |
+| FIELD-01 | Phase 23 | Pending |
+| FIELD-02 | Phase 23 | Pending |
+| FIELD-03 | Phase 23 | Pending |
+| FIELD-04 | Phase 23 | Pending |
+| FIELD-05 | Phase 23 | Pending |
+| FORM-01 | Phase 24 | Pending |
+| FORM-02 | Phase 24 | Pending |
+| FORM-03 | Phase 24 | Pending |
+| FORM-04 | Phase 24 | Pending |
+| LIST-01 | Phase 25 | Pending |
+| LIST-02 | Phase 25 | Pending |
+| LIST-03 | Phase 25 | Pending |
+| SVC-01 | Phase 26 | Pending |
+| SVC-02 | Phase 26 | Pending |
+| SVC-03 | Phase 26 | Pending |
+| MIG-01 | Phase 27 | Pending |
+| MIG-02 | Phase 27 | Pending |
+| MIG-03 | Phase 27 | Pending |
+| MIG-04 | Phase 21 | Pending |
 
 **Coverage:**
 - v3.0 requirements: 27 total
-- Mapped to phases: 0
-- Unmapped: 27 ⚠️
+- Mapped to phases: 27
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-18*
-*Last updated: 2026-03-18 after initial definition*
+*Last updated: 2026-03-18 after roadmap creation*

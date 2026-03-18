@@ -4,6 +4,7 @@
 
 - v1.0 MVP - Phases 1-14 (shipped 2026-03-08)
 - v2.0 Incident Ticketing & Processing - Phases 15-20 (shipped 2026-03-17)
+- v3.0 Dynamic Incident Types & Categories - Phases 21-27 (in progress)
 
 ## Phases
 
@@ -39,14 +40,114 @@
 
 </details>
 
+### v3.0 Dynamic Incident Types & Categories (In Progress)
+
+**Milestone Goal:** Replace the 7 hardcoded incident types with an admin-configurable dynamic system -- categories, types, custom field builder, dynamic forms, and data migration.
+
+- [ ] **Phase 21: Schema Foundation** - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions
+- [ ] **Phase 22: Category & Type Admin** - Admin CRUD pages for incident categories and incident types with role permissions and cloning
+- [ ] **Phase 23: Custom Field Builder** - Visual field builder UI for admin to define, order, and configure custom fields per incident type
+- [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
+- [ ] **Phase 25: Dynamic Listing & Navigation** - Unified incident listing with dynamic columns and database-driven sidebar navigation
+- [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
+- [ ] **Phase 27: Data Migration & Cleanup** - Migrate historical data from 7 tables, update ticket morphs and media references, decommission old code
+
+## Phase Details
+
+### Phase 21: Schema Foundation
+**Goal**: The data infrastructure exists for dynamic incident categories, types, and field schemas -- all 7 existing types are represented as dynamic type definitions
+**Depends on**: Nothing (first phase of v3.0)
+**Requirements**: MIG-04
+**Success Criteria** (what must be TRUE):
+  1. IncidentCategory, IncidentType, and Incident models exist with migrations and all relationships defined
+  2. The field_schema JSON format is finalized and validated against all 7 existing incident types (each type's specific fields are expressible in the schema)
+  3. Running the seeder creates all 7 existing incident types as dynamic IncidentType records with correct field schemas, categories, icons, and ordering
+  4. The Incident model stores shared fields (date, time, location, barangay, operator) as columns and type-specific data in a custom_fields JSON column
+**Plans**: TBD
+
+### Phase 22: Category & Type Admin
+**Goal**: Admin users can fully manage incident categories and types through the web interface
+**Depends on**: Phase 21
+**Requirements**: CAT-01, CAT-02, CAT-03, TYPE-01, TYPE-02, TYPE-03, TYPE-04, TYPE-05
+**Success Criteria** (what must be TRUE):
+  1. Admin can create a new category with name, description, icon, and color, and it appears in the category list
+  2. Admin can edit any category's details and delete categories that have no types assigned
+  3. Admin can drag categories to reorder them, and the new order persists in the sidebar and type selector
+  4. Admin can create, edit, deactivate, and reactivate incident types within categories, and deactivated types are hidden from operators but preserve historical records
+  5. Admin can configure which roles can see/create each type, and can clone an existing type's field configuration as a starting point for a new type
+**Plans**: TBD
+
+### Phase 23: Custom Field Builder
+**Goal**: Admin users can visually define and configure the custom fields that appear on each incident type's form
+**Depends on**: Phase 22
+**Requirements**: FIELD-01, FIELD-02, FIELD-03, FIELD-04, FIELD-05
+**Success Criteria** (what must be TRUE):
+  1. Admin can add custom fields of any supported type (text, number, dropdown, date, checkbox, file upload) to an incident type and see them listed in the field builder
+  2. Admin can mark each field as required or optional, and the setting is stored in the field schema
+  3. Admin can drag-and-drop fields to reorder them, and the display order is reflected in the incident form
+  4. Admin can define dropdown options for dropdown-type fields (add, edit, remove choices)
+**Plans**: TBD
+
+### Phase 24: Dynamic Incident Form
+**Goal**: Operators create incidents using a form that renders dynamically from the type's field schema instead of hardcoded Vue components
+**Depends on**: Phase 23
+**Requirements**: FORM-01, FORM-02, FORM-03, FORM-04
+**Success Criteria** (what must be TRUE):
+  1. The incident form renders input fields dynamically based on the selected type's field_schema -- no hardcoded TypeField components are used for field rendering
+  2. Server-side validation rules are generated from field_schema definitions (required/optional, type constraints), and invalid submissions show appropriate error messages
+  3. The type selector displays categories and types from the database with their configured icons and colors, respecting the admin-set display order
+  4. Photo upload slots are configurable per incident type via field schema, and photos are attached correctly to the unified Incident model
+**Plans**: TBD
+
+### Phase 25: Dynamic Listing & Navigation
+**Goal**: Operators can browse and filter incidents through dynamic listing pages and database-driven sidebar navigation
+**Depends on**: Phase 24
+**Requirements**: LIST-01, LIST-02, LIST-03
+**Success Criteria** (what must be TRUE):
+  1. A unified incident listing page shows columns dynamically based on the selected type's field schema, replacing the 7 separate module index pages
+  2. Sidebar navigation renders categories and their types from the database, reflecting admin-configured order, icons, and colors
+  3. The incident listing supports server-side filtering, sorting, and pagination on both shared columns and dynamic custom fields
+**Plans**: TBD
+
+### Phase 26: Service Layer Adaptation
+**Goal**: Dashboard analytics, report exports, and ticketing all work correctly with the unified Incident model and dynamic types
+**Depends on**: Phase 25
+**Requirements**: SVC-01, SVC-02, SVC-03
+**Success Criteria** (what must be TRUE):
+  1. Dashboard summary cards, charts, and activity feed display correct data from the unified incidents table, filterable by dynamic type
+  2. Report exports (Excel and PDF) generate dynamic column headers from each type's field schema and include the correct custom field values
+  3. Tickets can be created, assigned, and tracked for any dynamically-created incident type, with the same lifecycle as hardcoded types
+**Plans**: TBD
+
+### Phase 27: Data Migration & Cleanup
+**Goal**: All historical incident data is migrated to the unified system and old hardcoded code is removed
+**Depends on**: Phase 26
+**Requirements**: MIG-01, MIG-02, MIG-03
+**Success Criteria** (what must be TRUE):
+  1. All historical records from the 7 existing incident tables are present in the unified incidents table with correct shared fields and custom_fields JSON
+  2. All existing ticket morph references point to the unified Incident model, and ticket detail pages display correctly for migrated incidents
+  3. All Spatie media records (photos) are transferred to the unified Incident model, and photos display correctly on migrated incident detail views
+  4. Old incident models, controllers, Vue TypeField components, and module index pages are removed -- the codebase uses only the dynamic system
+**Plans**: TBD
+
 ## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
+| 21. Schema Foundation | v3.0 | 0/? | Not started | - |
+| 22. Category & Type Admin | v3.0 | 0/? | Not started | - |
+| 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
+| 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
+| 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
+| 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
+| 27. Data Migration & Cleanup | v3.0 | 0/? | Not started | - |
 
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-17 after v2.0 milestone completion*
+*Last updated: 2026-03-18 after v3.0 roadmap creation*

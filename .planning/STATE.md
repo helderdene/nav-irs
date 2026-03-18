@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
-status: defining_requirements
+status: ready_to_plan
 stopped_at: null
 last_updated: "2026-03-18T00:00:00.000Z"
-last_activity: 2026-03-18 -- Milestone v3.0 started
+last_activity: 2026-03-18 -- Roadmap created for v3.0 (7 phases, 27 requirements)
 progress:
-  total_phases: 0
+  total_phases: 7
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,14 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-18)
 
 **Core value:** CCTV operators can accurately log, track, and retrieve incident records with enforced data consistency. Incident reports become actionable tickets tracked from report to resolution.
-**Current focus:** v3.0 — Dynamic Incident Types & Categories
+**Current focus:** v3.0 Phase 21 -- Schema Foundation
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-18 — Milestone v3.0 started
+Phase: 21 of 27 (Schema Foundation)
+Plan: --
+Status: Ready to plan
+Last activity: 2026-03-18 -- v3.0 roadmap created (7 phases, 27 requirements mapped)
+
+Progress: [..........] 0%
 
 ## Performance Metrics
 
@@ -51,8 +53,8 @@ Recent decisions affecting current work:
 
 - [v2.0]: Polymorphic ticket model (ticketable morph, not nullable FKs)
 - [v2.0]: Extend existing unified incident form with ticketing fields (not new form)
-- [v2.0]: Department/responder list is CRUD-managed by admin
-- [v2.0]: Ticket lifecycle: Open -> Assigned -> In Progress -> Resolved -> Closed
+- [v3.0 research]: Unified Incident model with JSON custom_fields (not EAV) -- MySQL 8 JSON support mature, 14-operator scale
+- [v3.0 research]: field_schema JSON format is the critical contract between database, validation, rendering, and admin builder
 
 ### Pending Todos
 
@@ -61,14 +63,16 @@ None yet.
 ### Roadmap Evolution
 
 - 2026-03-16: v2.0 roadmap created -- 6 phases (15-20), 15 plans, 17 requirements mapped
-- 2026-03-18: v3.0 milestone started -- Dynamic Incident Types & Categories
+- 2026-03-18: v3.0 roadmap created -- 7 phases (21-27), 27 requirements mapped
 
 ### Blockers/Concerns
 
-None yet.
+- [Phase 21]: field_schema JSON format must be validated against ALL 7 existing types before finalization
+- [Phase 24]: Spatie MediaLibrary registerMediaCollections() timing with dynamic collections needs verification
+- [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 ## Session Continuity
 
 Last session: 2026-03-18T00:00:00Z
-Stopped at: Milestone v3.0 started — defining requirements
+Stopped at: v3.0 roadmap created -- ready to plan Phase 21
 Resume file: None
