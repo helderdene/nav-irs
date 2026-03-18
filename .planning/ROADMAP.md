@@ -46,7 +46,7 @@
 
 - [x] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions (completed 2026-03-18)
 - [x] **Phase 22: Category & Type Admin** (3 plans) - Admin CRUD pages for incident categories and incident types with role permissions and cloning (completed 2026-03-18)
-- [ ] **Phase 23: Custom Field Builder** - Visual field builder UI for admin to define, order, and configure custom fields per incident type
+- [ ] **Phase 23: Custom Field Builder** (2 plans) - Visual field builder UI for admin to define, order, and configure custom fields per incident type
 - [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
 - [ ] **Phase 25: Dynamic Listing & Navigation** - Unified incident listing with dynamic columns and database-driven sidebar navigation
 - [ ] **Phase 26: Service Layer Adaptation** - Dashboard analytics, report exports, and ticketing system adapted to unified Incident model
@@ -88,12 +88,15 @@ Plans:
 **Goal**: Admin users can visually define and configure the custom fields that appear on each incident type's form
 **Depends on**: Phase 22
 **Requirements**: FIELD-01, FIELD-02, FIELD-03, FIELD-04, FIELD-05
+**Plans:** 2 plans
+Plans:
+- [ ] 23-01-PLAN.md -- Backend: controller methods, UpdateFieldSchemaRequest, routes, Pest tests
+- [ ] 23-02-PLAN.md -- Frontend: Fields.vue builder page, Index.vue integration, human verification
 **Success Criteria** (what must be TRUE):
   1. Admin can add custom fields of any supported type (text, number, dropdown, date, checkbox, file upload) to an incident type and see them listed in the field builder
   2. Admin can mark each field as required or optional, and the setting is stored in the field schema
   3. Admin can drag-and-drop fields to reorder them, and the display order is reflected in the incident form
   4. Admin can define dropdown options for dropdown-type fields (add, edit, remove choices)
-**Plans**: TBD
 
 ### Phase 24: Dynamic Incident Form
 **Goal**: Operators create incidents using a form that renders dynamically from the type's field schema instead of hardcoded Vue components
@@ -148,7 +151,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
 | 21. Schema Foundation | 2/2 | Complete    | 2026-03-18 | - |
 | 22. Category & Type Admin | 3/3 | Complete    | 2026-03-18 | - |
-| 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
+| 23. Custom Field Builder | v3.0 | 0/2 | Planned | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |
 | 25. Dynamic Listing & Navigation | v3.0 | 0/? | Not started | - |
 | 26. Service Layer Adaptation | v3.0 | 0/? | Not started | - |
@@ -157,4 +160,4 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 ---
 *v1.0 details: `.planning/milestones/v1.0-ROADMAP.md`*
 *v2.0 details: `.planning/milestones/v2.0-ROADMAP.md`*
-*Last updated: 2026-03-18 after Phase 22 planning*
+*Last updated: 2026-03-18 after Phase 23 planning*
