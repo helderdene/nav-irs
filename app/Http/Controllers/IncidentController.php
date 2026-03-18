@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TicketSourceType;
+use App\Http\Requests\Incident\StoreDynamicIncidentRequest;
 use App\Http\Requests\Incident\StoreIncidentRequest;
 use App\Models\Apprehension;
 use App\Models\Barangay;
 use App\Models\CctvRequest;
+use App\Models\IncidentCategory;
+use App\Models\IncidentType;
 use App\Models\Operator;
 use App\Models\User;
 use App\Models\Violation;
+use App\Services\DynamicIncidentService;
 use App\Services\IncidentService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -19,6 +23,7 @@ class IncidentController extends Controller
 {
     public function __construct(
         protected IncidentService $service,
+        protected DynamicIncidentService $dynamicService,
     ) {}
 
     public function create(): Response
@@ -55,6 +60,24 @@ class IncidentController extends Controller
                 'value' => $case->value,
                 'label' => $case->label(),
             ])->all(),
+            'categories' => IncidentCategory::query()
+                ->ordered()
+                ->withActiveTypes()
+                ->get()
+                ->map(function (IncidentCategory $category) use ($user) {
+                    $category->setRelation(
+                        'incidentTypes',
+                        $category->incidentTypes->filter(function (IncidentType $type) use ($user) {
+                            $allowedRoles = $type->allowed_roles ?? [];
+
+                            return count(array_intersect($user->getRoleNames()->toArray(), $allowedRoles)) > 0;
+                        })->values()
+                    );
+
+                    return $category;
+                })
+                ->filter(fn ($cat) => $cat->incidentTypes->isNotEmpty())
+                ->values(),
         ]);
     }
 
@@ -74,6 +97,24 @@ class IncidentController extends Controller
             ->route($this->service->redirectRoute($request->incident_type))
             ->with('highlight', $record->id)
             ->with('success', $message);
+    }
+
+    public function storeDynamic(StoreDynamicIncidentRequest $request): RedirectResponse
+    {
+        $type = IncidentType::findOrFail($request->incident_type_id);
+
+        [$incident, $ticket] = $this->dynamicService->store(
+            $request->validated(),
+            $type,
+            $request->user(),
+        );
+
+        $message = 'Incident logged successfully.';
+        if ($ticket) {
+            $message .= " Ticket {$ticket->tracking_number} created.";
+        }
+
+        return redirect()->route('dashboard')->with('success', $message);
     }
 
     /**

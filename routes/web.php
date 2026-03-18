@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:admin|operator|enforcer'])->group(function () {
         Route::get('incidents/create', [IncidentController::class, 'create'])->name('incidents.create');
         Route::post('incidents', [IncidentController::class, 'store'])->name('incidents.store');
+        Route::post('incidents/dynamic', [IncidentController::class, 'storeDynamic'])->name('incidents.store-dynamic');
     });
 
     Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');

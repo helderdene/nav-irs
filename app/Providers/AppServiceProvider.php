@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\SmsDriverInterface;
+use App\Models\IncidentType;
 use App\Models\User;
 use App\Sms\LogSmsDriver;
 use App\Sms\SemaphoreSmsDriver;
@@ -84,6 +85,17 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return $user->hasRole('admin') || $user->hasRole('operator');
+        });
+
+        Gate::define('create-dynamic-incident', function (User $user, IncidentType $type) {
+            if ($user->hasRole('viewer')) {
+                return false;
+            }
+
+            $allowedRoles = $type->allowed_roles ?? [];
+            $userRoles = $user->getRoleNames()->toArray();
+
+            return count(array_intersect($userRoles, $allowedRoles)) > 0;
         });
     }
 
