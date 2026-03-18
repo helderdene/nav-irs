@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\TicketSourceType;
 use App\Http\Requests\Incident\StoreDynamicIncidentRequest;
 use App\Models\Barangay;
-use App\Models\Incident;
 use App\Models\IncidentCategory;
 use App\Models\IncidentType;
 use App\Models\Operator;
@@ -26,26 +25,6 @@ class IncidentController extends Controller
         /** @var User $user */
         $user = auth()->user();
 
-        $enforcerNames = $user->hasRole('admin')
-            ? User::role('enforcer')->where('is_active', true)->pluck('name')
-                ->merge(
-                    Incident::query()
-                        ->whereNotNull('custom_fields->enforcer_name')
-                        ->distinct()
-                        ->pluck('custom_fields->enforcer_name')
-                )
-                ->merge(
-                    Incident::query()
-                        ->whereNotNull('custom_fields->ctpmo_name')
-                        ->distinct()
-                        ->pluck('custom_fields->ctpmo_name')
-                )
-                ->filter()
-                ->unique()
-                ->sort()
-                ->values()
-            : [];
-
         return Inertia::render('incidents/Create', [
             'operators' => Operator::query()
                 ->where('is_active', true)
@@ -57,7 +36,6 @@ class IncidentController extends Controller
                 ->select(['id', 'name'])
                 ->orderBy('name')
                 ->get(),
-            'enforcerNames' => $enforcerNames,
             'sourceTypeOptions' => collect(TicketSourceType::cases())->map(fn ($case) => [
                 'value' => $case->value,
                 'label' => $case->label(),

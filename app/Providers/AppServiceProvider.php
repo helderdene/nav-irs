@@ -3,15 +3,12 @@
 namespace App\Providers;
 
 use App\Contracts\SmsDriverInterface;
-use App\Models\IncidentType;
-use App\Models\User;
 use App\Sms\LogSmsDriver;
 use App\Sms\SemaphoreSmsDriver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -40,7 +37,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureMorphMap();
-        $this->registerGates();
     }
 
     /**
@@ -60,23 +56,6 @@ class AppServiceProvider extends ServiceProvider
             'incident_type' => \App\Models\IncidentType::class,
             'incident' => \App\Models\Incident::class,
         ]);
-    }
-
-    /**
-     * Register authorization gates.
-     */
-    protected function registerGates(): void
-    {
-        Gate::define('create-dynamic-incident', function (User $user, IncidentType $type) {
-            if ($user->hasRole('viewer')) {
-                return false;
-            }
-
-            $allowedRoles = $type->allowed_roles ?? [];
-            $userRoles = $user->getRoleNames()->toArray();
-
-            return count(array_intersect($userRoles, $allowedRoles)) > 0;
-        });
     }
 
     /**
