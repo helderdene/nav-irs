@@ -8,6 +8,8 @@ use App\Http\Requests\Ticket\AssignTicketRequest;
 use App\Http\Requests\Ticket\SendSmsRequest;
 use App\Http\Requests\Ticket\TransitionTicketRequest;
 use App\Models\Department;
+use App\Models\Incident;
+use App\Models\IncidentType;
 use App\Models\Ticket;
 use App\Services\SmsService;
 use App\Services\TicketService;
@@ -29,15 +31,6 @@ class TicketController extends Controller
         'tracking_number',
         'status',
         'created_at',
-    ];
-
-    private const INCIDENT_TYPE_LABELS = [
-        'cctv_request' => 'CCTV Request',
-        'violation' => 'Violation',
-        'accident' => 'Accident',
-        'apprehension' => 'Apprehension',
-        'waste_disposal' => 'Waste Disposal',
-        'electrical_incident' => 'Electrical Incident',
     ];
 
     public function __construct(
@@ -68,31 +61,43 @@ class TicketController extends Controller
             ->when($filters['department_id'] ?? null, fn ($q, $d) => $q->where('department_id', $d))
             ->when($filters['date_from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($filters['date_to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($filters['incident_type'] ?? null, fn ($q, $t) => $q->where('ticketable_type', $t))
+            ->when($filters['incident_type'] ?? null, function ($q, $slug) {
+                $incidentType = IncidentType::query()->where('slug', $slug)->first();
+                if ($incidentType) {
+                    $q->whereHasMorph('ticketable', [Incident::class], fn ($sub) => $sub->where('incident_type_id', $incidentType->id));
+                } else {
+                    $q->where('ticketable_type', $slug);
+                }
+            })
             ->orderBy($sort, $direction)
             ->paginate($perPage)
-            ->withQueryString()
-            ->through(function (Ticket $ticket) use ($user) {
-                $canSeePhone = $user->hasAnyRole(['admin', 'operator']);
+            ->withQueryString();
 
-                return [
-                    'id' => $ticket->id,
-                    'tracking_number' => $ticket->tracking_number,
-                    'status' => $ticket->status->value,
-                    'incident_type_label' => self::INCIDENT_TYPE_LABELS[$ticket->ticketable_type] ?? ucwords(str_replace('_', ' ', $ticket->ticketable_type)),
-                    'ticketable_type' => $ticket->ticketable_type,
-                    'ticketable_id' => $ticket->ticketable_id,
-                    'department' => $ticket->department ? [
-                        'id' => $ticket->department->id,
-                        'name' => $ticket->department->name,
-                        'abbreviation' => $ticket->department->abbreviation,
-                    ] : null,
-                    'reporter_name' => $ticket->reporter_name,
-                    'reporter_phone' => $canSeePhone ? $ticket->reporter_phone : null,
-                    'source_type' => $ticket->source_type?->value,
-                    'created_at' => $ticket->created_at?->toISOString(),
-                ];
-            });
+        $tickets->loadMorph('ticketable', [
+            Incident::class => ['incidentType:id,name'],
+        ]);
+
+        $tickets->through(function (Ticket $ticket) use ($user) {
+            $canSeePhone = $user->hasAnyRole(['admin', 'operator']);
+
+            return [
+                'id' => $ticket->id,
+                'tracking_number' => $ticket->tracking_number,
+                'status' => $ticket->status->value,
+                'incident_type_label' => $this->resolveIncidentTypeLabel($ticket),
+                'ticketable_type' => $ticket->ticketable_type,
+                'ticketable_id' => $ticket->ticketable_id,
+                'department' => $ticket->department ? [
+                    'id' => $ticket->department->id,
+                    'name' => $ticket->department->name,
+                    'abbreviation' => $ticket->department->abbreviation,
+                ] : null,
+                'reporter_name' => $ticket->reporter_name,
+                'reporter_phone' => $canSeePhone ? $ticket->reporter_phone : null,
+                'source_type' => $ticket->source_type?->value,
+                'created_at' => $ticket->created_at?->toISOString(),
+            ];
+        });
 
         $canSeePhone = $user->hasAnyRole(['admin', 'operator']);
 
@@ -116,6 +121,9 @@ class TicketController extends Controller
         }
 
         $ticket->load(['statusHistory.changedBy', 'department', 'ticketable', 'creator']);
+        $ticket->loadMorph('ticketable', [
+            Incident::class => ['incidentType:id,name'],
+        ]);
 
         $canSeePhone = $user->hasAnyRole(['admin', 'operator']);
         $canSendSms = $user->hasAnyRole(['admin', 'operator']);
@@ -159,7 +167,7 @@ class TicketController extends Controller
             'id' => $ticket->id,
             'tracking_number' => $ticket->tracking_number,
             'status' => $ticket->status->value,
-            'incident_type_label' => self::INCIDENT_TYPE_LABELS[$ticket->ticketable_type] ?? ucwords(str_replace('_', ' ', $ticket->ticketable_type)),
+            'incident_type_label' => $this->resolveIncidentTypeLabel($ticket),
             'ticketable_type' => $ticket->ticketable_type,
             'ticketable_id' => $ticket->ticketable_id,
             'department' => $ticket->department ? [
@@ -243,15 +251,32 @@ class TicketController extends Controller
     }
 
     /**
-     * Get incident type options for filter dropdown.
+     * Get incident type options for filter dropdown from database.
      *
      * @return list<array{value: string, label: string}>
      */
     private function getIncidentTypeOptions(): array
     {
-        return collect(self::INCIDENT_TYPE_LABELS)
-            ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
-            ->values()
+        return IncidentType::query()
+            ->active()
+            ->ordered()
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (IncidentType $type) => [
+                'value' => $type->slug,
+                'label' => $type->name,
+            ])
             ->all();
+    }
+
+    /**
+     * Resolve the incident type label for a ticket from the ticketable relationship.
+     */
+    private function resolveIncidentTypeLabel(Ticket $ticket): string
+    {
+        if ($ticket->ticketable instanceof Incident) {
+            return $ticket->ticketable->incidentType?->name ?? 'Unknown Type';
+        }
+
+        return ucwords(str_replace('_', ' ', $ticket->ticketable_type));
     }
 }

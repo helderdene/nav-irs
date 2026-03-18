@@ -6,6 +6,9 @@ use App\Enums\TicketStatus;
 use App\Enums\ViolationOutcome;
 use App\Models\CctvRequest;
 use App\Models\Department;
+use App\Models\Incident;
+use App\Models\IncidentCategory;
+use App\Models\IncidentType;
 use App\Models\SmsLog;
 use App\Models\Ticket;
 use App\Models\User;
@@ -285,11 +288,34 @@ test('filters correctly scope results by date range', function () {
     );
 });
 
-test('filters correctly scope results by incident_type', function () {
-    Ticket::factory()->count(2)->create(['ticketable_type' => 'violation']);
-    Ticket::factory()->create(['ticketable_type' => 'accident']);
+test('filters correctly scope results by incident_type slug', function () {
+    $category = IncidentCategory::factory()->create();
+    $typeA = IncidentType::factory()->create([
+        'name' => 'Violation w/ OVR',
+        'slug' => 'violation-w-ovr',
+        'incident_category_id' => $category->id,
+        'is_active' => true,
+    ]);
+    $typeB = IncidentType::factory()->create([
+        'name' => 'Accident',
+        'slug' => 'accident',
+        'incident_category_id' => $category->id,
+        'is_active' => true,
+    ]);
 
-    $response = $this->actingAs($this->operator)->get('/tickets?incident_type=violation');
+    $incidentA = Incident::factory()->create(['incident_type_id' => $typeA->id]);
+    $incidentB = Incident::factory()->create(['incident_type_id' => $typeB->id]);
+
+    Ticket::factory()->count(2)->create([
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incidentA->id,
+    ]);
+    Ticket::factory()->create([
+        'ticketable_type' => 'incident',
+        'ticketable_id' => $incidentB->id,
+    ]);
+
+    $response = $this->actingAs($this->operator)->get('/tickets?incident_type=violation-w-ovr');
 
     $response->assertSuccessful();
     $response->assertInertia(fn ($page) => $page
@@ -299,7 +325,7 @@ test('filters correctly scope results by incident_type', function () {
 
 // --- incident sync tests ---
 
-test('resolving a ticket updates linked Violation outcome to Resolved and appends note', function () {
+test('resolving a ticket appends note to linked Violation without changing outcome', function () {
     $violation = Violation::factory()->create(['outcome' => ViolationOutcome::Pending, 'notes' => 'Original note']);
     $ticket = Ticket::factory()->inProgress()->create([
         'ticketable_type' => 'violation',
@@ -312,13 +338,13 @@ test('resolving a ticket updates linked Violation outcome to Resolved and append
     ]);
 
     $violation->refresh();
-    expect($violation->outcome)->toBe(ViolationOutcome::Resolved);
+    expect($violation->outcome)->toBe(ViolationOutcome::Pending);
     expect($violation->notes)->toContain('Original note');
     expect($violation->notes)->toContain("Ticket {$ticket->tracking_number}");
     expect($violation->notes)->toContain('Resolved');
 });
 
-test('resolving a ticket updates linked CctvRequest status to closed and appends to remarks', function () {
+test('resolving a ticket appends note to linked CctvRequest without changing status', function () {
     $cctvRequest = CctvRequest::factory()->create(['status' => CctvRequestStatus::Approved, 'result' => CctvRequestResult::Pending, 'remarks' => null]);
     $ticket = Ticket::factory()->inProgress()->create([
         'ticketable_type' => 'cctv_request',
@@ -331,8 +357,8 @@ test('resolving a ticket updates linked CctvRequest status to closed and appends
     ]);
 
     $cctvRequest->refresh();
-    expect($cctvRequest->status)->toBe(CctvRequestStatus::Closed);
-    expect($cctvRequest->result)->toBe(CctvRequestResult::Pending); // result not auto-set — operator updates manually
+    expect($cctvRequest->status)->toBe(CctvRequestStatus::Approved);
+    expect($cctvRequest->result)->toBe(CctvRequestResult::Pending);
     expect($cctvRequest->remarks)->toContain("Ticket {$ticket->tracking_number}");
     expect($cctvRequest->remarks)->toContain('Resolved');
 });

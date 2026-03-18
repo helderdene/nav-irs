@@ -2,6 +2,8 @@
 
 namespace App\Exports;
 
+use App\Models\Incident;
+use App\Models\IncidentType;
 use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -10,15 +12,6 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class TicketExport implements FromQuery, WithHeadings, WithMapping
 {
-    private const INCIDENT_TYPE_LABELS = [
-        'cctv_request' => 'CCTV Request',
-        'violation' => 'Violation',
-        'accident' => 'Accident',
-        'apprehension' => 'Apprehension',
-        'waste_disposal' => 'Waste Disposal',
-        'electrical_incident' => 'Electrical Incident',
-    ];
-
     /**
      * @param  array<string, mixed>  $filters
      */
@@ -37,7 +30,14 @@ class TicketExport implements FromQuery, WithHeadings, WithMapping
             ->when($this->filters['department_id'] ?? null, fn ($q, $d) => $q->where('department_id', $d))
             ->when($this->filters['date_from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($this->filters['date_to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($this->filters['incident_type'] ?? null, fn ($q, $t) => $q->where('ticketable_type', $t))
+            ->when($this->filters['incident_type'] ?? null, function ($q, $slug) {
+                $incidentType = IncidentType::query()->where('slug', $slug)->first();
+                if ($incidentType) {
+                    $q->whereHasMorph('ticketable', [Incident::class], fn ($sub) => $sub->where('incident_type_id', $incidentType->id));
+                } else {
+                    $q->where('ticketable_type', $slug);
+                }
+            })
             ->orderBy('created_at', 'desc');
     }
 
@@ -67,7 +67,7 @@ class TicketExport implements FromQuery, WithHeadings, WithMapping
         return [
             $row->tracking_number,
             ucwords(str_replace('_', ' ', $row->status->value)),
-            $this->incidentTypeLabel($row->ticketable_type),
+            $this->resolveIncidentTypeLabel($row),
             $row->department?->name,
             $row->reporter_name,
             $row->created_at?->format('m/d/Y'),
@@ -76,8 +76,12 @@ class TicketExport implements FromQuery, WithHeadings, WithMapping
         ];
     }
 
-    private function incidentTypeLabel(string $morphType): string
+    private function resolveIncidentTypeLabel(Ticket $ticket): string
     {
-        return self::INCIDENT_TYPE_LABELS[$morphType] ?? ucwords(str_replace('_', ' ', $morphType));
+        if ($ticket->ticketable instanceof Incident) {
+            return $ticket->ticketable->incidentType?->name ?? 'Unknown Type';
+        }
+
+        return ucwords(str_replace('_', ' ', $ticket->ticketable_type));
     }
 }
