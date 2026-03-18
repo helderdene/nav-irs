@@ -1,655 +1,554 @@
-# Architecture Research
+# Architecture Patterns: Dynamic Incident Types & Custom Field Builder
 
-**Domain:** Incident Ticketing & Processing — integration layer on existing CCTV-MES (Laravel 12 + Inertia.js + Vue 3)
-**Researched:** 2026-03-16
-**Confidence:** HIGH — based on direct codebase inspection of v1.0 source
+**Domain:** Schema-driven dynamic form system for government incident tracking
+**Researched:** 2026-03-18
+**Overall confidence:** HIGH (based on thorough code analysis + ecosystem research)
 
-> This document replaces the v1.0 architecture research (2026-03-07). It focuses exclusively on v2.0 additions and how they integrate with the existing system. The v1.0 architectural patterns (module controllers, FormRequests, Policies, DataTable) remain unchanged and are referenced but not repeated.
+## Current Architecture Inventory
 
----
+Before designing the new system, here is a precise map of every component that references hardcoded incident types. Each of these must be migrated or adapted.
 
-## Standard Architecture
+### Backend (PHP/Laravel)
 
-### System Overview
+| Component | Location | Hardcoding | Impact |
+|-----------|----------|------------|--------|
+| **7 Eloquent models** | `app/Models/{CctvRequest,Violation,Accident,Apprehension,WasteDisposal,ElectricalIncident}.php` + ViolationNoOvr shares Violation model | Each has own table, fillable, casts, media collections, scoped filters | HIGH - core data layer |
+| **IncidentService** | `app/Services/IncidentService.php` | `$typeMap` array mapping 7 types to models/modules/suffixes/routes; `mapPayload()` with 7-branch match; `handlePhotos()` with 7-branch slot map | HIGH - orchestration hub |
+| **DocumentNumberService** | `app/Services/DocumentNumberService.php` | Module string + suffix passed from IncidentService | MEDIUM - needs dynamic module/suffix |
+| **TicketService** | `app/Services/TicketService.php` | `syncIncidentStatus()` has instanceof checks for CctvRequest, Violation | MEDIUM - status sync logic |
+| **DashboardService** | `app/Services/DashboardService.php` | 6 model references in `$modules`, per-model date columns, `INCIDENT_TYPE_LABELS` constant, per-model `withCount` on Barangay | HIGH - analytics pipeline |
+| **ReportService** | `app/Services/ReportService.php` | `MODULES` constant mapping 6 models, `MODULE_LABELS` | MEDIUM - reporting |
+| **StoreIncidentRequest** | `app/Http/Requests/Incident/StoreIncidentRequest.php` | `in:request,vio-ovr,...` validation; 7-branch `typeRules()` match | HIGH - validation layer |
+| **IncidentController** | `app/Http/Controllers/IncidentController.php` | `getAllowedTypes()` hardcoded lists; passes `CctvRequest::CASE_TYPES` | MEDIUM - entry point |
+| **6 Module Controllers** | `app/Http/Controllers/{CctvRequest,Violation,...}Controller.php` | Per-type index/update/destroy/export with model-specific queries | HIGH - CRUD endpoints |
+| **AppServiceProvider** | `app/Providers/AppServiceProvider.php` | `enforceMorphMap` with 6 incident model entries; `create-incident` gate with hardcoded type lists | HIGH - morph + auth |
+| **Barangay model** | `app/Models/Barangay.php` | 6 `HasMany` relationships, one per incident model | MEDIUM - relationship fan-out |
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                         Browser / Mobile                              │
-│  ┌────────────────────┐  ┌──────────────────┐  ┌──────────────────┐  │
-│  │ Operator/Admin UI  │  │  Enforcer Cards  │  │  Public Portal   │  │
-│  │  (authenticated)   │  │  (authenticated) │  │  (no-auth)       │  │
-│  └─────────┬──────────┘  └────────┬─────────┘  └────────┬─────────┘  │
-└────────────┼────────────────────── ┼─────────────────────┼───────────┘
-             │  Inertia.js SSR       │                      │  Inertia
-             ▼                       ▼                      ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│                        Laravel 12 (web.php)                           │
-│                                                                        │
-│  ┌────────────────────────────────────────────────────────────────┐   │
-│  │                  EXISTING — v1.0 (do not modify)               │   │
-│  │  IncidentController   Module Controllers (x7)   Admin CRUD     │   │
-│  │  IncidentService      DocumentNumberService      DashboardSvc  │   │
-│  └────────────────────────────────────────────────────────────────┘   │
-│                                ↑ extended, not replaced               │
-│  ┌────────────────────────────────────────────────────────────────┐   │
-│  │                    NEW — v2.0 additions                         │   │
-│  │  TicketController     DepartmentController   TrackingController │   │
-│  │  TicketService        SmsNotificationService                    │   │
-│  └────────────────────────────────────────────────────────────────┘   │
-│                                                                        │
-│  ┌────────────────────────────────────────────────────────────────┐   │
-│  │              Shared Infrastructure (unchanged)                  │   │
-│  │  spatie/laravel-permission   spatie/laravel-activitylog         │   │
-│  │  spatie/laravel-medialibrary  FormRequest validation            │   │
-│  │  Eloquent Policies            DocumentNumberService             │   │
-│  └────────────────────────────────────────────────────────────────┘   │
-│                                                                        │
-│  ┌────────────────────────────────────────────────────────────────┐   │
-│  │                        MySQL 8 Database                         │   │
-│  │  EXISTING TABLES                 NEW TABLES                    │   │
-│  │  violations, accidents, etc.     tickets                       │   │
-│  │  users, operators, barangays     departments                   │   │
-│  │  document_number_counters        ticket_status_history         │   │
-│  │  media, activity_log             sms_logs                      │   │
-│  └────────────────────────────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-             ┌────────────────────────────┐
-             │    External SMS Provider    │
-             │  (pluggable driver — TBD)   │
-             └────────────────────────────┘
-```
+### Frontend (Vue 3/TypeScript)
 
-### Component Responsibilities
+| Component | Location | Hardcoding | Impact |
+|-----------|----------|------------|--------|
+| **IncidentForm.vue** | `resources/js/components/IncidentForm/IncidentForm.vue` | 7 imports for TypeField components; `typeConfig` object with 7 entries; `photoSlots` with 7 branches; `clearTypeFields()` resetting 20+ fields; `validateStep()` with type-specific rules | CRITICAL - main form orchestrator |
+| **TypeSelector.vue** | `resources/js/components/IncidentForm/TypeSelector.vue` | `allTypes` array with 7 hardcoded card definitions (slug, icon, name, description) | HIGH - type picker |
+| **7 TypeFields components** | `resources/js/components/IncidentForm/TypeFields/*.vue` | Each renders type-specific form fields with hardcoded options (violation types, vehicle types, etc.) | HIGH - type-specific forms |
+| **FormReview.vue** | `resources/js/components/IncidentForm/FormReview.vue` | `typeSpecificFields` computed with 7 branches building review data | MEDIUM - review display |
+| **types.ts** | `resources/js/components/IncidentForm/types.ts` | `IncidentFormData` type with union of all 20+ fields from all types | HIGH - type definitions |
+| **7 Module Index pages** | `resources/js/pages/modules/*.vue` | Per-type table columns, filters, card views | HIGH - listing pages |
+| **Dashboard components** | `resources/js/components/dashboard/*.vue` | Module-specific cards, charts, filters | MEDIUM - analytics UI |
 
-| Component | New/Modified | Responsibility | Communicates With |
-|-----------|-------------|----------------|-------------------|
-| `IncidentController` | Modified | Extended to pass department list for optional reporter step | `IncidentService` |
-| `IncidentService` | Modified | Conditionally calls `TicketService` after incident creation inside existing transaction | `TicketService`, `DocumentNumberService` |
-| `StoreIncidentRequest` | Modified | Adds nullable reporter field validation to `sharedRules()` | — |
-| `IncidentForm.vue` | Modified | Adds optional step 5 (ReporterFields) to the existing 5-step wizard | `ReporterFields.vue` (new) |
-| `Ticket` model | New | Central ticketing record; polymorphic morph to any incident model; owns status lifecycle | `Department`, `User`, `TicketStatusHistory` |
-| `TicketController` | New | Index (queue), assign, status update, resolve, close; follows existing controller conventions | `Ticket`, `TicketPolicy`, `TicketService` |
-| `TicketService` | New | Ticket creation from incident, tracking number generation, status transition logic, SMS dispatch | `Ticket`, `SmsNotificationService`, `DocumentNumberService` |
-| `Department` model | New | Admin-managed list of assignable departments/units | `Ticket` |
-| `DepartmentController` | New | Admin CRUD; lives in `Admin\` namespace alongside existing admin controllers | `Department` |
-| `SmsNotificationService` | New | Pluggable driver abstraction; sends status-change SMS; logs to `sms_logs`; never throws | External provider, `SmsLog` |
-| `TrackingController` | New | Public (no-auth) page; lookup by tracking number; returns limited read-only view | `Ticket` |
-| `TicketPolicy` | New | Authorizes view/assign/updateStatus/resolve/close per role; follows existing Policy pattern | `User`, `Ticket` |
-| `TicketStatus` enum | New | Backed enum: `Open`, `Assigned`, `InProgress`, `Resolved`, `Closed`; defines valid transitions | `Ticket`, `TicketService` |
-| `TicketStatusHistory` model | New | Immutable append-only log of every status change with actor and optional note | `Ticket` |
-| `SmsLog` model | New | Audit record of every outbound SMS attempt: status, provider response, error | `Ticket` |
+## Recommended Architecture
 
----
+### Design Principle: Unified Incident Model with JSON Custom Fields
 
-## Data Model
+Replace 7 separate models/tables with a single `Incident` model that stores shared fields as columns and type-specific fields in a JSON column. This is the right approach because:
 
-### tickets table
+1. **Scale fits JSON perfectly.** At 14 operators, the system handles hundreds to low thousands of records per month, not millions. JSON query overhead is negligible.
+2. **Admin-configurable types require schema flexibility.** New types must work without migrations.
+3. **MySQL 8 JSON is mature enough.** `->` operator, `JSON_EXTRACT`, generated columns for indexable fields.
+4. **EAV is overkill.** The query complexity and join overhead of EAV tables are unjustified for this scale. JSON is 3-4x faster per benchmarks.
+5. **Existing polymorphic ticket system simplifies.** One morph type instead of six.
+
+### Database Schema
 
 ```
-tickets
-├── id
-├── tracking_number         UNIQUE — auto-generated via DocumentNumberService (module: 'ticket', suffix: '-T')
-│                            e.g. 031626-0001-T
-├── ticketable_type         polymorphic class string: App\Models\Violation, Accident, etc.
-├── ticketable_id           FK to the source incident record (no DB FK — polymorphic constraint)
-├── source_type             ENUM('cctv', 'public', 'responder', 'barangay')
-├── reporter_name           nullable string — walk-in / call-in reporter
-├── reporter_contact        nullable string — phone number for SMS notifications
-├── reporter_address        nullable string
-├── department_id           nullable FK → departments.id (set on assignment)
-├── assigned_to             nullable FK → users.id (responder user, optional)
-├── assigned_by             nullable FK → users.id (operator who assigned)
-├── assigned_at             nullable timestamp
-├── status                  ENUM('open','assigned','in_progress','resolved','closed') default 'open'
-├── resolution_notes        nullable text — filled by responder/operator on resolve
-├── resolved_at             nullable timestamp
-├── closed_at               nullable timestamp
-├── closed_by               nullable FK → users.id
-├── created_by              FK → users.id
-├── created_at / updated_at
+incident_categories
++-- id (PK)
++-- name (string, unique)
++-- slug (string, unique)
++-- description (text, nullable)
++-- icon (string, nullable) -- lucide icon name
++-- sort_order (int, default 0)
++-- is_active (bool, default true)
++-- timestamps
++-- soft_deletes
+
+incident_types
++-- id (PK)
++-- category_id (FK -> incident_categories)
++-- name (string)
++-- slug (string, unique)
++-- description (text, nullable)
++-- icon (string, nullable)
++-- doc_number_module (string) -- for DocumentNumberService
++-- doc_number_suffix (string, default '')
++-- field_schema (JSON) -- array of field definitions
++-- photo_slots (JSON) -- array of photo collection definitions
++-- sort_order (int, default 0)
++-- is_active (bool, default true)
++-- allowed_roles (JSON, nullable) -- null = all roles
++-- timestamps
++-- soft_deletes
+
+incidents
++-- id (PK)
++-- incident_type_id (FK -> incident_types)
++-- doc_number (string, indexed)
++-- incident_date (date, indexed) -- unified date column
++-- time (string, nullable)
++-- location (string)
++-- barangay_id (FK -> barangays, nullable)
++-- operator_id (FK -> operators)
++-- notes (text, nullable)
++-- custom_fields (JSON) -- stores type-specific values
++-- created_by (FK -> users)
++-- timestamps
++-- soft_deletes
 ```
 
-### departments table
+### Field Schema Format
 
-```
-departments
-├── id
-├── name                    string — e.g. "CTPMO", "CENRO", "City Engineering Office"
-├── contact_number          nullable string — displayed on public tracking portal
-├── is_active               boolean default true
-├── created_at / updated_at
-```
+The `field_schema` JSON column on `incident_types` defines what fields appear for that type. Each field definition:
 
-### ticket_status_history table
-
-```
-ticket_status_history
-├── id
-├── ticket_id               FK → tickets.id (cascade delete)
-├── from_status             nullable ENUM — null on initial open creation
-├── to_status               ENUM
-├── changed_by              FK → users.id
-├── notes                   nullable text — operator assignment note or resolution note
-├── created_at              (no updated_at — append-only)
-```
-
-### sms_logs table
-
-```
-sms_logs
-├── id
-├── ticket_id               FK → tickets.id
-├── recipient               string — phone number
-├── message                 text — full SMS body
-├── provider                string — driver name ('log', 'semaphore', 'twilio')
-├── status                  ENUM('sent', 'failed')
-├── provider_response       nullable JSON — raw provider API response
-├── sent_at                 nullable timestamp
-├── created_at
-```
-
----
-
-## Recommended Project Structure (v2.0 additions only)
-
-```
-app/
-├── Http/
-│   ├── Controllers/
-│   │   ├── Admin/
-│   │   │   └── DepartmentController.php       NEW — admin CRUD, Admin\ namespace
-│   │   ├── IncidentController.php             MODIFIED — pass departments to create()
-│   │   ├── TicketController.php               NEW — index, assign, status, resolve, close
-│   │   └── TrackingController.php             NEW — unauthenticated public lookup
-│   ├── Requests/
-│   │   ├── Incident/
-│   │   │   └── StoreIncidentRequest.php       MODIFIED — add reporter fields (nullable)
-│   │   ├── Admin/
-│   │   │   ├── StoreDepartmentRequest.php     NEW
-│   │   │   └── UpdateDepartmentRequest.php    NEW
-│   │   └── Ticket/
-│   │       ├── AssignTicketRequest.php        NEW
-│   │       └── ResolveTicketRequest.php       NEW
-├── Models/
-│   ├── Ticket.php                             NEW — polymorphic, status enum cast
-│   ├── Department.php                         NEW
-│   ├── TicketStatusHistory.php                NEW — no UpdatedAt, append-only
-│   └── SmsLog.php                             NEW
-├── Policies/
-│   └── TicketPolicy.php                       NEW — follows CctvRequestPolicy pattern
-├── Services/
-│   ├── IncidentService.php                    MODIFIED — conditionally calls TicketService
-│   ├── TicketService.php                      NEW — creation, transitions, tracking number
-│   └── SmsNotificationService.php             NEW — pluggable driver abstraction
-├── Enums/
-│   └── TicketStatus.php                       NEW — Open|Assigned|InProgress|Resolved|Closed
-├── Drivers/
-│   ├── Sms/
-│   │   ├── SmsDriverInterface.php             NEW — send(string $to, string $message): bool
-│   │   ├── LogSmsDriver.php                   NEW — writes to Laravel log (dev default)
-│   │   └── SemaphoreSmsDriver.php             NEW (or TwilioSmsDriver) — real provider
-
-resources/js/
-├── pages/
-│   ├── tickets/
-│   │   └── Index.vue                          NEW — operator ticket queue with DataTable
-│   ├── admin/
-│   │   └── departments/
-│   │       └── Index.vue                      NEW — admin department CRUD
-│   └── tracking/
-│       └── Show.vue                           NEW — public portal (no-auth layout)
-├── components/
-│   └── IncidentForm/
-│       ├── IncidentForm.vue                   MODIFIED — add optional step 5
-│       └── ReporterFields.vue                 NEW — step component for reporter info
-
-database/
-├── migrations/
-│   ├── xxxx_create_departments_table.php
-│   ├── xxxx_create_tickets_table.php
-│   ├── xxxx_create_ticket_status_history_table.php
-│   └── xxxx_create_sms_logs_table.php
-├── factories/
-│   ├── TicketFactory.php
-│   └── DepartmentFactory.php
-└── seeders/
-    └── DepartmentSeeder.php                   seed standard city departments
+```json
+[
+    {
+        "key": "violation_type",
+        "type": "select",
+        "label": "Violation Type",
+        "required": true,
+        "options": ["No Helmet", "Illegal Parking", "Counterflow", "Other"],
+        "placeholder": "Select violation type",
+        "grid_col": 1
+    },
+    {
+        "key": "plate_number",
+        "type": "text",
+        "label": "Plate Number",
+        "required": false,
+        "max_length": 20,
+        "placeholder": "ABC 1234",
+        "transform": "uppercase",
+        "grid_col": 2
+    },
+    {
+        "key": "ovr_number",
+        "type": "text",
+        "label": "OVR / Citation Number",
+        "required": true,
+        "max_length": 30,
+        "grid_col": 1
+    },
+    {
+        "key": "cleanup_at",
+        "type": "datetime",
+        "label": "Cleanup Date/Time",
+        "required": false,
+        "grid_col": 2
+    },
+    {
+        "key": "has_ovr",
+        "type": "checkbox",
+        "label": "Has OVR",
+        "required": false,
+        "default": false,
+        "grid_col": 1
+    }
+]
 ```
 
----
+**Supported field types:** `text`, `number`, `select`, `date`, `datetime`, `checkbox`, `textarea`, `combobox`
+
+No `file` type in field_schema -- photo uploads are handled separately via `photo_slots` because Spatie MediaLibrary needs collection definitions, not JSON values.
+
+### Photo Slots Format
+
+The `photo_slots` JSON column on `incident_types`:
+
+```json
+[
+    {
+        "key": "photo_before",
+        "label": "Photo Before",
+        "collection": "photo_before",
+        "required": true
+    },
+    {
+        "key": "photo_after",
+        "label": "Photo After",
+        "collection": "photo_after",
+        "required": false
+    }
+]
+```
+
+### Component Boundaries
+
+| Component | Responsibility | Communicates With |
+|-----------|---------------|-------------------|
+| **IncidentCategory** (model) | Groups incident types | IncidentType (hasMany) |
+| **IncidentType** (model) | Defines schema, doc numbering, photo slots, role access | IncidentCategory (belongsTo), Incident (hasMany) |
+| **Incident** (model) | Stores incident data with shared columns + JSON custom_fields | IncidentType (belongsTo), Ticket (morphOne via ticketable), Barangay, Operator, User, MediaLibrary |
+| **IncidentTypeService** (service) | CRUD for types/categories, schema validation | IncidentType, IncidentCategory |
+| **IncidentService** (service, rewritten) | Create/update incidents using dynamic schema | Incident, IncidentType, DocumentNumberService, TicketService |
+| **DynamicFieldRenderer.vue** (component) | Renders form fields from field_schema JSON | FormField, FormSelect, FormDateInput, FormTextarea, FormCombobox |
+| **DynamicFieldReview.vue** (component) | Renders field values for review step | Receives field_schema + custom_fields |
+| **FieldSchemaBuilder.vue** (component) | Admin UI for building field_schema | Used in admin IncidentType CRUD |
 
 ## Data Flow
 
-### Flow 1: Incident Creation with Ticket
+### Incident Creation Flow (New)
 
 ```
-Operator/Enforcer fills IncidentForm (Create.vue — 5 steps + optional step 6)
-    │
-    │  Step 1:  incident type (unchanged)
-    │  Step 2:  shared fields — date, location, operator (unchanged)
-    │  Step 3:  type-specific fields (unchanged)
-    │  Step 4:  photos (unchanged)
-    │  Step 5:  reporter info — name, contact, source_type (NEW, optional)
-    │
-    ▼
-POST /incidents  →  StoreIncidentRequest::rules()
-    │  sharedRules() now includes reporter fields (nullable)
-    │  typeRules() unchanged
-    ▼
-IncidentController::store()  →  IncidentService::store()
-    │
-    ▼
-DB::transaction (existing boundary extended, not replaced)
-    ├── $record = $modelClass::create($payload)    (unchanged)
-    ├── handlePhotos($record, $type, $data)         (unchanged)
-    └── if reporter_name or reporter_contact present:
-            TicketService::createFromIncident($record, $data, $user)
-                ├── DocumentNumberService::generate('ticket', now(), '-T')
-                ├── Ticket::create([ticketable = $record, tracking_number, ...])
-                └── TicketStatusHistory::create([from: null, to: open])
-    │
-    ▼
-Redirect to module index + flash "Ticket TKT-031626-0001-T created"
+1. User navigates to /incidents/create
+2. IncidentController::create() loads:
+   - Active IncidentTypes with categories (eager loaded)
+   - Operators, barangays (unchanged)
+   - Pre-generates doc numbers for allowed types
+3. TypeSelector.vue renders cards from server-provided types (not hardcoded)
+4. User selects type -> loads field_schema + photo_slots for that type
+5. SharedFields.vue renders (unchanged -- date, time, location, etc.)
+6. DynamicFieldRenderer.vue renders fields from field_schema
+7. PhotoStep.vue renders slots from photo_slots (already dynamic via props)
+8. DynamicFieldReview.vue renders review from field_schema + form values
+9. Form submits to IncidentController::store()
+10. StoreIncidentRequest validates shared rules + dynamic rules from field_schema
+11. IncidentService creates Incident with custom_fields JSON
+12. Photos attached via Spatie MediaLibrary (dynamic collections)
+13. Ticket created if source_type provided (unchanged)
 ```
 
-### Flow 2: Ticket Assignment
+### Dynamic Validation Flow
 
 ```
-Operator views tickets/Index.vue (ticket queue)
-    │
-    ▼
-GET /tickets  →  TicketController::index()
-    │  Returns paginated tickets with:
-    │  eager-loaded ticketable, department, assignedTo, statusHistory
-    │
-Operator opens AssignDialog on a ticket row
-    │
-    ▼
-PATCH /tickets/{ticket}/assign  →  TicketController::assign()
-    │
-    ├── AssignTicketRequest: department_id required, assigned_to nullable, notes nullable
-    ├── authorize via TicketPolicy::assign() — admin or operator only
-    ├── TicketService::transition($ticket, TicketStatus::Assigned, $user, $data)
-    │       ├── validate: current status must be 'open'
-    │       ├── DB::transaction
-    │       │   ├── Ticket::update(department_id, assigned_to, assigned_by, assigned_at, status)
-    │       │   └── TicketStatusHistory::create(from: open, to: assigned, notes)
-    │       └── SmsNotificationService::sendStatusChange($ticket, 'assigned')
-    │               └── try: send SMS  →  SmsLog::create(status: sent|failed)
-    │               └── catch: SmsLog::create(status: failed) — never throws
-    │
-    ▼
-back()->with('success', 'Ticket assigned.')
+Backend (StoreIncidentRequest):
+1. Load IncidentType by incident_type_id from request
+2. Validate shared fields (date, time, location, operator_id) -- static rules
+3. Iterate field_schema from IncidentType:
+   - For each field, generate Laravel validation rule:
+     text     -> ['nullable|required', 'string', 'max:{max_length}']
+     number   -> ['nullable|required', 'numeric']
+     select   -> ['nullable|required', 'string', 'in:{options joined}']
+     date     -> ['nullable|required', 'date']
+     checkbox -> ['nullable', 'boolean']
+   - Rules applied to custom_fields.{key}
+4. Validate photo uploads against photo_slots (required/optional)
+
+Frontend (IncidentForm.vue):
+1. Client-side validation mirrors backend from field_schema
+2. DynamicFieldRenderer emits validation errors per field
+3. Required fields checked on step navigation (nextStep)
 ```
 
-### Flow 3: Status Progression and Resolution
+## Patterns to Follow
 
-```
-Assigned user (or operator) updates status
-    │
-    ▼
-PATCH /tickets/{ticket}/status  →  TicketController::updateStatus()
-    │  Handles: open→assigned, assigned→in_progress transitions
-    │
-    or
-    │
-    ▼
-PATCH /tickets/{ticket}/resolve  →  TicketController::resolve()
-    │
-    ├── ResolveTicketRequest: resolution_notes required
-    ├── authorize via TicketPolicy::resolve()
-    ├── TicketService::transition($ticket, TicketStatus::Resolved, $user, $notes)
-    │       ├── validate: current status must be 'in_progress' or 'assigned'
-    │       ├── DB::transaction
-    │       │   ├── Ticket::update(status: resolved, resolution_notes, resolved_at)
-    │       │   └── TicketStatusHistory::create(from: in_progress, to: resolved)
-    │       └── SmsNotificationService::sendStatusChange($ticket, 'resolved')
-    │
-    ▼
-Response with updated ticket
-```
+### Pattern 1: Schema-Driven Validation
 
-### Flow 4: Public Tracking Portal
-
-```
-Public user visits https://cctv.navotas.gov.ph/track
-    │  No auth middleware — separate route, no sidebar layout
-    │
-    ▼
-GET /track  →  TrackingController::index()  (form page)
-
-User enters tracking number, submits
-
-GET /track/{trackingNumber}  →  TrackingController::show()
-    ├── Ticket::where('tracking_number', $trackingNumber)
-    │       ->with(['statusHistory', 'department:id,name,contact_number'])
-    │       ->firstOrFail()
-    │
-    └── Inertia::render('tracking/Show', [
-            'ticket' => [
-                'tracking_number', 'status', 'source_type', 'created_at',
-                'resolved_at', 'department.name', 'department.contact_number',
-                'statusHistory' => [['to_status', 'created_at']]
-                // reporter_name, reporter_contact EXCLUDED for privacy
-                // resolution_notes EXCLUDED for operational security
-            ]
-        ])
-    │
-    ▼
-Read-only status timeline (no-auth layout component, no sidebar)
-```
-
-### Flow 5: SMS Notification
-
-```
-TicketService calls SmsNotificationService::sendStatusChange(Ticket $ticket, string $event)
-    │
-    ├── Guard: if $ticket->reporter_contact is null → return false (no-op)
-    ├── Build message from $event:
-    │       'assigned'  → "Your report [TRK] has been assigned to [Dept]. Track: /track/[TRK]"
-    │       'resolved'  → "Your report [TRK] has been resolved. Track: /track/[TRK]"
-    │       'closed'    → "Your report [TRK] has been closed."
-    ├── Resolve $driver = app(SmsDriverInterface::class)
-    │       config('sms.driver') → 'log' (dev) | 'semaphore' | 'twilio'
-    ├── try:
-    │       $result = $driver->send($ticket->reporter_contact, $message)
-    │       SmsLog::create([..., status: 'sent', sent_at: now()])
-    │       return true
-    └── catch (Throwable):
-            SmsLog::create([..., status: 'failed', provider_response: error])
-            return false  // SMS failure NEVER propagates; ticket operation completes
-```
-
----
-
-## Architectural Patterns
-
-### Pattern 1: Polymorphic Ticket (ticketable morph)
-
-**What:** `Ticket` uses Eloquent polymorphic morph (`ticketable_type` / `ticketable_id`) to reference any of the 7 incident model types without 7 separate nullable foreign key columns.
-
-**When to use:** Any time a concept (ticket) needs to attach to heterogeneous parent types. Spatie MediaLibrary already uses this same pattern in the existing app (`media` table with `model_type`/`model_id`), so there is existing precedent and team familiarity.
-
-**Trade-offs:** No DB-level referential integrity on `ticketable_id`. Acceptable because ticket creation is always inside the same transaction as incident creation. Cross-ticket reporting queries on `ticketable_type` + `ticketable_id` require per-type eager loading or union queries.
+Generate Laravel validation rules dynamically from the field_schema JSON. This keeps validation in sync with the admin-configured schema without code changes.
 
 ```php
-// Ticket model
-public function ticketable(): MorphTo
+class StoreIncidentRequest extends FormRequest
 {
-    return $this->morphTo();
-}
-
-// On any incident model (e.g., Violation, Accident, ...)
-public function ticket(): MorphOne
-{
-    return $this->morphOne(Ticket::class, 'ticketable');
-}
-```
-
-### Pattern 2: Service-Orchestrated Ticket Creation (extending the existing transaction)
-
-**What:** `IncidentService::store()` is extended to optionally call `TicketService::createFromIncident()` inside the existing `DB::transaction`. The existing code path (incident creation without reporter info) is entirely unchanged.
-
-**When to use:** When adding a new cross-cutting side-effect to an existing operation without restructuring the controller or forking the transaction.
-
-**Trade-offs:** `IncidentService` gains a dependency on `TicketService`. This is preferable to placing ticket creation in the controller, which would split the transaction boundary and risk partial writes. The service-to-service dependency is straightforward and matches the existing pattern (`IncidentService` already depends on `DocumentNumberService`).
-
-```php
-// IncidentService::store() — modified section only
-return DB::transaction(function () use ($modelClass, $payload, $type, $data, $user) {
-    $record = $modelClass::create($payload);       // unchanged
-    $this->handlePhotos($record, $type, $data);    // unchanged
-
-    // new: conditional ticket creation
-    if (! empty($data['reporter_contact']) || ! empty($data['reporter_name'])) {
-        $this->ticketService->createFromIncident($record, $data, $user);
+    public function rules(): array
+    {
+        return array_merge(
+            $this->sharedRules(),
+            $this->dynamicFieldRules(),
+            $this->photoRules(),
+        );
     }
 
-    return $record;
-});
+    protected function dynamicFieldRules(): array
+    {
+        $incidentType = IncidentType::findOrFail($this->incident_type_id);
+        $rules = [];
+
+        foreach ($incidentType->field_schema as $field) {
+            $key = "custom_fields.{$field['key']}";
+            $fieldRules = [];
+
+            $fieldRules[] = $field['required'] ? 'required' : 'nullable';
+
+            match ($field['type']) {
+                'text', 'combobox' => $fieldRules[] = 'string|max:' . ($field['max_length'] ?? 255),
+                'textarea' => $fieldRules[] = 'string|max:' . ($field['max_length'] ?? 2000),
+                'number' => $fieldRules[] = 'numeric',
+                'select' => $fieldRules[] = 'string|in:' . implode(',', $field['options'] ?? []),
+                'date' => $fieldRules[] = 'date',
+                'datetime' => $fieldRules[] = 'date',
+                'checkbox' => $fieldRules[] = 'boolean',
+            };
+
+            $rules[$key] = $fieldRules;
+        }
+
+        return $rules;
+    }
+}
 ```
 
-### Pattern 3: Pluggable SMS Driver (config-driven interface binding)
+### Pattern 2: Unified Incident Model with JSON Cast
 
-**What:** `SmsNotificationService` resolves a driver implementing `SmsDriverInterface` from the container. `config('sms.driver')` selects the driver. `LogSmsDriver` is the default (writes to Laravel log). A real provider driver is bound in production config.
-
-**When to use:** When the external provider is not yet decided, or when the provider must be swappable without touching business logic. Also makes testing straightforward — swap in a `FakeSmsDriver` for test assertions.
-
-**Trade-offs:** One abstraction layer over a simple API call. Worth it because the provider is explicitly TBD in the project spec and SMS testing requires a fake driver anyway.
+Single model replaces 7. Uses Laravel's array cast for the JSON column.
 
 ```php
-// app/Providers/AppServiceProvider.php
-$this->app->bind(SmsDriverInterface::class, function () {
-    return match (config('sms.driver')) {
-        'semaphore' => new SemaphoreSmsDriver(config('sms.semaphore_key')),
-        'twilio'    => new TwilioSmsDriver(...config('sms.twilio')),
-        default     => new LogSmsDriver(),
-    };
-});
+class Incident extends Model implements HasMedia
+{
+    use HasFactory, InteractsWithMedia, LogsActivity, SoftDeletes;
+
+    protected $fillable = [
+        'incident_type_id', 'doc_number', 'incident_date', 'time',
+        'location', 'barangay_id', 'operator_id', 'notes',
+        'custom_fields', 'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'incident_date' => 'date',
+            'custom_fields' => 'array',
+        ];
+    }
+
+    public function incidentType(): BelongsTo
+    {
+        return $this->belongsTo(IncidentType::class);
+    }
+
+    public function ticket(): MorphOne
+    {
+        return $this->morphOne(Ticket::class, 'ticketable');
+    }
+
+    /**
+     * Dynamic media collections from incident type's photo_slots.
+     */
+    public function registerMediaCollections(): void
+    {
+        if ($this->incident_type_id && $type = $this->incidentType) {
+            foreach ($type->photo_slots ?? [] as $slot) {
+                $this->addMediaCollection($slot['collection'])->singleFile();
+            }
+        }
+    }
+
+    public function scopeFiltered(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['date_from'] ?? null,
+                fn (Builder $q, string $d) => $q->where('incident_date', '>=', $d))
+            ->when($filters['date_to'] ?? null,
+                fn (Builder $q, string $d) => $q->where('incident_date', '<=', $d))
+            ->when($filters['barangay_id'] ?? null,
+                fn (Builder $q, int $id) => $q->where('barangay_id', $id))
+            ->when($filters['operator_id'] ?? null,
+                fn (Builder $q, int $id) => $q->where('operator_id', $id))
+            ->when($filters['incident_type_id'] ?? null,
+                fn (Builder $q, int $id) => $q->where('incident_type_id', $id));
+    }
+}
 ```
 
-### Pattern 4: Append-Only Status History
+### Pattern 3: Dynamic Form Renderer (Vue 3)
 
-**What:** Every status change writes an immutable `TicketStatusHistory` row. Status transitions are centralized in `TicketService::transition()`, which validates the allowed transition graph and writes the history. No status mutation happens directly on the `Ticket` model outside this service method.
+A single component that replaces 7 TypeFields components by rendering from the field_schema.
 
-**When to use:** Any workflow with auditable state changes. The existing app uses `spatie/laravel-activitylog` for general audit, but ticket status changes need structured, queryable history (for the public portal timeline and future reporting).
+```typescript
+// DynamicFieldRenderer.vue concept
+type FieldDef = {
+    key: string;
+    type: 'text' | 'number' | 'select' | 'date' | 'datetime'
+        | 'checkbox' | 'textarea' | 'combobox';
+    label: string;
+    required: boolean;
+    options?: string[];
+    placeholder?: string;
+    max_length?: number;
+    transform?: 'uppercase';
+    grid_col?: 1 | 2;  // 1 = full width in row, 2 = half width
+    default?: string | number | boolean;
+};
 
-**Trade-offs:** History table grows with every transition. At Navotas scale (tens to hundreds of tickets per month) this is negligible. The audit discipline is worth the row count.
-
-**Allowed transition graph:**
+// Props: fieldSchema: FieldDef[], customFields: Record<string, any>,
+//        errors: Record<string, string>
+// Emits: update:customFields
 ```
-open → assigned
-assigned → in_progress
-assigned → resolved   (skip in_progress if resolved immediately)
-in_progress → resolved
-resolved → closed
+
+The component iterates `fieldSchema` and renders the appropriate FormField/FormSelect/etc. based on `type`. This reuses the existing form components (FormField, FormSelect, FormDateInput, FormTextarea, FormCombobox) that are already in the codebase, just driven by data instead of hardcoded templates.
+
+### Pattern 4: Migration Bridge for Historical Data
+
+Keep old tables read-only during migration. Copy records into the new `incidents` table with proper type mapping and JSON custom_fields construction.
+
+```
+Migration approach for each old table:
+1. Create the IncidentType record matching the old type
+2. Copy rows: shared fields -> incident columns, type-specific fields -> custom_fields JSON
+3. Update Ticket.ticketable_type from old morph alias to 'incident'
+4. Update Ticket.ticketable_id to new incident ID
+5. Transfer Spatie media from old model to new Incident model
+6. Old tables become archive (not dropped) for safety
 ```
 
----
+### Pattern 5: Backward-Compatible Morph Map Transition
 
-## Integration Points with Existing Code
+The existing `enforceMorphMap` maps 6 incident types. During migration, both old and new morph aliases must coexist.
 
-### IncidentController::create()
-
-**Change required:** Pass departments list as a new Inertia prop so the form can populate the source_type field (and optionally show department context). The reporter fields themselves need no department FK — departments are only selected at the assignment stage.
-
-Actually: no prop change needed. `source_type` is a static enum, not a department lookup. The reporter step only needs the `source_type` options. No controller change for `create()`.
-
-**IncidentController::store():** No change — calls `IncidentService::store()` as before; the service handles the new ticket creation logic.
-
-### StoreIncidentRequest
-
-**Add to `sharedRules()`:**
 ```php
-'source_type'      => ['nullable', 'in:cctv,public,responder,barangay'],
-'reporter_name'    => ['nullable', 'string', 'max:100'],
-'reporter_contact' => ['nullable', 'string', 'max:20'],
-'reporter_address' => ['nullable', 'string', 'max:255'],
+// Phase 1: Add new morph alias alongside old ones
+Relation::enforceMorphMap([
+    // ... existing entries stay ...
+    'incident' => \App\Models\Incident::class,
+]);
+
+// Phase 2: After data migration completes, remove old incident
+// model entries but keep non-incident entries (user, barangay, etc.)
 ```
 
-All nullable — creating an incident without reporter info continues to work. No `typeRules()` changes needed.
+## Anti-Patterns to Avoid
 
-### IncidentService
+### Anti-Pattern 1: EAV for Custom Fields
+**What:** Storing each field value as a separate row in an entity-attribute-value table.
+**Why bad:** At this project's scale (14 operators, hundreds of records/month), EAV adds query complexity with zero benefit. Benchmarks show EAV is 3-4x slower than JSON for filtering. Every "give me all fields for this incident" query becomes a pivot join nightmare.
+**Instead:** Use a JSON `custom_fields` column on the `incidents` table.
 
-**Add constructor injection of `TicketService`** — the existing `DocumentNumberService` is already injected, so the pattern is established.
+### Anti-Pattern 2: Dynamic Model Generation
+**What:** Creating actual Eloquent model files and database tables when admin adds a new incident type.
+**Why bad:** Requires file system writes in production, `artisan migrate` in production, and cache clearing. Fragile, hard to test, impossible to rollback cleanly.
+**Instead:** Single Incident model with field_schema-driven behavior.
 
-**Extend `store()` with conditional call** — the only change is the `if` block shown in Pattern 2 above.
+### Anti-Pattern 3: Storing Field Schema in Frontend Code
+**What:** Keeping field definitions in Vue components or TypeScript files.
+**Why bad:** Admin changes require code deployment. Two sources of truth (frontend schema vs backend validation).
+**Instead:** Schema lives in `incident_types.field_schema` in the database. Backend sends it to frontend via Inertia props. Both validation (backend) and rendering (frontend) consume the same schema.
 
-### DocumentNumberService
+### Anti-Pattern 4: Big-Bang Migration
+**What:** Migrating all 7 types, updating all controllers, rewriting all Vue pages in one deployment.
+**Why bad:** High risk of data loss, hard to test comprehensively, no rollback path. Production system with active users.
+**Instead:** Phased approach: build new system alongside old, migrate one type at a time, verify, then decommission old code.
 
-**No change required.** `TicketService::createFromIncident()` calls it with `module: 'ticket'`, `suffix: '-T'`. The service is stateless and generic.
+### Anti-Pattern 5: MySQL Virtual Generated Columns for All Custom Fields
+**What:** Creating virtual generated columns for every custom field to enable indexing.
+**Why bad:** New types/fields would require migrations for generated columns, defeating the purpose of dynamic schema. Virtual columns cause write issues -- Eloquent tries to include them in INSERT/UPDATE statements.
+**Instead:** Only create generated columns if specific fields genuinely need indexing for performance (unlikely at this scale). Use `JSON_EXTRACT` via Laravel's `->where('custom_fields->key', value)` for occasional filtering.
 
-### DashboardService / ReportService
+## Integration Points with Existing Architecture
 
-**No change in v2.0 foundations.** Ticket counts and resolution metrics can be added to the dashboard in a later phase without changing the ticket data model.
+### Ticket System Integration
 
-### Policies
+The polymorphic ticket system currently uses `ticketable_type` + `ticketable_id` pointing to 6 different models. After migration:
 
-**New `TicketPolicy`** follows the exact pattern of `CctvRequestPolicy`:
+- `ticketable_type` becomes `'incident'` for all incident-related tickets
+- `ticketable_id` points to the `incidents` table
+- `TicketService::syncIncidentStatus()` simplifies: no more `instanceof` checks. Status/resolution fields can be stored in `custom_fields` or as a dedicated column on `incidents` if needed across all types
+- Existing tickets for pre-migration incidents get their morph references updated in the data migration
 
-| Action | Admin | Operator | Enforcer | Viewer |
-|--------|-------|----------|----------|--------|
-| `viewAny` | yes | yes | yes | yes |
-| `view` | yes | yes | yes | yes |
-| `assign` | yes | yes | no | no |
-| `updateStatus` | yes | yes | no | no |
-| `resolve` | yes | yes | if assigned_to === user | no |
-| `close` | yes | no | no | no |
+### Document Numbering Integration
 
-### Routes (web.php additions)
+`DocumentNumberService::generate()` takes a `module` string and `suffix`. In the new system:
 
-```php
-// Authenticated routes — operator/admin can manage tickets
-Route::middleware(['auth', 'verified'])->group(function () {
+- `module` comes from `incident_types.doc_number_module`
+- `suffix` comes from `incident_types.doc_number_suffix`
+- No code change to DocumentNumberService itself -- only its callers change
 
-    // Ticket management (operator + admin)
-    Route::middleware(['role:admin|operator'])->group(function () {
-        Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
-        Route::patch('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
-        Route::patch('tickets/{ticket}/status', [TicketController::class, 'updateStatus'])->name('tickets.status');
-        Route::patch('tickets/{ticket}/resolve', [TicketController::class, 'resolve'])->name('tickets.resolve');
-        Route::patch('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
-    });
+### Spatie MediaLibrary Integration
 
-    // Department admin CRUD (admin only — inside existing admin group)
-    Route::middleware(['role:admin'])->group(function () {
-        // ... existing admin routes ...
-        Route::get('admin/departments', [Admin\DepartmentController::class, 'index'])->name('admin.departments.index');
-        Route::post('admin/departments', [Admin\DepartmentController::class, 'store'])->name('admin.departments.store');
-        Route::put('admin/departments/{department}', [Admin\DepartmentController::class, 'update'])->name('admin.departments.update');
-        Route::delete('admin/departments/{department}', [Admin\DepartmentController::class, 'destroy'])->name('admin.departments.destroy');
-    });
-});
+Currently each model defines `registerMediaCollections()` with hardcoded collection names. The new Incident model registers collections dynamically from the incident type's `photo_slots` JSON. Key considerations:
 
-// Public tracking portal — NO auth middleware, separate group
-Route::get('track', [TrackingController::class, 'index'])->name('tracking.index');
-Route::get('track/{trackingNumber}', [TrackingController::class, 'show'])->name('tracking.show');
-```
+- Spatie stores `model_type` in the `media` table -- this becomes `'incident'` for all
+- Collection names from `photo_slots` must be unique per incident type (enforced in admin UI)
+- Migration must transfer media records: update `model_type` and `model_id`
 
----
+### Spatie Activity Log Integration
 
-## Build Order (Phase Dependencies)
+Currently each model uses `useLogName('violation')` etc. The new Incident model uses a single log name `'incident'` with the incident type name stored in activity properties for filtering.
 
-The components have explicit dependencies. Build in this order:
+### Dashboard & Reports Integration
 
-```
-Step 1: Department model + migration + admin CRUD
-        (tickets FK depends on departments; build first)
-        │
-        ▼
-Step 2: tickets, ticket_status_history, sms_logs migrations
-        Ticket model (polymorphic, TicketStatus cast)
-        TicketStatusHistory model (no timestamps->updated_at)
-        SmsLog model
-        TicketStatus enum
-        (data layer complete before service layer)
-        │
-        ▼
-Step 3: SmsDriverInterface + LogSmsDriver (dev driver)
-        SmsNotificationService (calls driver, writes SmsLog)
-        TicketService (createFromIncident, transition, tracking number)
-        (service layer before form extension — avoid orphan UI changes)
-        │
-        ▼
-Step 4: StoreIncidentRequest — add nullable reporter field rules
-        IncidentService — add TicketService injection + conditional call
-        IncidentForm.vue — add optional ReporterFields step
-        (reporter step tested end-to-end: incident + ticket both created)
-        │
-        ▼
-Step 5: TicketPolicy
-        TicketController (index, assign, status, resolve, close)
-        tickets/Index.vue (operator ticket queue)
-        (authenticated ticket management UI)
-        │
-        ▼
-Step 6: TrackingController (no-auth lookup)
-        tracking/Show.vue (public portal, no-auth layout)
-        (public portal after authenticated flow is verified)
-        │
-        ▼
-Step 7: Real SMS provider driver (SemaphoreSmsDriver or TwilioSmsDriver)
-        SmsLog admin view (read-only audit table in admin panel)
-        (SMS wiring is isolated — swap LogSmsDriver → real driver)
-```
+`DashboardService` and `ReportService` currently iterate 6 model classes with per-model date columns. After migration:
 
-**Why this order:**
-- Departments before tickets: hard FK constraint in the tickets table.
-- Data layer before services: services depend on models existing.
-- Services before form changes: the reporter step has no value without the backend able to create tickets.
-- Authenticated ticket UI before public portal: easier to verify the data model works with full control before exposing read-only public access.
-- Real SMS provider last: `LogSmsDriver` unblocks all prior phases; the real provider swap is a single binding change in `AppServiceProvider`.
+- All queries go to `incidents` table with `incident_type_id` grouping
+- Date column is unified as `incident_date` (no more `request_date`, `violation_date`, `accident_date`)
+- `withCount` on Barangay simplifies from 6 relationships to 1
+- Charts group by `incident_types.name` instead of hardcoded module labels
 
----
+### Role-Based Access Integration
 
-## Anti-Patterns
+Currently `getAllowedTypes()` returns hardcoded slug arrays per role. After migration:
 
-### Anti-Pattern 1: Duplicating Incident Data into the Ticket
+- `incident_types.allowed_roles` JSON column specifies which roles can create each type
+- `null` means all roles can create it
+- The `create-incident` gate checks `$incidentType->allowed_roles`
 
-**What people do:** Copy location, date, incident type into the `tickets` table so the ticket is self-contained for display.
+## New Components Required
 
-**Why it's wrong:** The 7 incident models are the authoritative source of truth. Duplication creates drift. If an incident is updated (e.g., location corrected by admin), the ticket shows stale data.
+### Backend (New)
 
-**Do this instead:** Store only the polymorphic reference in `tickets`. Eager-load `ticket->ticketable` for display. Accept that ticket list queries require a join or per-type eager loading — this is the correct trade-off.
+| Component | Purpose |
+|-----------|---------|
+| `IncidentCategory` model | Groups types with name, slug, icon, sort_order |
+| `IncidentType` model | Schema definition with field_schema, photo_slots, doc numbering config |
+| `Incident` model | Unified incident record with JSON custom_fields |
+| `IncidentTypeService` | CRUD for categories/types, schema validation |
+| `IncidentService` (rewritten) | Dynamic incident creation/update from schema |
+| `Admin\IncidentCategoryController` | Admin CRUD for categories |
+| `Admin\IncidentTypeController` | Admin CRUD for types with field builder |
+| `IncidentController` (rewritten) | Dynamic create/index using incident types |
+| `StoreIncidentRequest` (rewritten) | Dynamic validation from field_schema |
+| Data migration command | `MigrateIncidentData` artisan command |
 
-### Anti-Pattern 2: Auth Middleware on the Public Tracking Route
+### Frontend (New)
 
-**What people do:** Accidentally place `Route::get('track', ...)` inside the existing `auth` middleware group because it is near other routes.
+| Component | Purpose |
+|-----------|---------|
+| `DynamicFieldRenderer.vue` | Renders form fields from field_schema |
+| `DynamicFieldReview.vue` | Renders field values in review step |
+| `FieldSchemaBuilder.vue` | Admin drag-and-drop-like field builder |
+| `admin/incident-categories/Index.vue` | Category management page |
+| `admin/incident-types/Index.vue` | Type management page |
+| `admin/incident-types/Create.vue` | Type creation with field builder |
+| `admin/incident-types/Edit.vue` | Type editing with field builder |
+| `modules/incidents/Index.vue` | Unified incident listing (replaces 7 index pages) |
 
-**Why it's wrong:** Reporters checking ticket status do not have system accounts. The auth middleware redirects unauthenticated users to the login page, making the portal inaccessible to its intended users.
+### Backend (Modified)
 
-**Do this instead:** Define tracking routes outside all auth middleware groups. Use a minimal layout for the tracking pages (no sidebar, no authenticated navigation).
+| Component | Change |
+|-----------|--------|
+| `AppServiceProvider` | Add `'incident'` to morph map; update `create-incident` gate |
+| `DocumentNumberService` | No change -- callers provide dynamic module/suffix |
+| `TicketService` | Simplify `syncIncidentStatus()` -- remove instanceof checks |
+| `DashboardService` | Rewrite to query `incidents` table with type grouping |
+| `ReportService` | Rewrite to query `incidents` table with type grouping |
+| `Barangay` model | Replace 6 HasMany with single `incidents()` HasMany |
 
-### Anti-Pattern 3: Blocking Ticket Operations on SMS Failure
+### Frontend (Modified)
 
-**What people do:** `SmsNotificationService::send()` throws on provider error, rolling back the DB transaction or returning a 500 to the operator.
+| Component | Change |
+|-----------|--------|
+| `IncidentForm.vue` | Replace hardcoded typeConfig/photoSlots with server-provided data; replace 7 TypeField imports with DynamicFieldRenderer |
+| `TypeSelector.vue` | Render from server-provided incident types, not hardcoded `allTypes` array |
+| `FormReview.vue` | Replace 7-branch `typeSpecificFields` with DynamicFieldReview |
+| `types.ts` | Simplify IncidentFormData to shared fields + `custom_fields: Record<string, any>` |
+| `Dashboard.vue` + dashboard components | Adapt to dynamic module labels from incident types |
+| Sidebar navigation | Dynamic module links from incident types instead of hardcoded routes |
 
-**Why it's wrong:** SMS delivery is best-effort. A provider outage, quota limit, or bad phone number must not prevent ticket assignment or status transitions.
+## Scalability Considerations
 
-**Do this instead:** `SmsNotificationService` catches all `Throwable`, writes a `failed` `SmsLog` record, and returns `false`. It never re-throws. The caller (`TicketService`) treats the bool return as informational only.
+| Concern | At 14 operators (now) | At 50 operators | At 200 operators |
+|---------|----------------------|-----------------|------------------|
+| JSON query performance | Negligible -- sub-ms | Still fine | Add generated columns for hot filters |
+| Custom field count per type | 3-10 fields, no issue | Same | Same |
+| Number of incident types | 7 (migrated) + a few new | 15-20 types | Consider type archival |
+| Record volume | ~500/month | ~2K/month | Index on incident_date + incident_type_id sufficient |
+| Dashboard aggregation | Simple COUNT queries | Same | Consider materialized summary table |
 
-### Anti-Pattern 4: Status Transition Logic in the Controller
+## Suggested Build Order
 
-**What people do:** Inline `if ($ticket->status === 'open') { $ticket->update(['status' => 'assigned']); }` in `TicketController::assign()`, `resolve()`, and `close()` separately.
+Based on dependency analysis:
 
-**Why it's wrong:** The allowed transition graph (open→assigned, assigned→in_progress, in_progress→resolved, etc.) is duplicated across multiple controller methods with no single enforcement point. Bypassing transitions becomes easy.
-
-**Do this instead:** Centralize all transitions in `TicketService::transition(Ticket $ticket, TicketStatus $to, User $actor, ?string $note)`. The method validates the current→target transition is allowed, writes history, and updates the ticket. Controllers call the service; they do not touch `$ticket->status` directly.
-
-### Anti-Pattern 5: Skipping the TicketStatus Enum for Status Strings
-
-**What people do:** Store and compare status as raw strings: `$ticket->status === 'in_progress'`.
-
-**Why it's wrong:** Typos in status strings are not caught at compile time. The transition graph has no central definition. Adding a new status requires grep-and-replace across the codebase.
-
-**Do this instead:** Use a PHP 8.1 backed enum `TicketStatus`. Cast the `status` column on the `Ticket` model. All comparisons, transitions, and history writes use enum values, not strings.
-
----
-
-## Scaling Considerations
-
-| Scale | Architecture Notes |
-|-------|--------------------|
-| Current (14 operators, est. 50-200 tickets/month) | Synchronous SMS (no queue needed). Single process. No indexing concerns. |
-| ~1K tickets/month | Dispatch SMS in a queued job (`jobs` table already in migration baseline). Failures become retryable without operator action. Add index on `tickets.status`, `tickets.department_id`. |
-| 10K+ tickets/month | Inertia polling on `tickets/Index.vue` for live queue updates. Consider Redis for session storage if MySQL session lock contention appears. |
-
----
+1. **Schema & Models** -- IncidentCategory, IncidentType, Incident models + migrations. No frontend yet. Foundation everything else depends on.
+2. **Admin CRUD for Categories & Types** -- Admin can create/edit categories and types with the field builder. Required before dynamic forms work.
+3. **Dynamic Form Rendering** -- DynamicFieldRenderer, rewrite IncidentForm to use server-provided schema. DynamicFieldReview. Dynamic validation in StoreIncidentRequest.
+4. **Unified Incident Listing** -- Replace 7 module index pages with a single dynamic incident listing page that adapts columns/filters per type.
+5. **Service Layer Rewrite** -- DashboardService, ReportService, TicketService adapted to unified Incident model.
+6. **Data Migration** -- Migrate historical data from 7 tables into unified incidents table. Update ticket morph references. Transfer media.
+7. **Cleanup** -- Remove old models, controllers, Vue components, routes. Update morph map.
 
 ## Sources
 
-- Direct inspection: `app/Http/Controllers/IncidentController.php`
-- Direct inspection: `app/Services/IncidentService.php`, `DocumentNumberService.php`, `DashboardService.php`
-- Direct inspection: `app/Http/Requests/Incident/StoreIncidentRequest.php`
-- Direct inspection: `app/Policies/CctvRequestPolicy.php` (Policy pattern reference)
-- Direct inspection: `routes/web.php` (existing route structure and middleware groups)
-- Direct inspection: `resources/js/components/IncidentForm/IncidentForm.vue` (form step pattern)
-- Direct inspection: `database/migrations/` (schema baseline, existing table structure)
-- `.planning/PROJECT.md` — v2.0 feature requirements and constraints
-
----
-
-*Architecture research for: CCTV-MES v2.0 Incident Ticketing & Processing integration*
-*Researched: 2026-03-16*
+- Existing codebase analysis (HIGH confidence -- direct code reading)
+- [Laravel Custom Fields: JSON, EAV, or Same Table](https://laraveldaily.com/post/laravel-custom-fields-json-eav-model-same-table) -- JSON vs EAV benchmarks
+- [MySQL JSON Index with Generated Columns](https://emincanozcan.com/blog/mysql-json-index-and-laravel) -- indexing strategy
+- [Virtual Generated Columns in Laravel](https://kirschbaumdevelopment.com/insights/leveraging-virtual-generated-columns) -- generated column patterns
+- [Spatie MediaLibrary Docs](https://spatie.be/docs/laravel-medialibrary/v11/working-with-media-collections/defining-media-collections) -- dynamic collections
+- [VeeValidate Dynamic Form Generator](https://vee-validate.logaretm.com/v4/tutorials/dynamic-form-generator/) -- Vue 3 form rendering patterns
+- [Storing Dynamic Attributes](https://leapcell.io/blog/storing-dynamic-attributes-sparse-columns-eav-and-jsonb-explained) -- architectural comparison
