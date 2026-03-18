@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import type { ColumnDef, SortingState } from '@tanstack/vue-table';
-import { Eye, Pencil, Trash2 } from 'lucide-vue-next';
+import { Eye, Pencil, Ticket, Trash2 } from 'lucide-vue-next';
 import { computed, h, nextTick, onMounted, ref } from 'vue';
 
 import CardActionMenu from '@/components/CardActionMenu.vue';
@@ -9,6 +9,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import DataTablePagination from '@/components/DataTablePagination.vue';
 import FilterBar from '@/components/FilterBar.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -157,11 +158,21 @@ const columns = computed<ColumnDef<IncidentRow, unknown>[]>(() => {
             header: 'Doc #',
             enableSorting: true,
             cell: ({ row }) =>
-                h(
-                    'span',
-                    { class: 'font-mono text-[13px] font-semibold' },
-                    row.original.doc_number,
-                ),
+                h('span', { class: 'inline-flex items-center gap-2' }, [
+                    h(
+                        'span',
+                        { class: 'font-mono text-[13px] font-semibold' },
+                        row.original.doc_number,
+                    ),
+                    ...(row.original.ticket_info
+                        ? [
+                              h(StatusBadge, {
+                                  status: row.original.ticket_info.status,
+                                  class: 'scale-90',
+                              }),
+                          ]
+                        : []),
+                ]),
         },
         {
             accessorKey: 'date',
@@ -370,6 +381,10 @@ function confirmDelete(): void {
 const lightboxOpen = ref(false);
 const lightboxUrl = ref('');
 
+function createTicket(incident: IncidentRow): void {
+    router.visit('/tickets/create?incident_id=' + incident.id);
+}
+
 function openLightbox(url: string): void {
     lightboxUrl.value = url;
     lightboxOpen.value = true;
@@ -407,6 +422,7 @@ function openLightbox(url: string): void {
                             <div class="min-w-0 flex-1">
                                 <p class="font-mono text-sm font-semibold">
                                     {{ (item as IncidentRow).doc_number }}
+                                    <StatusBadge v-if="(item as IncidentRow).ticket_info" :status="(item as IncidentRow).ticket_info!.status" class="ml-2 scale-90" />
                                 </p>
                                 <p
                                     class="mt-0.5 text-xs text-muted-foreground"
@@ -676,12 +692,7 @@ function openLightbox(url: string): void {
                                 selectedIncident.ticket_info
                                     .tracking_number
                             }}</span>
-                            <span
-                                class="rounded bg-muted px-2 py-0.5 text-xs"
-                                >{{
-                                    selectedIncident.ticket_info.status
-                                }}</span
-                            >
+                            <StatusBadge :status="selectedIncident.ticket_info.status" />
                             <Button variant="link" size="sm" as-child>
                                 <Link
                                     :href="
@@ -700,6 +711,15 @@ function openLightbox(url: string): void {
                 <DialogFooter
                     class="flex flex-wrap gap-2 border-t pt-4"
                 >
+                    <Button
+                        v-if="selectedIncident && !selectedIncident.ticket_info && isAdmin"
+                        variant="outline"
+                        size="sm"
+                        @click="createTicket(selectedIncident!)"
+                    >
+                        <Ticket class="mr-1.5 size-4" />
+                        Create Ticket
+                    </Button>
                     <Button
                         v-if="
                             selectedIncident &&
