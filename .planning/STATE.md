@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Phase 25 context gathered
-last_updated: "2026-03-18T13:15:40.887Z"
+stopped_at: Phase 25 UI-SPEC approved
+last_updated: "2026-03-18T13:25:34.267Z"
 last_activity: 2026-03-18 -- Phase 24 plan 01 complete (dynamic incident backend API with TDD, 14 tests)
 progress:
   total_phases: 7
@@ -100,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T13:15:40.874Z
-Stopped at: Phase 25 context gathered
-Resume file: .planning/phases/25-dynamic-listing-navigation/25-CONTEXT.md
+Last session: 2026-03-18T13:25:34.255Z
+Stopped at: Phase 25 UI-SPEC approved
+Resume file: .planning/phases/25-dynamic-listing-navigation/25-UI-SPEC.md
