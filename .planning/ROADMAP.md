@@ -44,7 +44,7 @@
 
 **Milestone Goal:** Replace the 7 hardcoded incident types with an admin-configurable dynamic system -- categories, types, custom field builder, dynamic forms, and data migration.
 
-- [ ] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions
+- [x] **Phase 21: Schema Foundation** (2 plans) - Data models, migrations, field_schema format design, and seed existing 7 types as dynamic definitions (completed 2026-03-18)
 - [ ] **Phase 22: Category & Type Admin** - Admin CRUD pages for incident categories and incident types with role permissions and cloning
 - [ ] **Phase 23: Custom Field Builder** - Visual field builder UI for admin to define, order, and configure custom fields per incident type
 - [ ] **Phase 24: Dynamic Incident Form** - Replace hardcoded TypeField components with schema-driven dynamic form rendering and validation
@@ -58,7 +58,7 @@
 **Goal**: The data infrastructure exists for dynamic incident categories, types, and field schemas -- all 7 existing types are represented as dynamic type definitions
 **Depends on**: Nothing (first phase of v3.0)
 **Requirements**: MIG-04
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [ ] 21-01-PLAN.md -- Data models, migrations, factories, FieldSchemaValidator, DocumentNumberService extension
 - [ ] 21-02-PLAN.md -- IncidentTypeSeeder (3 categories + 7 types), comprehensive tests
@@ -142,7 +142,7 @@ Phases execute in numeric order: 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27
 |-------|-----------|----------------|--------|-----------|
 | 1-14 | v1.0 | 31/31 | Complete | 2026-03-08 |
 | 15-20 | v2.0 | 15/15 | Complete | 2026-03-17 |
-| 21. Schema Foundation | 1/2 | In Progress|  | - |
+| 21. Schema Foundation | 2/2 | Complete   | 2026-03-18 | - |
 | 22. Category & Type Admin | v3.0 | 0/? | Not started | - |
 | 23. Custom Field Builder | v3.0 | 0/? | Not started | - |
 | 24. Dynamic Incident Form | v3.0 | 0/? | Not started | - |

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: executing
-stopped_at: Completed 21-01-PLAN.md
-last_updated: "2026-03-18T07:15:56Z"
-last_activity: 2026-03-18 -- Phase 21 Plan 01 complete (data models, migrations, factories, validator, doc number extension)
+stopped_at: Completed 21-02-PLAN.md
+last_updated: "2026-03-18T07:27:55Z"
+last_activity: 2026-03-18 -- Phase 21 complete (seeder + 62 tests covering all Phase 21 artifacts)
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
-  percent: 7
+  completed_plans: 2
+  percent: 14
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-18)
 
 ## Current Position
 
-Phase: 21 of 27 (Schema Foundation)
-Plan: 1 of 2
-Status: Executing
-Last activity: 2026-03-18 -- Phase 21 Plan 01 complete (data models, migrations, factories, validator, doc number extension)
+Phase: 22 of 27 (Category & Type Admin)
+Plan: 0 of ? (awaiting planning)
+Status: Phase 21 Complete
+Last activity: 2026-03-18 -- Phase 21 complete (seeder + 62 tests covering all Phase 21 artifacts)
 
-Progress: [#.........] 7%
+Progress: [##........] 14%
 
 ## Performance Metrics
 
@@ -58,6 +58,8 @@ Recent decisions affecting current work:
 - [Phase 21-01]: Single 'photos' media collection on Incident with slot custom property for dynamic photo fields
 - [Phase 21-01]: FieldSchemaValidator as standalone service class (not FormRequest) for reuse across seeder, admin API, CLI
 - [Phase 21-01]: HasOneThrough on Incident for category() relationship enabling eager loading
+- [Phase 21-02]: firstOrCreate idempotent seeding pattern for IncidentTypeSeeder
+- [Phase 21-02]: Seeder references Violation::VIOLATION_TYPES/VEHICLE_TYPES and CctvRequest::CASE_TYPES directly for data consistency
 
 ### Pending Todos
 
@@ -70,16 +72,16 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 21]: field_schema JSON format must be validated against ALL 7 existing types before finalization
+- [Phase 21 RESOLVED]: field_schema JSON format validated against ALL 7 existing types -- all pass FieldSchemaValidator
 - [Phase 24]: Spatie MediaLibrary registerMediaCollections() timing with dynamic collections needs verification
 - [Phase 27]: Data migration is highest risk -- ticket morph + media transfer must be atomic; rollback strategy needed
 
 **v3.0:**
-- Plans completed: 1
-- Duration: 3min
+- Plans completed: 2
+- Duration: 10min (cumulative)
 
 ## Session Continuity
 
-Last session: 2026-03-18T07:15:56Z
-Stopped at: Completed 21-01-PLAN.md
-Resume file: .planning/phases/21-schema-foundation/21-02-PLAN.md
+Last session: 2026-03-18T07:27:55Z
+Stopped at: Completed 21-02-PLAN.md (Phase 21 complete)
+Resume file: Phase 22 awaiting planning
