@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Dynamic Incident Types & Categories
 status: completed
-stopped_at: Completed 28-02-PLAN.md (Fix Test Failures)
-last_updated: "2026-03-18T18:46:53.092Z"
-last_activity: 2026-03-19 -- Phase 28-02 complete (test failures fixed, full suite green)
+stopped_at: Completed 28-01-PLAN.md (Integration Gaps & Dead Code)
+last_updated: "2026-03-18T18:48:54Z"
+last_activity: 2026-03-19 -- Phase 28-01 complete (INT-01/02/03 fixed, dead code removed)
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 18
-  completed_plans: 17
+  completed_plans: 18
   percent: 94
 ---
 
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-03-18)
 
 Phase: 28 of 28 (v3 Polish & Fixes)
 Plan: 2 of 2 (done)
-Status: Phase 28-02 complete. AuditLogTest morph alias assertions fixed, phpunit.xml memory limit set, full suite green.
-Last activity: 2026-03-19 -- Phase 28-02 complete (test failures fixed, full suite green)
+Status: Phase 28 complete. All integration gaps closed, dead code removed, tests green.
+Last activity: 2026-03-19 -- Phase 28-01 complete (INT-01/02/03 fixed, dead code removed)
 
-Progress: [█████████░] 94%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -99,6 +99,8 @@ Recent decisions affecting current work:
 - [Phase 27-02]: Deleted MigrateIncidents command -- cannot function without old models, already served its purpose
 - [Phase 27-02]: Created replacement soft-deletes migration for core tables only (users, operators, barangays)
 - [Phase 27-02]: Inlined old model constants into IncidentTypeSeeder to break dependency on deleted models
+- [Phase 28-01]: Removed unused isEnforcer/authUser/isViewer with canEdit -- only isAdmin needed for canDelete and ticket creation
+- [Phase 28-01]: Stale Wayfinder files already removed in Phase 27 -- no additional deletion needed
 
 ### Pending Todos
 
@@ -128,10 +130,11 @@ None yet.
 | Phase 26 P03 | 5 | 3 tasks | 11 files |
 | Phase 27 P01 | 8 | 1 task | 2 files |
 | Phase 27 P02 | 14 | 2 tasks | 89 files |
+| Phase 28 P01 | 4 | 2 tasks | 6 files |
 | Phase 28 P02 | 1 | 1 task | 2 files |
 
 ## Session Continuity
 
-Last session: 2026-03-18T18:46:53.089Z
-Stopped at: Completed 28-02-PLAN.md (Fix Test Failures)
+Last session: 2026-03-18T18:48:54Z
+Stopped at: Completed 28-01-PLAN.md (Integration Gaps & Dead Code)
 Resume file: None
